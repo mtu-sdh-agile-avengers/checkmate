@@ -3,8 +3,8 @@ import { useId, useState } from 'react';
 /* Cut-paper artwork for the chess stage: flat silhouettes in the ivory/charcoal palette
    with a die-cut edge, like stickers. Everything here is decorative and aria-hidden;
    the scene that uses it carries the text description. */
-const IVORY = '#efece5';
-const INK = '#121213';
+export const IVORY = '#efece5';
+export const INK = '#121213';
 // Offset 'sticker' shadows and small accents use the theme's warm greys.
 const STONE = '#80796d';
 const ASH = '#a7a5a0';
@@ -24,8 +24,9 @@ const PIECES: Record<PieceKind, string[]> = {
   knight: [BODY, 'M18 41 C15 27 20 17 31 11 L29 3 L37 9 C48 13 53 24 51 34 L45 38 L37 30 C34 34 37 38 42 41 Z'],
 };
 
-/** Two passes give one clean outline around the union of the shapes, with no inner seams. */
-function Cutout({ shapes, fill, edge, width, shadow }: { shapes: string[]; fill: string; edge: string; width: number; shadow?: boolean }) {
+/** Two passes give one clean outline around the union of the shapes, with no inner seams.
+ *  Shared with the top-down figures (top-down-figure.tsx). */
+export function Cutout({ shapes, fill, edge, width, shadow }: { shapes: string[]; fill: string; edge: string; width: number; shadow?: boolean }) {
   return <>
     {shadow && <g transform="translate(6 6)" fill={STONE} stroke={STONE} strokeWidth={width} strokeLinejoin="round">{shapes.map((d, i) => <path key={i} d={d} />)}</g>}
     <g fill={edge} stroke={edge} strokeWidth={width} strokeLinejoin="round">{shapes.map((d, i) => <path key={i} d={d} />)}</g>
@@ -98,6 +99,37 @@ export function SeatedPlayer() {
     <Cutout shapes={PLAYER_CHAIR} fill="#2c2c2e" edge={IVORY} width={3.5} />
     <Cutout shapes={PLAYER} fill={INK} edge={IVORY} width={5} />
     <path d="M112 32.5 Q136 24.5 161 30.5 L161 35 Q136 29 111 37 Z" fill={ASH} />
+  </svg>;
+}
+
+/** A player seated in profile at the table, in either tone, facing `facing`: the guest's shape
+ *  (bare-headed, an arm resting on the table) on a chair, with the player's picture over the
+ *  head (`avatar`; their initial, `face`, when there is none or it fails to load). The picture
+ *  is never mirrored. Same box and heights as SeatedPlayer: 230 x 340, floor at y = 340, table
+ *  top at y = 156. */
+export function SeatedFigure({ tone, avatar = null, face = '?', facing = 'right' }: {
+  tone: 'ink' | 'ivory';
+  avatar?: string | null;
+  face?: string;
+  facing?: 'left' | 'right';
+}) {
+  const clip = `seated${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const [broken, setBroken] = useState<string | null>(null);
+  const picture = avatar && avatar !== broken ? avatar : null;
+  const ink = tone === 'ink';
+  const edge = ink ? IVORY : '#0b0b0c';
+  const headX = facing === 'left' ? 230 - 134 : 134; // the drawn head is at (134, 52), r 24
+  return <svg className="seated-figure" data-tone={tone} viewBox="0 0 230 340" aria-hidden="true" focusable="false">
+    <g transform={facing === 'left' ? 'translate(230 0) scale(-1 1)' : undefined}>
+      <Cutout shapes={PLAYER_CHAIR} fill={ink ? '#2c2c2e' : '#d9d5cc'} edge={edge} width={3.5} />
+      <Cutout shapes={GUEST} fill={ink ? INK : IVORY} edge={edge} width={5} />
+    </g>
+    {picture ? <g className="seated-figure__face">
+      <clipPath id={clip}><circle cx={headX} cy="52" r="27" /></clipPath>
+      <circle cx={headX} cy="52" r="27" fill={ink ? INK : IVORY} />
+      <image href={picture} x={headX - 27} y="25" width="54" height="54" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${clip})`} onError={() => setBroken(picture)} />
+      <circle cx={headX} cy="52" r="27" fill="none" stroke={edge} strokeWidth="3" />
+    </g> : <text className="seated-figure__face" x={headX} y="64" textAnchor="middle" fontSize="30" fontWeight="900" fill={ink ? IVORY : INK}>{face}</text>}
   </svg>;
 }
 
