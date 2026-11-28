@@ -94,6 +94,38 @@ async def test_summary_last_day(client):
     assert "/player/hikaru/games/2026/10" not in client.calls
 
 
+@pytest.mark.parametrize(
+    ("period", "first_month"),
+    [
+        (SummaryPeriod.DAYS_90, (2026, 8)),
+        (SummaryPeriod.DAYS_180, (2026, 5)),
+        (SummaryPeriod.DAYS_365, (2025, 11)),
+    ],
+)
+async def test_summary_long_periods_request_every_overlapping_month(
+    chesscom_fixture, period, first_month
+):
+    months = [(2025, month) for month in (11, 12)] + [
+        (2026, month) for month in range(1, 12)
+    ]  # 2025-11 ... 2026-11: 13 archive months
+    client = FakeChessComClient(
+        stats=chesscom_fixture("player_stats.json"),
+        archive_months=months,
+        monthly_games=MONTHLY_GAMES,
+    )
+
+    summary = await get_summary(client, period)
+
+    requested = [call for call in client.calls if "/games/20" in call]
+    expected = [
+        f"/player/hikaru/games/{y}/{m:02d}"
+        for (y, m) in months
+        if (y, m) >= first_month
+    ]
+    assert summary.day_period == period
+    assert requested == expected
+
+
 async def test_summary_all_time_uses_stats_record_only(client):
     summary = await get_summary(client, SummaryPeriod.OVERALL)
 

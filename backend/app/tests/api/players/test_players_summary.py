@@ -59,9 +59,26 @@ def test_summary_endpoint_returns_recent_statistics(client):
     assert body["rating"]["current"] == 2318
     assert body["rating"]["change"] == 2302 - 2310
     assert body["ratingHistory"] == [
-        {"date": "2026-11-01T10:00:00Z", "rating": 2310},
-        {"date": "2026-11-02T10:00:00Z", "rating": 2302},
+        {"date": "2026-11-01T10:00:00Z", "rating": 2310, "result": "win"},
+        {"date": "2026-11-02T10:00:00Z", "rating": 2302, "result": "loss"},
     ]
+    insights = body["insights"]
+    assert insights["byColor"]["white"] == {
+        "wins": 1,
+        "losses": 1,
+        "draws": 0,
+        "games": 2,
+    }
+    assert insights["byColor"]["black"]["games"] == 0
+    assert insights["endings"] == {
+        "wins": {"resigned": 1},
+        "losses": {"timeout": 1},
+        "draws": {},
+    }
+    opponents = insights["opponents"]
+    assert opponents["averageRating"] == 2000
+    assert opponents["performanceRating"] == 2000  # one win, one loss
+    assert sum(bucket["games"] for bucket in opponents["buckets"]) == 2
 
 
 def test_summary_endpoint_unknown_player_returns_404(client, fake_client):

@@ -15,6 +15,9 @@ class SummaryPeriod(StrEnum):
     DAYS_7 = "7"
     DAYS_15 = "15"
     DAYS_30 = "30"
+    DAYS_90 = "90"
+    DAYS_180 = "180"
+    DAYS_365 = "365"
     OVERALL = "all"
 
 
