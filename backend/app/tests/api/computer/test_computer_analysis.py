@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import status
 
+from src.analysis.stockfish import load_stockfish_config
 from src.config import RunMode
 from src.dependencies import get_game_analyst
 from src.schemas.computer import MAX_ANALYSED_MOVES
@@ -20,8 +21,17 @@ class BrokenAnalyst:
         raise ChessEngineUnavailableError("Stockfish crashed")
 
 
-def test_analyses_a_game_with_the_built_in_evaluator_in_dev_mode(api_client):
-    response = api_client.post(URL, json={"moves": FOOLS_MATE})
+def use_analyst(api_client, analyst):
+    # Chosen here, not by the environment: CI sets STOCKFISH_PATH, which would pick
+    # Stockfish (test_which_engine_analyses below covers that choice).
+    api_client.app.dependency_overrides[get_game_analyst] = lambda: analyst
+    return api_client
+
+
+def test_analyses_a_game_with_the_built_in_evaluator(api_client):
+    client = use_analyst(api_client, BasicAnalyst(load_stockfish_config()))
+
+    response = client.post(URL, json={"moves": FOOLS_MATE})
 
     assert response.status_code == status.HTTP_200_OK
     body = response.json()
@@ -57,7 +67,9 @@ def test_analyses_a_game_with_the_built_in_evaluator_in_dev_mode(api_client):
 
 
 def test_an_empty_game_has_nothing_to_analyse(api_client):
-    response = api_client.post(URL, json={"moves": []})
+    client = use_analyst(api_client, BasicAnalyst(load_stockfish_config()))
+
+    response = client.post(URL, json={"moves": []})
 
     assert response.status_code == status.HTTP_200_OK
     assert response.json()["moves"] == []
