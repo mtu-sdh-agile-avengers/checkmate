@@ -32,12 +32,58 @@
     opacity 0.2s,
     visibility 0s 0.2s;
 }
-.pinned-players h2 {
+/* Title bar: the title, the count while collapsed, and the collapse button at the right. */
+.pinned-players__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0 0 8px;
+}
+.pinned-players h2 {
+  flex: 1;
+  margin: 0;
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 1.6px;
   text-transform: uppercase;
+}
+.pinned-players__count {
+  font-size: 11px;
+}
+.pinned-players__toggle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pinned-players__toggle:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pinned-players__toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+/* The list below the title bar; it takes what height is left, so the list inside can scroll. */
+.pinned-players__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pinned-players__body[hidden] {
+  display: none;
+}
+/* Collapsed: only the title bar, as narrow as it needs to be. */
+.pinned-players[data-collapsed] {
+  width: auto;
+}
+.pinned-players[data-collapsed] .pinned-players__head {
+  margin: 0;
 }
 .pinned-players__empty {
   display: flex;

@@ -822,6 +822,20 @@ p {
   mask-image: radial-gradient(ellipse at center, black 48%, transparent 78%);
 }
 
+/* Ink chip: a word or a number picked out on ink, like a highlighter on paper
+   (the verdicts of Overall and Breakdown, the pinned players count). `clone` gives
+   every wrapped line its own padding and rounded ends. */
+.ink-chip {
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: #1b1c1d;
+  color: #f7f6f3;
+  font-style: italic;
+  font-weight: 700;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 /* Loading, empty and error states */
 .status-screen {
   margin: 45px auto;

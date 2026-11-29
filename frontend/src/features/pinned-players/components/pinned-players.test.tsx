@@ -117,6 +117,30 @@ describe('pinned-players', () => {
     expect(container.querySelectorAll('[data-alone]')).toHaveLength(0);
   });
 
+  it('collapses to its title bar and opens again, and remembers it', async () => {
+    const user = userEvent.setup();
+    pinnedPlayersStore.add('hikaru');
+    pinnedPlayersStore.add('magnuscarlsen');
+    const { unmount } = renderWithProviders(<PinnedPlayersList />);
+    const collapse = screen.getByRole('button', { name: 'Collapse pinned players' });
+    expect(collapse).toHaveAttribute('aria-expanded', 'true');
+
+    await user.click(collapse);
+    // Only the title bar is left; the button says how many players are behind it.
+    expect(screen.queryByRole('link', { name: /hikaru/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Pinned players' })).toBeInTheDocument();
+    const expand = screen.getByRole('button', { name: 'Expand pinned players (2)' });
+    expect(expand).toHaveAttribute('aria-expanded', 'false');
+
+    // Still collapsed on the next visit.
+    unmount();
+    renderWithProviders(<PinnedPlayersList />);
+    expect(screen.queryByRole('link', { name: /hikaru/i })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Expand pinned players (2)' }));
+    expect(screen.getByRole('link', { name: /hikaru/i })).toBeInTheDocument();
+  });
+
   describe('avatars', () => {
     const PICTURE = 'https://images.chesscomfiles.com/hikaru.png';
 

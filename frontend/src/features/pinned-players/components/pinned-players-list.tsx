@@ -1,8 +1,9 @@
 import { useState, type CSSProperties, type MouseEvent } from 'react';
-import { X } from 'lucide-react';
+import { Minus, Plus, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { TIME_CLASSES } from '@/config/constants';
 import { ROUTES } from '@/config/routes';
+import { useStoredFlag } from '@/hooks/use-stored-flag';
 import { usePinnedPlayers } from '@/features/pinned-players/hooks/use-pinned-players';
 import { usePinnedRatings } from '@/features/pinned-players/hooks/use-pinned-ratings';
 import {
@@ -16,9 +17,13 @@ import { afterMotion } from '@/utils/motion';
 import './pinned-players-list.css';
 
 const TITLE_ID = 'pinned-players-title';
+const BODY_ID = 'pinned-players-body';
+
+/** Whether the card is open (localStorage, remembered between visits). */
+const OPEN_KEY = 'pinned-players.open';
+
 /** How long an unpinned row takes to tip back and close the gap (pin-row-out, pinned-players-list.css). */
 const UNPIN_MS = 420;
-
 /**
  * The pinboard: a paper card in the top-left corner of the stage, on the search view only.
  * `away`: another view is on screen (player, In-Game Chess, Deliberation); the card fades
@@ -26,35 +31,58 @@ const UNPIN_MS = 420;
  */
 export function PinnedPlayersList({ away = false }: { away?: boolean }) {
   const pinned = usePinnedPlayers();
+  // Collapsed, the card is only its title bar: the corner of the stage stays free.
+  const [open, setOpen] = useStoredFlag(OPEN_KEY, true);
 
   return (
-    <section
-      className="pinned-players"
-      aria-labelledby={TITLE_ID}
-      inert={away}
-      data-away={away || undefined}
-    >
-      {/* tabIndex -1: not in the Tab order, but focus can be put here from code (after an unpin). */}
-      <h2 id={TITLE_ID} tabIndex={-1}>
-        Pinned players
-      </h2>
-      {pinned.length === 0 ? (
-        <p className="pinned-players__empty">
-          No pinned players yet. Open a player and press “Pin player”.
-        </p>
-      ) : (
-        <ul>
-          {pinned.map((player, position) => (
-              <PinnedPlayerRow
-                  key={player.username.toLowerCase()}
-                  player={player}
-                  position={position}
-                  alone={pinned.length === 1}
-              />
-          ))}
-        </ul>
-      )}
-    </section>
+      <section
+          className="pinned-players"
+          aria-labelledby={TITLE_ID}
+          inert={away}
+          data-away={away || undefined}
+          data-collapsed={!open || undefined}
+      >
+        <div className="pinned-players__head">
+          {/* tabIndex -1: not in the Tab order, but focus can be put here from code (after an unpin). */}
+          <h2 id={TITLE_ID} tabIndex={-1}>
+            Pinned players
+          </h2>
+          {!open && pinned.length > 0 && (
+              <span className="ink-chip pinned-players__count" aria-hidden="true">
+            {pinned.length}
+          </span>
+          )}
+          <button
+              type="button"
+              className="pinned-players__toggle"
+              aria-expanded={open}
+              aria-controls={BODY_ID}
+              aria-label={open ? 'Collapse pinned players' : `Expand pinned players (${pinned.length})`}
+              title={open ? 'Collapse' : 'Expand'}
+              onClick={() => setOpen(!open)}
+          >
+            {open ? <Minus size={14} aria-hidden="true" /> : <Plus size={14} aria-hidden="true" />}
+          </button>
+        </div>
+        <div id={BODY_ID} className="pinned-players__body" hidden={!open}>
+          {pinned.length === 0 ? (
+              <p className="pinned-players__empty">
+                No pinned players yet. Open a player and press “Pin player”.
+              </p>
+          ) : (
+              <ul>
+                {pinned.map((player, position) => (
+                    <PinnedPlayerRow
+                        key={player.username.toLowerCase()}
+                        player={player}
+                        position={position}
+                        alone={pinned.length === 1}
+                    />
+                ))}
+              </ul>
+          )}
+        </div>
+      </section>
   );
 }
 

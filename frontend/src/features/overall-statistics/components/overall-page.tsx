@@ -135,7 +135,7 @@ function CareerVerdict({ career }: { career: PlayerCareer }) {
     return (
         <div className="career-verdict">
             <p className="career-verdict__chip">
-                <mark>{verdict}</mark>
+                <mark className="ink-chip">{verdict}</mark>
             </p>
             {main.peakRating !== null && <p className="career-verdict__note">{peakNote(main)}</p>}
         </div>

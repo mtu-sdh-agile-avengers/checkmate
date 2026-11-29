@@ -263,7 +263,7 @@ function OpponentsPanel({ insights }: { insights: SummaryInsights }) {
                     figures keep their place beside it. */}
                 <div className="opponents__verdict">
                     <p className="opponents__pattern">
-                        <mark>{verdict.pattern}</mark>
+                        <mark className="ink-chip">{verdict.pattern}</mark>
                     </p>
                     {verdict.standout && <p className="opponents__standout">{verdict.standout}</p>}
                 </div>
