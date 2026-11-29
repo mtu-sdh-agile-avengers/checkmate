@@ -40,6 +40,13 @@ class PlayerGameHistoryListQuery(QuerySchema):
         examples=[TimeClass.BLITZ],
         description="Time class; all time classes if none",
     )
+    opponent: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=50,
+        examples=["hikaru"],
+        description="Opponent username contains this text (case-insensitive); all opponents if none",
+    )
     sort_by: SortGameBy = Field(
         default=SortGameBy.MATCH_DATE_TIME,
         examples=[SortGameBy.MATCH_DATE_TIME],

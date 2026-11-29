@@ -20,6 +20,7 @@ def make_game(
     rating: int = 2000,
     opponent_rating: int = 2000,
     time_class: TimeClass = TimeClass.BLITZ,
+    opponent: str = "other",
 ) -> GameResponse:
     """A list item; only the fields the tests vary are parameters."""
     return GameResponse(
@@ -32,7 +33,7 @@ def make_game(
         color=PlayerColor.WHITE,
         result=GameResult.WIN,
         player=GameMemberResponse(username="tester", rating=rating),
-        opponent=GameMemberResponse(username="other", rating=opponent_rating),
+        opponent=GameMemberResponse(username=opponent, rating=opponent_rating),
     )
 
 
@@ -125,3 +126,20 @@ def test_build_game_list_without_games():
     assert (response.year, response.month, response.items) == (None, None, [])
     assert (response.total_games, response.total_pages, response.page) == (0, 0, 1)
     assert response.has_next is False
+
+
+def test_build_game_list_filters_by_opponent_before_paging():
+    games = [
+        make_game("1", hours=1, opponent="Mark-Mello"),
+        make_game("2", hours=2, opponent="mark_twain"),
+        make_game("3", hours=3, opponent="Lorence134"),
+        make_game("4", hours=4, opponent="MARKUS"),
+    ]
+
+    response = build_game_list(games, OCTOBER, query(opponent=" mark ", pagingLimit=5))
+
+    assert ids(response.items) == ["4", "2", "1"]  # case-insensitive, newest first
+    assert (response.total_games, response.total_pages) == (
+        3,
+        1,
+    )  # counted after the filter

@@ -6,7 +6,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
+from starlette.datastructures import MutableHeaders
 from starlette.middleware.gzip import GZipMiddleware
+from starlette.types import ASGIApp, Message, Scope, Receive, Send
 
 from src.api.v1.routers import api_router as api_v1_router
 from src.chesscom.client.client import ChessComClient
@@ -58,14 +60,31 @@ register_exception_handlers(app)
 
 
 # add "X-Cache" header to HTTP response ("HIT" / "MISS")
-@app.middleware("http")
-async def add_cache_header(request: Request, call_next):
-    response = await call_next(request)
+class CacheHeaderMiddleware:
+    """A plain ASGI middleware, not @app.middleware("http"): that one passes every response on as a
+    stream without a length, and GZipMiddleware compresses any stream, however small (e.g., a 15-byte
+    /health came back gzipped, bigger than before).
+    """
 
-    if (cache_status := getattr(request.state, "cache_status", None)) is not None:
-        response.headers["X-Cache"] = cache_status
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
 
-    return response
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        async def send_with_cache_header(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                cache_status = scope.get("state", {}).get("cache_status")
+                if cache_status is not None:
+                    MutableHeaders(scope=message)["X-Cache"] = cache_status
+            await send(message)
+
+        await self.app(scope, receive, send_with_cache_header)
+
+
+app.add_middleware(CacheHeaderMiddleware)
 
 
 # CORS configuration

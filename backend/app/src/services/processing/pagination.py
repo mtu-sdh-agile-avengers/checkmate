@@ -19,6 +19,24 @@ _SORT_KEYS: dict[SortGameBy, SortKey] = {
 }
 
 
+def filter_by_opponent(
+    games: Iterable[GameResponse], opponent: str | None
+) -> list[GameResponse]:
+    """Keeps games whose opponent username contains `opponent` (case-insensitive).
+
+    Args:
+        games: list (any iterable type) of games.
+        opponent: Part of the opponent's username; all games if None or blank.
+
+    Returns:
+        list[GameResponse]: New list with the matching games, in the original order.
+    """
+    needle = (opponent or "").strip().casefold()
+    if not needle:
+        return list(games)
+    return [game for game in games if needle in game.opponent.username.casefold()]
+
+
 def filter_by_time_class(
     games: Iterable[GameResponse], time_class: TimeClass | None
 ) -> list[GameResponse]:
@@ -87,7 +105,7 @@ def build_game_list(
 ) -> PaginatedGameListResponse:
     """Builds one page of game history list from the games of an archive month.
 
-    Steps: filter by time class -> sort -> count pages -> slice page.
+    Steps: filter by time class -> filter by opponent -> sort -> count pages -> slice page
 
     Args:
         games: All games of the archive month, mapped to `GameResponse`.
@@ -98,7 +116,11 @@ def build_game_list(
         Response with the games of the requested page (filtered and sorted) and paging information.
     """
     selected = sort_games(
-        filter_by_time_class(games, query.time_class), query.sort_by, query.sort_order
+        filter_by_opponent(
+            filter_by_time_class(games, query.time_class), query.opponent
+        ),
+        query.sort_by,
+        query.sort_order,
     )
     page_size = query.paging_limit
     pages = total_pages(len(selected), page_size)

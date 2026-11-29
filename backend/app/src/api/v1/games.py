@@ -22,7 +22,7 @@ router = APIRouter(
 )
 
 
-# GET /api/v1/players/{username}/games/list?year={int}&month={int}&timeClass={bullet|blitz|rapid|daily}&sortBy={avgRating|matchDateTime}&sortOrder={asc|desc}&pagingLimit={5|10|15|30|50|100}&page={int}
+# GET /api/v1/players/{username}/games/list?year={int}&month={int}&opponent={str}&timeClass={bullet|blitz|rapid|daily}&sortBy={avgRating|matchDateTime}&sortOrder={asc|desc}&pagingLimit={5|10|15|30|50|100}&page={int}
 @router.get(
     "/list",
     summary="Get game history list",
@@ -30,6 +30,7 @@ router = APIRouter(
         "Returns one page of the player's game for the game history list. "
         "Games are taken from the `year` / `month` archive of a player "
         "(the month the game ended, UTC); without them, from the latest available archive month. "
+        "`opponent` keeps games whose opponent username contains the text (case-insensitive). "
         "`timeClass` filters by time class (i.e., time control), with all time classes included by default (if null). "
         "Games are sorted by: `matchDateTime` (end time, default) or `avgRating` (average Elo of both players; then on matchDateTime "
         "incase they are the same), sorted in `SortOrder` (DESC by default). `pagingLimit` games per page (50 by default), `page` starts at 1.\n\n"

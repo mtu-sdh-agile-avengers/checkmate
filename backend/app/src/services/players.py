@@ -10,10 +10,12 @@ from datetime import UTC, datetime
 from typing import cast
 
 from cachetools import LRUCache
+from loguru import logger
 
 from src.chesscom.client.exceptions import (
     ChessAPINotFoundError,
     ChessComPlayersNotFoundError,
+    ChessAPIError,
 )
 from src.chesscom.client.protocols import ExternalChessComAPIClient
 from src.chesscom.parser.models import (
@@ -80,9 +82,17 @@ _closed_months: LRUCache[tuple[str, TimeClass, int, int], MonthSummary] = LRUCac
 )
 
 
+# The game that reached a time class's peak, once found: it never changes.
+# Key: (username, time class, peak end time as a Unix timestamp).
+_peak_games: LRUCache[tuple[str, TimeClass, int], str] = LRUCache(
+    maxsize=_MONTH_CACHE_MAX_ENTRIES
+)
+
+
 def clear_month_cache() -> None:
-    """Forgets every cached month (for tests)."""
+    """Forgets every cached month and peak game (for tests)."""
     _closed_months.clear()
+    _peak_games.clear()
 
 
 def _month_text(month: ArchiveMonth) -> str:
@@ -124,7 +134,7 @@ def _insights_response(insights: PeriodInsights) -> PeriodInsightsResponse:
 
 
 def _career(
-    time_class: TimeClass, stats: ChessComTimeClassStats
+    time_class: TimeClass, stats: ChessComTimeClassStats, game_url: str | None
 ) -> TimeClassCareerResponse:
     record = stats.record
     return TimeClassCareerResponse(
@@ -132,7 +142,7 @@ def _career(
         current=stats.last.rating if stats.last else None,
         highest=stats.best.rating if stats.best else None,
         highest_date=stats.best.date if stats.best else None,
-        highest_game_url=stats.best.game_url if stats.best else None,
+        highest_game_url=game_url,
         record=ResultCountsResponse(
             wins=record.win, losses=record.loss, draws=record.draw
         ),
@@ -286,12 +296,23 @@ class ChessComPlayersService(PlayersService):
         )
 
     async def get_overall(self, username: str) -> PlayerOverallResponse:
-        # One request: Chess.com stats hold every time class, FIDE and puzzles.
+        # Chess.com stats hold every time class, FIDE and puzzles; the game behind each
+        # peak comes from that month's archive (see _peak_game_url).
         stats = parse_player_stats(await self._client.get_player_stats(username))
-        careers = [
-            _career(time_class, time_class_stats)
+        played = [
+            (time_class, time_class_stats)
             for time_class in TimeClass
             if (time_class_stats := stats.for_time_class(time_class)) is not None
+        ]
+        urls = await asyncio.gather(
+            *(
+                self._peak_game_url(username, time_class, time_class_stats)
+                for time_class, time_class_stats in played
+            )
+        )
+        careers = [
+            _career(time_class, time_class_stats, url)
+            for (time_class, time_class_stats), url in zip(played, urls, strict=True)
         ]
         return PlayerOverallResponse(
             username=username,
@@ -341,9 +362,7 @@ class ChessComPlayersService(PlayersService):
         if closed and (cached := _closed_months.get(key)) is not None:
             return cached
 
-        raw = await self._client.get_player_monthly_games(
-            username, str(month.year), f"{month.month:02d}"
-        )
+        raw = await self._monthly_games(username, month)
         games = select_games(
             parse_monthly_games(raw, _may_count_for_rating(time_class)),
             username,
@@ -353,6 +372,60 @@ class ChessComPlayersService(PlayersService):
         if closed:
             _closed_months[key] = summary
         return summary
+
+    async def _peak_game_url(
+        self, username: str, time_class: TimeClass, stats: ChessComTimeClassStats
+    ) -> str | None:
+        """The game that reached the time class's peak, or None when it cannot be found.
+
+        Chess.com's own link in /stats ("best"."game") points to a game that does not exist
+        (hikaru's blitz peak names 184580310677; the real game is 185616989109). The peak's
+        date is the exact end time of the real game, so it is looked up in that month's
+        archive. Any trouble with the archive leaves the peak without a link, never fails
+        the page.
+        """
+        if stats.best is None:
+            return None
+        end_time = int(stats.best.date.timestamp())
+        key = (username.casefold(), time_class, end_time)
+        if (cached := _peak_games.get(key)) is not None:
+            return cached
+        month = ArchiveMonth(stats.best.date.year, stats.best.date.month)
+        try:
+            raw = await self._monthly_games(username, month)
+        except ChessAPIError as error:
+            logger.warning(
+                f"Peak game of {username} ({time_class}) not looked up: {error!r}"
+            )
+            return None
+        for game in raw.get("games", []):
+            if (
+                game.get("end_time") == end_time
+                and game.get("time_class") == time_class
+            ):
+                url = game.get("url")
+                if isinstance(url, str):
+                    _peak_games[key] = url
+                    return url
+        return None
+
+    async def _monthly_games(self, username: str, month: ArchiveMonth) -> dict:
+        """One archive month's games; a month Chess.com lists but cannot serve counts as empty.
+
+        Chess.com's archive list sometimes names a month whose archive answers 404 (hikaru's
+        2021/01, for one). The player exists (the list came back), so one missing month must
+        not fail the whole history or summary as "player not found": it has no games.
+        """
+        try:
+            return await self._client.get_player_monthly_games(
+                username, str(month.year), f"{month.month:02d}"
+            )
+        except ChessAPINotFoundError:
+            logger.warning(
+                f"Archive {month.year}/{month.month:02d} of {username} is listed but missing: "
+                "counted as a month without games"
+            )
+        return {"games": []}
 
     async def _load_games(
         self, username: str, since: datetime, until: datetime, time_class: TimeClass
@@ -365,12 +438,7 @@ class ChessComPlayersService(PlayersService):
         months = [m for m in months_between(since, until) if m in available]
 
         monthly_responses = await asyncio.gather(
-            *(
-                self._client.get_player_monthly_games(
-                    username, str(month.year), f"{month.month:02d}"
-                )
-                for month in months
-            )
+            *(self._monthly_games(username, month) for month in months)
         )
         keep = _may_count_for_rating(time_class)
         return [

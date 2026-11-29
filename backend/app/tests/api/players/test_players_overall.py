@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 import pytest
 from fastapi import status
 
+from src.chesscom.client.exceptions import ChessAPINotFoundError
 from src.dependencies import get_players_service
 from src.services.players import ChessComPlayersService, clear_month_cache
 from tests.fakes import FakeChessComClient, make_raw_game
@@ -39,6 +40,16 @@ def fake_client(chesscom_fixture) -> FakeChessComClient:
             (2026, 10): [_game(5, 10, 2300, "agreed", 3)],
             (2026, 11): [_game(1, 11, 2318, game_id=4)],
             # August: only other time classes, so no blitz rating that month
+            # June 2025: the game that reached the blitz peak, ending at the peak's exact time
+            # (the stats fixture's own link, .../150000000002, is not used).
+            (2025, 6): [
+                make_raw_game(
+                    username="Hikaru",
+                    end_time=datetime(2025, 6, 1, 12, tzinfo=UTC),
+                    rating=2401,
+                    game_id=185616989109,
+                )
+            ],
         },
     )
 
@@ -55,14 +66,15 @@ def test_overall_lists_every_time_class_played_and_puzzles(client, fake_client):
 
     assert response.status_code == status.HTTP_200_OK
     body = response.json()
-    assert fake_client.calls == ["/player/hikaru/stats"]  # one request
+    assert fake_client.calls[0] == "/player/hikaru/stats"
+    assert set(fake_client.calls[1:]) == {"/player/hikaru/games/2025/06"}
     # The stats fixture has no bullet: only the classes the player has played.
     assert [c["timeClass"] for c in body["timeClasses"]] == ["blitz", "rapid", "daily"]
     blitz = body["timeClasses"][0]
     assert blitz["current"] == 2318
     assert blitz["highest"] == 2401
     assert blitz["highestDate"] == "2025-06-01T12:00:00Z"
-    assert blitz["highestGameUrl"] == "https://www.chess.com/game/live/150000000002"
+    assert blitz["highestGameUrl"] == "https://www.chess.com/game/live/185616989109"
     assert blitz["record"] == {
         "wins": 4210,
         "losses": 3895,
@@ -154,3 +166,38 @@ def test_history_rejects_invalid_queries(client, params):
     response = client.get(HISTORY_URL.format(username="hikaru"), params=params)
 
     assert response.status_code == status.HTTP_422_UNPROCESSABLE_CONTENT
+
+
+def test_history_counts_a_listed_but_missing_month_as_empty(
+    api_client, chesscom_fixture
+):
+    """Chess.com lists some months whose archive answers 404 (hikaru's 2021/01)."""
+
+    class MissingMonthClient(FakeChessComClient):
+        async def get_player_monthly_games(self, username, year, month):
+            if (int(year), int(month)) == (2026, 10):
+                self._request(f"/player/{username}/games/{year}/{month}")
+                raise ChessAPINotFoundError(f"/player/{username}/games/{year}/{month}")
+            return await super().get_player_monthly_games(username, year, month)
+
+    fake = MissingMonthClient(
+        stats=chesscom_fixture("player_stats.json"),
+        archive_months=[(2026, 9), (2026, 10), (2026, 11)],
+        monthly_games={
+            (2026, 9): [_game(3, 9, 2280)],
+            (2026, 11): [_game(1, 11, 2318, game_id=4)],
+        },
+    )
+    service = ChessComPlayersService(fake, now=lambda: NOW)
+    api_client.app.dependency_overrides[get_players_service] = lambda: service
+
+    response = api_client.get(
+        HISTORY_URL.format(username="hikaru"), params={"timeClass": "blitz"}
+    )
+
+    assert response.status_code == status.HTTP_200_OK
+    assert [(m["month"], m["rating"]) for m in response.json()["months"]] == [
+        ("2026-09", 2280),
+        ("2026-10", None),
+        ("2026-11", 2318),
+    ]
