@@ -11,10 +11,11 @@ const GRAPH_H = 90;
 
 /**
  * The TV beside the board during a review (the statistics TV's channel 3): the evaluation of
- * the position shown, in pawns ("+1.3", "M3") and in words, the winning chances as a bar, the
- * evaluation across the whole game as a graph (a click on it opens that position; the flagged
- * moves are dots on it), how many moves of each side were flagged, and which engine judged.
- * While the engine works, or if it could not, the screen says so.
+ * the position shown, in pawns ("+1.3", "M3") and in words, the evaluation across the whole
+ * game as a graph (a click on it opens that position; the flagged moves are dots on it), how
+ * many moves of each side were flagged, and which engine judged. The position's evaluation as a
+ * bar is on the board's edge (eval-bar.tsx). While the engine works, or if it could not, the
+ * screen says so.
  */
 export function ReviewTv({ review, leaving = false, delayed = false }: {
   review: GameReview;
@@ -46,7 +47,6 @@ export function ReviewTv({ review, leaving = false, delayed = false }: {
                   <strong>{formatEvaluation(current)}</strong>
                   <span>{describeEvaluation(current)}</span>
                 </p>
-                <Chances chance={summary.chances[ply] ?? 0.5} />
                 <EvaluationGraph chances={summary.chances} marks={summary.marks} ply={ply} onOpen={review.goTo} />
                 <MarkTable counts={summary.counts} />
                 <p className="review-tv__engine">
@@ -68,20 +68,6 @@ export function ReviewTv({ review, leaving = false, delayed = false }: {
         </div>
       </div>
     </aside>
-  );
-}
-
-/** White's chances in the position shown: the split as a bar, You ivory, the computer ink. */
-function Chances({ chance }: { chance: number }) {
-  const you = Math.round(chance * 100);
-  return (
-    <section className="game-tv__material" aria-label="Winning chances">
-      <p><span>Winning chances</span></p>
-      <div className="game-tv__balance" aria-hidden="true">
-        <span style={{ '--share': chance } as CSSProperties} />
-      </div>
-      <p className="game-tv__totals"><span>You {you}%</span><span>Computer {100 - you}%</span></p>
-    </section>
   );
 }
 

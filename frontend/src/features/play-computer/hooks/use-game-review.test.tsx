@@ -120,13 +120,14 @@ function Tv({ game }: { game: SavedGame }) {
 }
 
 describe('the review TV', () => {
-  it('shows the evaluation, the chances, the flags of each side and the engine; a click on the graph opens that position', async () => {
+  it('shows the evaluation, the flags of each side and the engine; a click on the graph opens that position', async () => {
     const user = userEvent.setup();
     render(<Tv game={{ ...FOOLS_MATE_GAME, analysis: FOOLS_MATE_ANALYSIS }} />, { wrapper });
     const tv = screen.getByRole('complementary', { name: 'Evaluation' });
     expect(tv.style.getPropertyValue('--tv-delay')).toBe('1.05s');
     expect(screen.getByText('0-1')).toBeInTheDocument();
-    expect(screen.getByText('You 0%')).toBeInTheDocument();
+    // the position's evaluation as a bar is on the board (eval-bar.tsx), not on the TV
+    expect(screen.queryByText(/Winning chances/)).not.toBeInTheDocument();
     expect(screen.getByText('Stockfish 17 · depth 18')).toBeInTheDocument();
     const you = screen.getByRole('row', { name: /^You/ });
     expect(you).toHaveTextContent('You101'); // 1 blunder, 0 mistakes, 1 inaccuracy

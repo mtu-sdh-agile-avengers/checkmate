@@ -8,6 +8,7 @@ import { SoundToggle } from '@/components/ui/sound-toggle';
 import { ToastStack } from '@/components/ui/toast-stack';
 import { ROUTES } from '@/config/routes';
 import { DifficultyPanel } from '@/features/play-computer/components/difficulty-panel';
+import { EvalBar } from '@/features/play-computer/components/eval-bar';
 import { GameBoard } from '@/features/play-computer/components/game-board';
 import { GameOverTv } from '@/features/play-computer/components/game-over-tv';
 import { GameTv } from '@/features/play-computer/components/game-tv';
@@ -56,8 +57,9 @@ const RESULT_DELAY_MS = 700;
  * board (with Review game in the panel) and is kept in the browser.
  *
  * The review, at /play/review, is the same table: the board shows any position of the game,
- * the panel steps through it (review-panel.tsx) and the TV shows the engine's evaluation
- * (review-tv.tsx). After a reload it reviews the last finished game kept in the browser.
+ * with the evaluation bar on its left edge (eval-bar.tsx), the panel steps through it
+ * (review-panel.tsx) and the TV shows the engine's evaluation across the game (review-tv.tsx).
+ * After a reload it reviews the last finished game kept in the browser.
  */
 export function PlayComputerView({ leaving = false }: { leaving?: boolean }) {
   const navigate = useNavigate();
@@ -252,18 +254,21 @@ export function PlayComputerView({ leaving = false }: { leaving?: boolean }) {
         >
           {reviewing ? (
             review.replay && reviewed ? (
-              <GameBoard
-                readOnly
-                pieces={review.replay.pieces}
-                takenAt={review.replay.takenAt}
-                plies={review.ply}
-                label={boardLabel}
-                playable={false}
-                lastMove={reviewUci ? { from: reviewUci.slice(0, 2), to: reviewUci.slice(2, 4) } : null}
-                checkSquare={reviewCheck}
-                marker={reviewUci && reviewMark ? { square: reviewUci.slice(2, 4), mark: reviewMark } : null}
-                arrow={reviewMark && better && better !== reviewUci ? { from: better.slice(0, 2), to: better.slice(2, 4) } : null}
-              />
+              <div className="review-board">
+                <EvalBar evaluation={review.current} ready={review.summary !== null} />
+                <GameBoard
+                  readOnly
+                  pieces={review.replay.pieces}
+                  takenAt={review.replay.takenAt}
+                  plies={review.ply}
+                  label={boardLabel}
+                  playable={false}
+                  lastMove={reviewUci ? { from: reviewUci.slice(0, 2), to: reviewUci.slice(2, 4) } : null}
+                  checkSquare={reviewCheck}
+                  marker={reviewUci && reviewMark ? { square: reviewUci.slice(2, 4), mark: reviewMark } : null}
+                  arrow={reviewMark && better && better !== reviewUci ? { from: better.slice(0, 2), to: better.slice(2, 4) } : null}
+                />
+              </div>
             ) : (
               <TopDownBoard label={boardLabel} />
             )

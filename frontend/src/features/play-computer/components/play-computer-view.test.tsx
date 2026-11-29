@@ -368,6 +368,10 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     expect(within(tv).getByText('0-1')).toBeInTheDocument();
     expect(within(tv).getByText('Checkmate: the computer won')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'Board: the position after move 2… Qh4#' })).toBeInTheDocument();
+    // the evaluation bar on the board's edge: all ink, Black has mated
+    const bar = screen.getByRole('meter', { name: 'Evaluation' });
+    expect(bar).toHaveAttribute('aria-valuenow', '0');
+    expect(bar).toHaveAttribute('aria-valuetext', '0-1: Checkmate: the computer won');
     const turningPoint = within(panel).getByRole('button', { name: /Move 2 g4 allowed a forced mate in 1; best was Nc3/ });
 
     // The turning point: the blunder, flagged on its square, the better move drawn.
@@ -384,6 +388,7 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     await user.click(within(panel).getByRole('button', { name: 'First position' }));
     expect(screen.getByRole('img', { name: 'Board: the starting position of the game reviewed' })).toBeInTheDocument();
     expect(within(panel).getByText('The starting position. Step forward with → or the buttons.')).toBeInTheDocument();
+    expect(screen.getByRole('meter', { name: 'Evaluation' })).toHaveAttribute('aria-valuenow', '50');
 
     await user.click(within(panel).getByRole('button', { name: 'Play again' }));
     expect(await screen.findByText('Your move.')).toBeInTheDocument();
