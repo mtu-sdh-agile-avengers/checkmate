@@ -3,7 +3,11 @@ import { formatNumber } from '@/utils/format';
 
 /** Count-ups are decoration: skipped for reduced motion and where there is no display to animate on. */
 function canAnimate(): boolean {
-  return typeof window !== 'undefined' && Boolean(window.matchMedia) && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (
+    typeof window !== 'undefined' &&
+    Boolean(window.matchMedia) &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
 }
 
 /**

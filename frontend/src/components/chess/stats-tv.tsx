@@ -34,7 +34,8 @@ export function StatsTv<T extends string>({
   // Count channel (and scene) changes: the parity picks one of two identical animations,
   // which is what makes the browser restart the flicker each time.
   const [seen, setSeen] = useState({ channel, scene, flips: 0 });
-  if (seen.channel !== channel || seen.scene !== scene) setSeen({ channel, scene, flips: seen.flips + 1 });
+  if (seen.channel !== channel || seen.scene !== scene)
+    setSeen({ channel, scene, flips: seen.flips + 1 });
   const [fresh, setFresh] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setFresh(false), 1600);
@@ -49,20 +50,35 @@ export function StatsTv<T extends string>({
           <div className="stats-tv__side">{side}</div>
           <div className="stats-tv__picture">{children}</div>
           <i className="stats-tv__static" aria-hidden="true" />
-          <span className="stats-tv__osd" key={seen.flips} aria-hidden="true">CH {current + 1} <b>{channels[current]?.label}</b></span>
+          <span className="stats-tv__osd" key={seen.flips} aria-hidden="true">
+            CH {current + 1} <b>{channels[current]?.label}</b>
+          </span>
           <i className="stats-tv__glass" aria-hidden="true" />
         </div>
         <div className="stats-tv__controls">
           <span className="stats-tv__grille" aria-hidden="true" />
           <div className="stats-tv__channels" role="group" aria-label={label}>
             {channels.map(({ id, label: name }) => (
-              <button type="button" key={id} aria-pressed={id === channel} onClick={() => onChannel(id)}>{name}</button>
+              <button
+                type="button"
+                key={id}
+                aria-pressed={id === channel}
+                onClick={() => onChannel(id)}
+              >
+                {name}
+              </button>
             ))}
           </div>
-          <span className="stats-tv__knobs" aria-hidden="true"><i /><i /></span>
+          <span className="stats-tv__knobs" aria-hidden="true">
+            <i />
+            <i />
+          </span>
         </div>
       </div>
-      <span className="stats-tv__feet" aria-hidden="true"><i /><i /></span>
+      <span className="stats-tv__feet" aria-hidden="true">
+        <i />
+        <i />
+      </span>
     </div>
   );
 }

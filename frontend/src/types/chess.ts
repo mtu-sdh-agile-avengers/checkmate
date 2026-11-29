@@ -1,4 +1,4 @@
-export type TimeFrame = '7' | '15' | '30' | 'all';
+export type TimeFrame = '1' | '7' | '15' | '30' | '90' | '180' | '365' | 'all';
 export type TimeClass = 'bullet' | 'blitz' | 'rapid' | 'daily';
 
 export type Player = {
@@ -17,7 +17,34 @@ export type Player = {
   fide: number | null;
 };
 
-export type RatingPoint = { date: string; rating: number };
+/** The rating after a game (or at the end of a month); `result`: the player's result in that game. */
+export type RatingPoint = { date: string; rating: number; result?: GameResult };
+
+/** Wins, draws and losses of a set of games. */
+export type ResultCounts = { wins: number; draws: number; losses: number };
+
+/** Games against opponents rated `low` .. `high` (exclusive) above the player; null: open-ended. */
+export type OpponentBucket = {
+  low: number | null;
+  high: number | null;
+  games: number;
+  score: number; // points scored: a win 1, a draw 0.5
+  expected: number; // points the ratings predicted (Elo)
+};
+
+/** Breakdowns of a period's games (the summary's insights). */
+export type SummaryInsights = {
+  byColor: { white: ResultCounts; black: ResultCounts };
+  // How the games ended, by Chess.com result code ("resigned", "timeout", "agreed", ...)
+  endings: {
+    wins: Record<string, number>;
+    losses: Record<string, number>;
+    draws: Record<string, number>;
+  };
+  averageOpponent: number;
+  performanceRating: number;
+  opponentBuckets: OpponentBucket[];
+};
 
 export type SummaryStats = {
   timeFrame: TimeFrame;
@@ -34,6 +61,45 @@ export type SummaryStats = {
   difference: number | null;
   lastChange: number | null; // rating change over the period; null for 'all' or no games
   ratingHistory: RatingPoint[];
+  insights: SummaryInsights | null; // null for 'all' or without games
+};
+
+/** All-time record and ratings of one time class (from Chess.com stats). */
+export type TimeClassCareer = {
+  timeClass: TimeClass;
+  currentRating: number | null;
+  peakRating: number | null;
+  peakDate: string | null; // e.g. "Jun 1, 2025"
+  peakGameUrl: string | null; // the game that reached the peak, on Chess.com
+  games: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  winRate: number; // whole percent
+  timePerMove: number | null; // daily only: average seconds per move
+  timeoutPercent: number | null; // daily only: share of games lost on time, 0..100
+};
+
+/** The player's whole career: every time class played, FIDE and puzzles. */
+export type PlayerCareer = {
+  timeClasses: TimeClassCareer[]; // only the time classes played: bullet, blitz, rapid, daily
+  fide: number | null;
+  tacticsPeak: number | null; // highest puzzle rating
+  tacticsPeakDate: string | null;
+  puzzleRushBest: number | null;
+};
+
+/** One month of a time class: the rating after its last game, and its results. */
+export type MonthlyRating = {
+  month: string; // "2026-10"
+  rating: number | null; // null: no games of the time class that month
+  results: ResultCounts;
+};
+
+/** A page of monthly ratings, oldest first; `earlier` asks for the months before them. */
+export type MonthlyRatingPage = {
+  months: MonthlyRating[];
+  earlier: string | null; // pass as `before`; null: these are the earliest months
 };
 
 /** All-time results in one time class. Chess.com keeps records per time class, so there is no
@@ -99,6 +165,7 @@ export type GamePageSize = 5 | 10 | 15 | 30 | 50 | 100;
 /** Filters, sorting and paging of the game history list; everything is optional. */
 export type GameHistoryFilters = {
   archive?: GameArchive; // month to list; the latest month with games when left out
+  opponent?: string; // opponent username contains this text; all opponents when left out
   timeClass?: TimeClass; // all time classes when left out
   sortBy?: GameSortBy; // matchDateTime (default) or avgRating
   sortOrder?: SortOrder; // desc (default) = newest / highest first

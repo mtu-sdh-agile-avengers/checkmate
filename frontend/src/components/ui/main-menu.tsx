@@ -21,7 +21,9 @@ export function MainMenu() {
       <ul>
         {ITEMS.map(({ mode, label, to }) => (
           <li key={mode}>
-            <NavLink to={to} end className="main-menu__item" data-mode={mode}>{label}</NavLink>
+            <NavLink to={to} end className="main-menu__item" data-mode={mode}>
+              {label}
+            </NavLink>
           </li>
         ))}
       </ul>

@@ -1,5 +1,10 @@
 import { useEffect, useState } from 'react';
-import { playMove, startingPieces, type BoardPiece, type PlayedMove } from '@/components/chess/board-pieces';
+import {
+  playMove,
+  startingPieces,
+  type BoardPiece,
+  type PlayedMove,
+} from '@/components/chess/board-pieces';
 import { RAPID_GAMES } from '@/features/deliberation/utils/rapid-games';
 
 type Table = {
@@ -13,13 +18,25 @@ type Table = {
 /** After a game's last move, its final position holds for this many moves, then the pieces go home. */
 const HOLD_PLIES = 2;
 
-const fresh = (game: number): Table => ({ pieces: startingPieces(), game, ply: 0, move: null, moves: 0 });
+const fresh = (game: number): Table => ({
+  pieces: startingPieces(),
+  game,
+  ply: 0,
+  move: null,
+  moves: 0,
+});
 
 function advance(table: Table): Table {
   const moves = RAPID_GAMES[table.game] ?? [];
   if (table.ply < moves.length) {
     const played = playMove(table.pieces, moves[table.ply] ?? '');
-    return { ...table, pieces: played.pieces, ply: table.ply + 1, move: played.move, moves: table.moves + 1 };
+    return {
+      ...table,
+      pieces: played.pieces,
+      ply: table.ply + 1,
+      move: played.move,
+      moves: table.moves + 1,
+    };
   }
   if (table.ply < moves.length + HOLD_PLIES) return { ...table, ply: table.ply + 1, move: null };
   // Game over: every piece slides home and the next game starts.
@@ -37,7 +54,11 @@ export function useRapidGames(playing: boolean, plyMs: number, still: boolean) {
   const [wasPlaying, setWasPlaying] = useState(playing);
   if (playing !== wasPlaying) {
     setWasPlaying(playing);
-    if (playing && table.ply > 0) setTable((current) => ({ ...fresh((current.game + 1) % RAPID_GAMES.length), moves: current.moves }));
+    if (playing && table.ply > 0)
+      setTable((current) => ({
+        ...fresh((current.game + 1) % RAPID_GAMES.length),
+        moves: current.moves,
+      }));
   }
 
   useEffect(() => {

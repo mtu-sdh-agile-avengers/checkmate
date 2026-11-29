@@ -1,0 +1,50 @@
+/* The Recent channel's page: the period's overview, one screen of the set, then the breakdown
+   under it, reached by scrolling the channel. The breakdown's own panels are styled in
+   summary-breakdown.css, which arrives with its code after the overview is on screen. */
+.summary-breakdown-section {
+    margin-top: 22px;
+    /* room under the last panel, so it does not touch the bottom of the screen */
+    padding-bottom: 16px;
+    transition: opacity 0.2s;
+}
+.summary-breakdown-section[aria-busy='true'] {
+    opacity: 0.55;
+}
+.summary-breakdown-section > h3 {
+    margin: 0 0 12px;
+    font-size: 20px;
+    font-weight: 830;
+    letter-spacing: -0.4px;
+}
+/* While the breakdown's code arrives: a quiet line where the panels will be. */
+.summary-breakdown-section .status-screen {
+    min-height: 120px;
+}
+
+/* Wide sets: the overview keeps exactly one screen of the channel (its chart still takes what
+   the cards leave), and the breakdown follows under it. */
+@media (min-width: 901px) {
+    .stats-tv .statistics-page.summary-page {
+        height: auto; /* taller than the channel: the overview, then the breakdown */
+    }
+    .stats-tv .summary-overview {
+        display: flex;
+        flex: 0 0 auto;
+        flex-direction: column;
+        height: 100cqh; /* one screen: 1cqh is 1% of the channel's height */
+    }
+    .stats-tv .summary-breakdown-section {
+        margin-top: 3cqh;
+        padding-bottom: 3cqh;
+    }
+    .stats-tv .summary-breakdown-section > h3 {
+        margin-bottom: 1.8cqh;
+        font-size: clamp(17px, 3.4cqh, 24px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .summary-breakdown-section {
+        transition: none;
+    }
+}

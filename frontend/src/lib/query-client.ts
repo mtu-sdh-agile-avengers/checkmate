@@ -20,3 +20,11 @@ export function createQueryClient(): QueryClient {
     },
   });
 }
+
+/**
+ * Whether a query key (['summary', username, …]) belongs to `username`: a page that keeps its
+ * last answer on screen while the next one loads (placeholderData) must never show one
+ * player's numbers under another player's name.
+ */
+export const sameUsername = (queryKey: readonly unknown[] | undefined, username: string): boolean =>
+    queryKey?.[1] === username;

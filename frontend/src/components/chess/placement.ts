@@ -4,7 +4,14 @@ import type { PieceKind, PieceTone } from './stage-art';
 export const START_PLACEMENT = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 
 const FILES = 'abcdefgh';
-const KINDS: Record<string, PieceKind> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
+const KINDS: Record<string, PieceKind> = {
+  p: 'pawn',
+  n: 'knight',
+  b: 'bishop',
+  r: 'rook',
+  q: 'queen',
+  k: 'king',
+};
 
 export type BoardSquare = {
   square: string;
@@ -31,10 +38,14 @@ export function readPlacement(placement: string): BoardSquare[] {
       }
       const kind = KINDS[char.toLowerCase()];
       if (!kind || file > 7) throw new Error(`Rank ${8 - row} of the placement is not valid.`);
-      squares.push({ ...at(), piece: { kind, tone: char === char.toUpperCase() ? 'ivory' : 'ebony' } });
+      squares.push({
+        ...at(),
+        piece: { kind, tone: char === char.toUpperCase() ? 'ivory' : 'ebony' },
+      });
       file++;
     }
-    if (file !== 8) throw new Error(`Rank ${8 - row} of the placement has ${file} squares instead of 8.`);
+    if (file !== 8)
+      throw new Error(`Rank ${8 - row} of the placement has ${file} squares instead of 8.`);
   });
   return squares;
 }

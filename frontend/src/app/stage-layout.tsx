@@ -4,6 +4,7 @@ import { ROUTES } from '@/config/routes';
 import { usePlayer } from '@/features/player-profile/hooks/use-player';
 import { SearchPage } from '@/features/player-search/components/search-page';
 import { afterTransition } from '@/utils/motion';
+import { PinnedPlayersList } from '@/features/pinned-players/components/pinned-players-list';
 import './stage-layout.css';
 
 // The 3D stage is decoration, and the other views are only needed once opened: all of them
@@ -11,10 +12,16 @@ import './stage-layout.css';
 const loadPlayerView = () => import('@/app/player-view');
 const loadPlayComputer = () => import('@/features/play-computer/components/play-computer-view');
 const loadDeliberation = () => import('@/app/deliberation-screen');
-const ChessStage = lazy(() => import('@/components/chess/chess-stage').then((m) => ({ default: m.ChessStage })));
+
+import { ChessStage } from '@/components/chess/chess-stage';
+
 const PlayerView = lazy(() => loadPlayerView().then((m) => ({ default: m.PlayerView })));
-const PlayComputerView = lazy(() => loadPlayComputer().then((m) => ({ default: m.PlayComputerView })));
-const DeliberationScreen = lazy(() => loadDeliberation().then((m) => ({ default: m.DeliberationScreen })));
+const PlayComputerView = lazy(() =>
+  loadPlayComputer().then((m) => ({ default: m.PlayComputerView })),
+);
+const DeliberationScreen = lazy(() =>
+  loadDeliberation().then((m) => ({ default: m.DeliberationScreen })),
+);
 
 type TopDownView = 'computer' | 'deliberation';
 export type StageView = 'search' | 'player' | TopDownView;
@@ -35,7 +42,15 @@ const RETURN_FADE_MS = 300;
 /** Says when `children` are on screen (and when they go): a view loaded on demand is only
  *  committed once its code has arrived, so this is the moment the camera can start moving
  *  to it, and the view's entrance and the stage's exit begin on the same frame. */
-function Arrival({ id, onArrive, children }: { id: string; onArrive: (id: string | null) => void; children: ReactNode }) {
+function Arrival({
+  id,
+  onArrive,
+  children,
+}: {
+  id: string;
+  onArrive: (id: string | null) => void;
+  children: ReactNode;
+}) {
   useLayoutEffect(() => {
     onArrive(id);
     return () => onArrive(null);
@@ -73,7 +88,12 @@ function useLingering<T>(value: T | null, ms: number, fadeMs = 0): T | null {
 export function StageLayout() {
   const { username } = useParams<{ username: string }>();
   const { pathname } = useLocation();
-  const topDown: TopDownView | null = pathname === ROUTES.play ? 'computer' : pathname === ROUTES.deliberation ? 'deliberation' : null;
+  const topDown: TopDownView | null =
+    pathname === ROUTES.play
+      ? 'computer'
+      : pathname === ROUTES.deliberation
+        ? 'deliberation'
+        : null;
   const scene = useLingering(topDown, TOP_DOWN_LEAVE_MS, RETURN_FADE_MS);
   // The way back to the menu (data-return below). With reduced motion, on narrow screens the
   // view fades out, then the menu fades in: two fades, and room so the second is not cut short.
@@ -83,7 +103,12 @@ export function StageLayout() {
   // The camera moves to a view once that view is there (see Arrival); until then it holds.
   const [arrived, setArrived] = useState<string | null>(null);
   const target = username ? `player:${username}` : topDown;
-  const view: StageView = target !== null && arrived === target ? (username ? 'player' : (topDown ?? 'search')) : 'search';
+  const view: StageView =
+    target !== null && arrived === target
+      ? username
+        ? 'player'
+        : (topDown ?? 'search')
+      : 'search';
   // Same query as the profile panel, so this costs no extra request: it is only here to
   // put the player's picture on the figure in the opponent's seat.
   const { data: player } = usePlayer(username ?? '');
@@ -107,10 +132,16 @@ export function StageLayout() {
 
   return (
     // data-return: back from a top-down view, the stage returns its own way (stage-layout.css).
-    <div className="stage-screen" data-view={view} data-return={back ? (scene ? 'leaving' : 'settling') : undefined}>
+    <div
+      className="stage-screen"
+      data-view={view}
+      data-return={back ? (scene ? 'leaving' : 'settling') : undefined}
+    >
       {/* First in the markup, so reading and tab order start with the search. It stays inert
           until the top-down view has gone, then the menu item that opened it takes focus. */}
       <SearchPage guest={username} guestAvatar={player?.avatar} topDown={scene} />
+      {/* The pinboard in the stage's top-left corner: only on the search view. */}
+      <PinnedPlayersList away={view !== 'search'} />
       {shownPlayer && (
         <Suspense fallback={null}>
           <Arrival key={shownPlayer} id={`player:${shownPlayer}`} onArrive={setArrived}>
@@ -123,11 +154,17 @@ export function StageLayout() {
           <Arrival key={scene} id={scene} onArrive={setArrived}>
             {/* Deliberation finds its players with the same search as the search page and
                 compares them with the player comparison (joined in app/deliberation-screen). */}
-            {scene === 'computer' ? <PlayComputerView leaving={!topDown} /> : <DeliberationScreen leaving={!topDown} />}
+            {scene === 'computer' ? (
+              <PlayComputerView leaving={!topDown} />
+            ) : (
+              <DeliberationScreen leaving={!topDown} />
+            )}
           </Arrival>
         </Suspense>
       )}
-      <Suspense fallback={null}><ChessStage dormant={view === 'computer' || view === 'deliberation'} /></Suspense>
+      <Suspense fallback={null}>
+        <ChessStage dormant={view === 'computer' || view === 'deliberation'} />
+      </Suspense>
     </div>
   );
 }

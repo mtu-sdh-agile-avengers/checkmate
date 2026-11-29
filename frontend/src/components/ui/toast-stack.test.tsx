@@ -16,11 +16,17 @@ describe('toast stack', () => {
 
     const stack = screen.getByRole('log', { name: 'Game notifications' });
     expect(stack).toHaveAttribute('aria-live', 'polite');
-    expect(screen.getByText('Your king would be in check.')).toHaveAttribute('data-closing', 'true');
+    expect(screen.getByText('Your king would be in check.')).toHaveAttribute(
+      'data-closing',
+      'true',
+    );
     expect(screen.getByText('Check! Your king is in check.')).toHaveAttribute('data-tone', 'alert');
     expect(stack).not.toHaveAttribute('data-leaving');
 
     rerender(<ToastStack toasts={[]} leaving />);
-    expect(screen.getByRole('log', { name: 'Notifications' })).toHaveAttribute('data-leaving', 'true');
+    expect(screen.getByRole('log', { name: 'Notifications' })).toHaveAttribute(
+      'data-leaving',
+      'true',
+    );
   });
 });

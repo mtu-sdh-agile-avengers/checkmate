@@ -1,8 +1,19 @@
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
-import { playComputerMove, type ComputerGameState, type PlayMoveInput } from '@/features/play-computer/api/play-move';
+import {
+  playComputerMove,
+  type ComputerGameState,
+  type PlayMoveInput,
+} from '@/features/play-computer/api/play-move';
 import type { DifficultyId } from '@/features/play-computer/config/difficulty-levels';
-import { applyUci, inCheck, kingSquare, parseFen, sanFor, toFen } from '@/features/play-computer/utils/chess-rules';
+import {
+  applyUci,
+  inCheck,
+  kingSquare,
+  parseFen,
+  sanFor,
+  toFen,
+} from '@/features/play-computer/utils/chess-rules';
 import { readResult } from '@/features/play-computer/utils/game-result';
 import { positionKey } from '@/features/play-computer/utils/game-stats';
 import { afterMotion } from '@/utils/motion';
@@ -111,13 +122,25 @@ export function useComputerGame(level: DifficultyId) {
 
   const position = useMemo(() => (game ? parseFen(game.fen) : null), [game]);
   // The position shown: the server's, or after the player's move while it is being answered.
-  const shown = useMemo(() => (position && pending ? applyUci(position, pending) : position), [position, pending]);
+  const shown = useMemo(
+    () => (position && pending ? applyUci(position, pending) : position),
+    [position, pending],
+  );
   const shownMoves = useMemo(() => (pending ? [...moves, pending] : moves), [moves, pending]);
   const shownHistory = useMemo(
-    () => (position && pending && game ? [...history, sanFor(position, pending, game.legalMoves)] : history),
+    () =>
+      position && pending && game
+        ? [...history, sanFor(position, pending, game.legalMoves)]
+        : history,
     [history, position, pending, game],
   );
-  const check = pending ? (shown && inCheck(shown, shown.turn) ? shown.turn : null) : game?.check ? game.turn : null;
+  const check = pending
+    ? shown && inCheck(shown, shown.turn)
+      ? shown.turn
+      : null
+    : game?.check
+      ? game.turn
+      : null;
   const repetition = repeated && game !== null && game.status === 'playing';
   // The same object for as long as the game stays over, so the view can tell when it ends.
   const result = useMemo(() => readResult(game, repetition), [game, repetition]);

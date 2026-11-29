@@ -31,7 +31,13 @@ export function useToasts(durationMs = 3000) {
       lastId.current += 1;
       const id = lastId.current;
       setToasts((list) => [...list, { id, message, tone, closing: false }].slice(-MAX_TOASTS));
-      later(() => setToasts((list) => list.map((toast) => (toast.id === id ? { ...toast, closing: true } : toast))), durationMs - FADE_MS);
+      later(
+        () =>
+          setToasts((list) =>
+            list.map((toast) => (toast.id === id ? { ...toast, closing: true } : toast)),
+          ),
+        durationMs - FADE_MS,
+      );
       later(() => setToasts((list) => list.filter((toast) => toast.id !== id)), durationMs);
       return id;
     },

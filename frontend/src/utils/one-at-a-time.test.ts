@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { oneAtATime } from '@/features/deliberation/utils/one-at-a-time';
+import { oneAtATime } from '@/utils/one-at-a-time.ts';
 
 afterEach(() => {
   vi.useRealTimers();

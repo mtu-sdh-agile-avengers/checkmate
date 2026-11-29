@@ -6,15 +6,31 @@ import './toast-stack.css';
  * the bottom. Non-blocking: they take no clicks and never focus; the list is a polite live
  * region, so each new one is read out once. `leaving` fades them with the view.
  */
-export function ToastStack({ toasts, label = 'Notifications', leaving = false }: {
+export function ToastStack({
+  toasts,
+  label = 'Notifications',
+  leaving = false,
+}: {
   toasts: readonly Toast[];
   label?: string;
   leaving?: boolean;
 }) {
   return (
-    <div className="toast-stack" aria-label={label} aria-live="polite" aria-atomic="false" role="log" data-leaving={leaving || undefined}>
+    <div
+      className="toast-stack"
+      aria-label={label}
+      aria-live="polite"
+      aria-atomic="false"
+      role="log"
+      data-leaving={leaving || undefined}
+    >
       {toasts.map((toast) => (
-        <p key={toast.id} className="toast" data-tone={toast.tone} data-closing={toast.closing || undefined}>
+        <p
+          key={toast.id}
+          className="toast"
+          data-tone={toast.tone}
+          data-closing={toast.closing || undefined}
+        >
           {toast.message}
         </p>
       ))}

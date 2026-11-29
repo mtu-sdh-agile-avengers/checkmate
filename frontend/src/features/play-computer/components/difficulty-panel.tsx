@@ -16,7 +16,16 @@ import './difficulty-panel.css';
  * skipping levels in `disabled`). The default level carries a "Default" tag whether or not it
  * is the one selected, and the selection is repeated in words under the list.
  */
-export function DifficultyPanel({ value, onChange, onStart, onBack, disabled = [], leaving = false, delay, groupRef }: {
+export function DifficultyPanel({
+  value,
+  onChange,
+  onStart,
+  onBack,
+  disabled = [],
+  leaving = false,
+  delay,
+  groupRef,
+}: {
   value: DifficultyId;
   onChange: (id: DifficultyId) => void;
   onStart: () => void;
@@ -63,12 +72,27 @@ export function DifficultyPanel({ value, onChange, onStart, onBack, disabled = [
   }
 
   return (
-    <SidePanel labelledBy={`${ids}-title`} leaving={leaving} delay={delay} className="difficulty-panel">
+    <SidePanel
+      labelledBy={`${ids}-title`}
+      leaving={leaving}
+      delay={delay}
+      className="difficulty-panel"
+    >
       <span className="side-panel__eyebrow">02 / In-Game Chess</span>
-      <h1 id={`${ids}-title`} className="side-panel__title">Play the computer</h1>
+      <h1 id={`${ids}-title`} className="side-panel__title">
+        Play the computer
+      </h1>
       <p className="side-panel__lead">Choose how strong your opponent plays. You take White.</p>
-      <div className="difficulty-list" role="radiogroup" aria-labelledby={`${ids}-legend`} ref={groupRef} onKeyDown={onKeyDown}>
-        <span id={`${ids}-legend`} className="difficulty-list__legend">Difficulty</span>
+      <div
+        className="difficulty-list"
+        role="radiogroup"
+        aria-labelledby={`${ids}-legend`}
+        ref={groupRef}
+        onKeyDown={onKeyDown}
+      >
+        <span id={`${ids}-legend`} className="difficulty-list__legend">
+          Difficulty
+        </span>
         {DIFFICULTY_LEVELS.map((level) => {
           const checked = level.id === value;
           const off = disabled.includes(level.id);
@@ -90,16 +114,27 @@ export function DifficultyPanel({ value, onChange, onStart, onBack, disabled = [
               onClick={() => choose(level.id)}
             >
               <span className="difficulty-option__meter" aria-hidden="true">
-                {[1, 2, 3, 4].map((step) => <i key={step} data-on={step <= level.strength} />)}
+                {[1, 2, 3, 4].map((step) => (
+                  <i key={step} data-on={step <= level.strength} />
+                ))}
               </span>
               <span className="difficulty-option__body">
                 <span className="difficulty-option__name" id={`${ids}-${level.id}-name`}>
                   {level.name}
-                  {level.id === DEFAULT_DIFFICULTY && <span className="difficulty-option__tag">Default</span>}
+                  {level.id === DEFAULT_DIFFICULTY && (
+                    <span className="difficulty-option__tag">Default</span>
+                  )}
                 </span>
-                <span className="difficulty-option__text" id={`${ids}-${level.id}-text`}>{level.description}</span>
+                <span className="difficulty-option__text" id={`${ids}-${level.id}-text`}>
+                  {level.description}
+                </span>
               </span>
-              <Check className="difficulty-option__check" size={18} strokeWidth={3} aria-hidden="true" />
+              <Check
+                className="difficulty-option__check"
+                size={18}
+                strokeWidth={3}
+                aria-hidden="true"
+              />
             </button>
           );
         })}
@@ -108,8 +143,17 @@ export function DifficultyPanel({ value, onChange, onStart, onBack, disabled = [
         Selected: <strong>{selected?.name ?? 'none'}</strong>
       </p>
       <div className="panel-actions">
-        <button type="button" className="panel-button panel-button--ghost" onClick={onBack}>Back</button>
-        <button type="button" className="panel-button" onClick={onStart} disabled={!selected || disabled.includes(value)}>Start game</button>
+        <button type="button" className="panel-button panel-button--ghost" onClick={onBack}>
+          Back
+        </button>
+        <button
+          type="button"
+          className="panel-button"
+          onClick={onStart}
+          disabled={!selected || disabled.includes(value)}
+        >
+          Start game
+        </button>
       </div>
     </SidePanel>
   );

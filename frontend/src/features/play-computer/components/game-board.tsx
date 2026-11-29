@@ -13,7 +13,14 @@ const NAMES = { white: 'white', black: 'black' } as const;
 const DRAG_START_PX = 6;
 
 /** A press on one of the player's pieces, which becomes a drag once the pointer moves. */
-type Press = { pointerId: number; from: string; id: string; x: number; y: number; dragging: boolean };
+type Press = {
+  pointerId: number;
+  from: string;
+  id: string;
+  x: number;
+  y: number;
+  dragging: boolean;
+};
 
 /**
  * The board of a game against the computer: the same table-top board as TopDownBoard (squares,
@@ -30,7 +37,20 @@ type Press = { pointerId: number; from: string; id: string; x: number; y: number
  *   the last two moves (`takenAt`) shrinks and fades. The layer takes no clicks, so nothing
  *   waits for an animation (game-board.css).
  */
-export function GameBoard({ pieces, takenAt, plies, label, legalMoves, playable, selected, lastMove, checkSquare, onSquare, onPick, onDrop }: {
+export function GameBoard({
+  pieces,
+  takenAt,
+  plies,
+  label,
+  legalMoves,
+  playable,
+  selected,
+  lastMove,
+  checkSquare,
+  onSquare,
+  onPick,
+  onDrop,
+}: {
   pieces: readonly BoardPiece[];
   takenAt: ReadonlyMap<string, number>;
   plies: number; // moves played, to tell which captures are recent
@@ -56,22 +76,32 @@ export function GameBoard({ pieces, takenAt, plies, label, legalMoves, playable,
   // the offset straight away would let a style read in between snap it home without a slide.
   useLayoutEffect(() => {
     if (dragged !== null || released.current === null) return;
-    const element = board.current?.querySelector<HTMLElement>(`[data-piece-id="${released.current}"]`);
+    const element = board.current?.querySelector<HTMLElement>(
+      `[data-piece-id="${released.current}"]`,
+    );
     element?.style.removeProperty('--dx');
     element?.style.removeProperty('--dy');
     released.current = null;
   }, [dragged]);
 
-  const standing = new Map(pieces.filter((piece) => !piece.taken).map((piece) => [piece.square, piece]));
+  const standing = new Map(
+    pieces.filter((piece) => !piece.taken).map((piece) => [piece.square, piece]),
+  );
   const targets = selected ? targetsFrom(legalMoves, selected) : [];
-  const movable = (square: string) => playable && standing.get(square)?.side === 'white' && targetsFrom(legalMoves, square).length > 0;
+  const movable = (square: string) =>
+    playable &&
+    standing.get(square)?.side === 'white' &&
+    targetsFrom(legalMoves, square).length > 0;
   const lastId = lastMove ? standing.get(lastMove.to)?.id : undefined;
 
   const squareAt = (x: number, y: number): string | null => {
     if (typeof document.elementFromPoint !== 'function') return null;
-    return document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-square]')?.dataset.square ?? null;
+    return (
+      document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-square]')?.dataset.square ?? null
+    );
   };
-  const pieceElement = (id: string) => board.current?.querySelector<HTMLElement>(`[data-piece-id="${id}"]`);
+  const pieceElement = (id: string) =>
+    board.current?.querySelector<HTMLElement>(`[data-piece-id="${id}"]`);
 
   /**
    * Ends the press in hand, whichever pointer it was: a drag is let go of at (x, y), or
@@ -107,7 +137,14 @@ export function GameBoard({ pieces, takenAt, plies, label, legalMoves, playable,
     if (!square || !piece || !movable(square)) return;
     // No pointer capture yet: a captured pointer's click goes to the board, not to the square,
     // and a plain click must still pick the piece up (click-to-move).
-    press.current = { pointerId: event.pointerId, from: square, id: piece.id, x: event.clientX, y: event.clientY, dragging: false };
+    press.current = {
+      pointerId: event.pointerId,
+      from: square,
+      id: piece.id,
+      x: event.clientX,
+      y: event.clientY,
+      dragging: false,
+    };
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -129,7 +166,8 @@ export function GameBoard({ pieces, takenAt, plies, label, legalMoves, playable,
       // Now it is a drag: keep the pointer's events coming here, even off the board.
       const element = board.current;
       try {
-        if (element && typeof element.setPointerCapture === 'function') element.setPointerCapture(event.pointerId);
+        if (element && typeof element.setPointerCapture === 'function')
+          element.setPointerCapture(event.pointerId);
       } catch {
         // A pointer the browser no longer tracks: the drag goes on without capture.
       }
@@ -182,8 +220,16 @@ export function GameBoard({ pieces, takenAt, plies, label, legalMoves, playable,
               if (!skipClick.current) onSquare(square);
             }}
           >
-            {square[1] === '1' && <span className="td-board__file" aria-hidden="true">{square[0]}</span>}
-            {square[0] === 'a' && <span className="td-board__rank" aria-hidden="true">{square[1]}</span>}
+            {square[1] === '1' && (
+              <span className="td-board__file" aria-hidden="true">
+                {square[0]}
+              </span>
+            )}
+            {square[0] === 'a' && (
+              <span className="td-board__rank" aria-hidden="true">
+                {square[1]}
+              </span>
+            )}
           </button>
         );
       })}
@@ -199,10 +245,17 @@ export function GameBoard({ pieces, takenAt, plies, label, legalMoves, playable,
               data-taken={piece.taken || undefined}
               data-moving={piece.id === lastId || undefined}
               data-dragging={piece.id === dragged || undefined}
-              style={{ '--file': FILES.indexOf(piece.square.charAt(0)), '--row': 8 - Number(piece.square.charAt(1)) } as CSSProperties}
+              style={
+                {
+                  '--file': FILES.indexOf(piece.square.charAt(0)),
+                  '--row': 8 - Number(piece.square.charAt(1)),
+                } as CSSProperties
+              }
             >
               <i className="game-board__shadow" />
-              <span className="game-board__art"><PieceArt kind={piece.kind} tone={piece.side === 'white' ? 'ivory' : 'ebony'} /></span>
+              <span className="game-board__art">
+                <PieceArt kind={piece.kind} tone={piece.side === 'white' ? 'ivory' : 'ebony'} />
+              </span>
             </span>
           ))}
       </div>

@@ -29,7 +29,9 @@ describe('rapid games hook', () => {
   });
 
   it('freezes when it stops, starts the next game when it plays again, and plays nothing still', () => {
-    const { result, rerender } = renderHook(({ playing }) => useRapidGames(playing, PLY, false), { initialProps: { playing: true } });
+    const { result, rerender } = renderHook(({ playing }) => useRapidGames(playing, PLY, false), {
+      initialProps: { playing: true },
+    });
     act(() => vi.advanceTimersByTime(PLY * 3));
     rerender({ playing: false });
     const frozen = result.current.pieces;

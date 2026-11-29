@@ -6,7 +6,11 @@ import { useEffect, type RefObject } from 'react';
  * so this keeps trying a frame at a time, for up to `withinMs`. Runs again whenever
  * `when` changes to true.
  */
-export function useFocusOnArrival(target: RefObject<HTMLElement | null>, when = true, withinMs = 2500) {
+export function useFocusOnArrival(
+  target: RefObject<HTMLElement | null>,
+  when = true,
+  withinMs = 2500,
+) {
   useEffect(() => {
     if (!when) return;
     const started = performance.now();
@@ -15,7 +19,8 @@ export function useFocusOnArrival(target: RefObject<HTMLElement | null>, when = 
       const element = target.current;
       if (!element) return;
       element.focus({ preventScroll: true });
-      if (document.activeElement !== element && performance.now() - started < withinMs) frame = requestAnimationFrame(focus);
+      if (document.activeElement !== element && performance.now() - started < withinMs)
+        frame = requestAnimationFrame(focus);
     };
     focus();
     return () => cancelAnimationFrame(frame);

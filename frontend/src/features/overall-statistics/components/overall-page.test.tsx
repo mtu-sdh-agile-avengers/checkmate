@@ -1,47 +1,102 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { HIKARU_BLITZ_ALL_TIME, NEVER_PLAYED_DAILY } from '@/features/overall-statistics/api/get-overall.fixtures';
+import {
+  HIKARU_BLITZ_EARLIER,
+  HIKARU_BLITZ_HISTORY,
+  HIKARU_OVERALL,
+} from '@/features/overall-statistics/api/get-overall.fixtures';
 import { OverallPage } from '@/features/overall-statistics/components/overall-page';
-import { mockFetchJson } from '@/testing/mock-fetch';
 import { renderWithProviders } from '@/testing/render-with-providers';
 
 const PAGE = { route: '/players/hikaru/overall', path: '/players/:username/overall' };
+const SLOW = { timeout: 5000 };
+
+/** Live mode: answers the overall endpoint, and the history endpoint page by page. */
+function stubApi() {
+  vi.stubEnv('VITE_API_MODE', 'live');
+  const fetchMock = vi.fn(async (url: string) => {
+    const body = url.includes('/overall')
+        ? HIKARU_OVERALL
+        : url.includes('before=')
+            ? HIKARU_BLITZ_EARLIER
+            : HIKARU_BLITZ_HISTORY;
+    return new Response(JSON.stringify(body), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  return fetchMock;
+}
 
 describe('overall-statistics', () => {
-  it('shows the illustrative lifetime result and rating chart in demo mode', async () => {
-    renderWithProviders(<OverallPage />, PAGE);
-    expect(await screen.findByText('1,240')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /rating progression/i })).toBeInTheDocument();
-    expect(screen.getByText('Peak rating')).toBeInTheDocument();
-    expect(screen.getByText('Average opponent')).toBeInTheDocument();
-  });
-
-  it('shows the real all-time record from the API in live mode, with no demo note', async () => {
-    vi.stubEnv('VITE_API_MODE', 'live');
-    mockFetchJson(HIKARU_BLITZ_ALL_TIME);
+  it('lists every time class played with its rating, peak and record', async () => {
+    stubApi();
     renderWithProviders(<OverallPage />, PAGE);
 
-    expect(await screen.findByText('31,010')).toBeInTheDocument();
-    expect(screen.getByText('24,518')).toBeInTheDocument();
-    expect(screen.getByText('79% win rate')).toBeInTheDocument();
-    expect(screen.getByText('3,467')).toBeInTheDocument();
-    expect(screen.getByText('3,503')).toBeInTheDocument();
-    expect(screen.getByText(/all-time stats have no rating graph/)).toBeInTheDocument();
-    expect(screen.queryByText('Average opponent')).not.toBeInTheDocument();
-    expect(screen.queryByRole('note')).not.toBeInTheDocument();
+    const table = await screen.findByRole('table', { name: /every time class/i }, SLOW);
+    const blitz = within(table).getByRole('row', { name: /blitz/i });
+    expect(within(blitz).getByText('3,467')).toBeInTheDocument();
+    expect(within(blitz).getByText('3,503')).toBeInTheDocument();
+    expect(within(blitz).getByRole('link', { name: /oct 6, 2026/i })).toHaveAttribute(
+        'href',
+        'https://www.chess.com/game/live/184580310677',
+    );
+    expect(within(blitz).getByText('31,010')).toBeInTheDocument();
+    expect(within(blitz).getByText('79%')).toBeInTheDocument();
+    expect(screen.getByText('Whole career · 51,967 rated games')).toBeInTheDocument();
+    // Records from the same answer.
+    expect(screen.getByText('FIDE')).toBeInTheDocument();
+    expect(screen.getByText('Puzzle Rush best')).toBeInTheDocument();
+    expect(screen.queryByText('Daily move time')).not.toBeInTheDocument(); // no daily games
   });
 
-  it('asks again for another time class and says when it was never played', async () => {
-    vi.stubEnv('VITE_API_MODE', 'live');
+  it('charts the most played time class over the whole career, month by month', async () => {
+    const fetchMock = stubApi();
+    renderWithProviders(<OverallPage />, PAGE);
+
+    // Blitz has the most games: it is charted first, and every earlier year is fetched by itself
+    // (all time). The calendar runs from the first month with a rating to the latest one; October
+    // had no blitz games and stays in the axis as a gap.
+    expect(
+        await screen.findByRole(
+            'img',
+            {
+              name: 'Rating at the end of each month, Aug 2026 to Nov 2026: from 3,388 to 3,467, highest 3,467; all-time peak 3,503 in Oct 2026',
+            },
+            SLOW,
+        ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Blitz' })).toHaveAttribute('aria-pressed', 'true');
+    expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/players/hikaru/history?timeClass=blitz&months=12&before=2026-09',
+        expect.anything(),
+    );
+  });
+
+  it('charts another time class from its row, and says when one was never played', async () => {
     const user = userEvent.setup();
-    const fetchMock = mockFetchJson(HIKARU_BLITZ_ALL_TIME);
+    const fetchMock = stubApi();
     renderWithProviders(<OverallPage />, PAGE);
-    expect(await screen.findByText('31,010')).toBeInTheDocument();
+    await screen.findByRole('img', { name: /rating at the end of each month/i }, SLOW);
 
-    fetchMock.mockImplementation(async () => new Response(JSON.stringify(NEVER_PLAYED_DAILY), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    await user.click(screen.getByRole('button', { name: 'Bullet' }));
+    expect(fetchMock).toHaveBeenCalledWith(
+        '/api/v1/players/hikaru/history?timeClass=bullet&months=12',
+        expect.anything(),
+    );
+
     await user.selectOptions(screen.getByLabelText('Time class'), 'daily');
-    expect(await screen.findByText('No daily games played yet.')).toBeInTheDocument();
-    expect(fetchMock).toHaveBeenLastCalledWith('/api/v1/players/hikaru/summary?period=all&timeClass=daily', expect.anything());
+    expect(screen.getByText('No daily games played yet.')).toBeInTheDocument();
+  });
+
+  it('shows demo data in mock mode', async () => {
+    renderWithProviders(<OverallPage />, PAGE);
+    expect(await screen.findByRole('table', undefined, SLOW)).toBeInTheDocument();
+    expect(
+        await screen.findByRole('img', { name: /rating at the end of each month/i }, SLOW),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Daily move time/)).toBeInTheDocument();
   });
 });

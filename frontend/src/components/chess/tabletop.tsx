@@ -19,7 +19,14 @@ export type TabletopPhase = 'rapid' | 'resolve';
  * while the table fades, for the scene that follows to take over. Timings come from custom
  * properties set by the scene (--rapid-tilt, --sway, --beat-ms, --descend-ms, ...).
  */
-export function Tabletop({ mode, leaving = false, near, far, phase = null, children }: {
+export function Tabletop({
+  mode,
+  leaving = false,
+  near,
+  far,
+  phase = null,
+  children,
+}: {
   mode: TabletopMode;
   leaving?: boolean;
   near?: ReactNode;
@@ -28,7 +35,12 @@ export function Tabletop({ mode, leaving = false, near, far, phase = null, child
   children: ReactNode;
 }) {
   return (
-    <div className="tabletop" data-mode={mode} data-leaving={leaving || undefined} data-phase={phase ?? undefined}>
+    <div
+      className="tabletop"
+      data-mode={mode}
+      data-leaving={leaving || undefined}
+      data-phase={phase ?? undefined}
+    >
       <div className="tabletop__camera">
         <div className="tabletop__floor" aria-hidden="true" />
         <div className="tabletop__table">

@@ -25,7 +25,7 @@ describe('summary-statistics api', () => {
       lastChange: -30,
     });
     expect(stats.ratingHistory).toHaveLength(7);
-    expect(stats.ratingHistory[0]).toEqual({ date: '2026-10-31', rating: 3455 });
+    expect(stats.ratingHistory[0]).toEqual({ date: '2026-10-31T19:11:46Z', rating: 3455 });
   });
 
   it('labels the all-time period', () => {

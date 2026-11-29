@@ -5,8 +5,11 @@ import { StatsTv, type TvChannel } from '@/components/chess/stats-tv';
 import { ROUTES } from '@/config/routes';
 import { GameDetailsPage } from '@/features/game-details/components/game-details-page';
 import { GameHistoryPage } from '@/features/game-history/components/game-history-page';
+import { monthOf } from '@/features/game-history/utils/months';
 import { OverallPage } from '@/features/overall-statistics/components/overall-page';
+import { PinButton } from '@/features/pinned-players/components/pin-button';
 import { ProfilePage } from '@/features/player-profile/components/profile-page';
+import { usePlayer } from '@/features/player-profile/hooks/use-player';
 import { SummaryPage } from '@/features/summary-statistics/components/summary-page';
 import type { GameArchive, GameListItem } from '@/types/chess';
 
@@ -31,6 +34,9 @@ type OpenGame = { id: string; archive?: GameArchive };
  */
 export function PlayerView({ username, leaving = false }: { username: string; leaving?: boolean }) {
   const [params, setParams] = useSearchParams();
+  // The same query as the profile panel (no extra request): the month the player joined bounds
+  // the month picker of the Games channel.
+  const { data: player } = usePlayer(username);
   const requested = readChannel(params);
   const requestedGame = requested === 'games' ? readGame(params) : null;
   const [channel, setChannel] = useState(requested);
@@ -46,7 +52,9 @@ export function PlayerView({ username, leaving = false }: { username: string; le
   if (showList && !listOpened) setListOpened(true);
 
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { heading.current?.focus({ preventScroll: true }); }, []);
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+  }, []);
 
   // Back from a game to the list: focus returns to that game's row (or the list's heading).
   const list = useRef<HTMLDivElement>(null);
@@ -60,18 +68,29 @@ export function PlayerView({ username, leaving = false }: { username: string; le
     (row ?? list.current.querySelector<HTMLElement>('h2'))?.focus();
   }, [game]);
 
-  const showChannel = (next: StatsChannel) => setParams(next === 'recent' ? {} : { stats: next }, { replace: true });
-  const openGame = ({ id, archive }: GameListItem) => setParams({ stats: 'games', game: id, month: monthParam(archive) }, { replace: true });
+  const showChannel = (next: StatsChannel) =>
+    setParams(next === 'recent' ? {} : { stats: next }, { replace: true });
+  const openGame = ({ id, archive }: GameListItem) =>
+    setParams({ stats: 'games', game: id, month: monthParam(archive) }, { replace: true });
   const closeGame = () => {
     returnTo.current = game?.id ?? null;
     setParams({ stats: 'games' }, { replace: true });
   };
 
   return (
-    <div className="player-view" data-leaving={leaving || undefined} inert={leaving} aria-hidden={leaving || undefined}>
-      <Link className="stage-back" to={ROUTES.search}><ArrowLeft size={18} aria-hidden="true" /> Back to search</Link>
+    <div
+      className="player-view"
+      data-leaving={leaving || undefined}
+      inert={leaving}
+      aria-hidden={leaving || undefined}
+    >
+      <Link className="stage-back" to={ROUTES.search}>
+        <ArrowLeft size={18} aria-hidden="true" /> Back to search
+      </Link>
       <section className="player-set" aria-labelledby="player-view-title">
-        <h1 id="player-view-title" className="sr-only" tabIndex={-1} ref={heading}>Player {username}</h1>
+        <h1 id="player-view-title" className="sr-only" tabIndex={-1} ref={heading}>
+          Player {username}
+        </h1>
         <StatsTv
           label="Statistics on the television"
           channels={CHANNELS}
@@ -79,13 +98,40 @@ export function PlayerView({ username, leaving = false }: { username: string; le
           // Opening a game, or going back to the list, flickers like a change of channel.
           scene={game?.id}
           onChannel={showChannel}
-          side={<ProfilePage username={username} />}
+          side={
+            <ProfilePage
+              username={username}
+              actions={(player) => <PinButton username={player.username} avatar={player.avatar} />}
+            />
+          }
         >
-          <div hidden={channel !== 'recent'}><SummaryPage username={username} /></div>
-          {overallOpened && <div hidden={channel !== 'overall'}><OverallPage username={username} /></div>}
-          {listOpened && <div hidden={!showList} ref={list}><GameHistoryPage username={username} onOpen={openGame} /></div>}
+          <div hidden={channel !== 'recent'}>
+            <SummaryPage username={username} />
+          </div>
+          {overallOpened && (
+            <div hidden={channel !== 'overall'}>
+              <OverallPage username={username} />
+            </div>
+          )}
+          {listOpened && (
+            <div hidden={!showList} ref={list}>
+              <GameHistoryPage
+                  username={username}
+                  onOpen={openGame}
+                  since={player?.joined ? monthOf(player.joined) : undefined}
+              />
+            </div>
+          )}
           {channel === 'games' && game && (
-            <div><GameDetailsPage key={game.id} username={username} gameId={game.id} archive={game.archive} onBack={closeGame} /></div>
+            <div>
+              <GameDetailsPage
+                key={game.id}
+                username={username}
+                gameId={game.id}
+                archive={game.archive}
+                onBack={closeGame}
+              />
+            </div>
           )}
         </StatsTv>
       </section>
@@ -109,4 +155,6 @@ function readGame(params: URLSearchParams): OpenGame | null {
 const monthParam = ({ year, month }: GameArchive) => `${year}-${String(month).padStart(2, '0')}`;
 
 const sameGame = (a: OpenGame | null, b: OpenGame | null) =>
-  a?.id === b?.id && a?.archive?.year === b?.archive?.year && a?.archive?.month === b?.archive?.month;
+  a?.id === b?.id &&
+  a?.archive?.year === b?.archive?.year &&
+  a?.archive?.month === b?.archive?.month;

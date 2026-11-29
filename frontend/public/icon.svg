@@ -1,0 +1,9 @@
+<!-- Temporary icon: solid version of "chess-pawn" from Lucide (https://lucide.dev), ISC License, Copyright (c) Lucide Contributors -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <rect width="24" height="24" rx="5" fill="none"/>
+    <g transform="translate(3 3) scale(0.75)" fill="#f7f6f3" stroke="#f7f6f3" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9.5 10h5l1.5 8H8z" fill="#e8b04b"/>
+        <path d="M5 20a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1a2 1 0 0 1-1 1H6a2 1 0 0 1-1-1z" fill="#e8b04b"/>
+        <circle cx="12" cy="4" r="4" fill="#e8b04b" stroke="#f7f6f3"/>
+    </g>
+</svg>

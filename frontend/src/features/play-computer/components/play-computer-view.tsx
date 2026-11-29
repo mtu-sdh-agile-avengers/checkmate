@@ -11,7 +11,11 @@ import { GameBoard } from '@/features/play-computer/components/game-board';
 import { GameOverTv } from '@/features/play-computer/components/game-over-tv';
 import { GameTv } from '@/features/play-computer/components/game-tv';
 import { MoveList } from '@/features/play-computer/components/move-list';
-import { DEFAULT_DIFFICULTY, difficultyName, type DifficultyId } from '@/features/play-computer/config/difficulty-levels';
+import {
+  DEFAULT_DIFFICULTY,
+  difficultyName,
+  type DifficultyId,
+} from '@/features/play-computer/config/difficulty-levels';
 import { useArrival } from '@/features/play-computer/hooks/use-arrival';
 import { useComputerGame } from '@/features/play-computer/hooks/use-computer-game';
 import { replayMoves } from '@/features/play-computer/utils/board-replay';
@@ -61,7 +65,12 @@ export function PlayComputerView({ leaving = false }: { leaving?: boolean }) {
   const { show: notify } = toasts;
   const toMenu = () => navigate(ROUTES.search);
   const game = computer.game;
-  const playable = started && game !== null && game.status === 'playing' && !computer.repetition && !computer.thinking;
+  const playable =
+    started &&
+    game !== null &&
+    game.status === 'playing' &&
+    !computer.repetition &&
+    !computer.thinking;
 
   // The pieces, each with its own id, after every move so far: the board slides them.
   const replay = useMemo(() => {
@@ -122,12 +131,18 @@ export function PlayComputerView({ leaving = false }: { leaving?: boolean }) {
   };
 
   // A king coming into check: once per check, from the move that gave it.
-  const checkKey = computer.check && !computer.over ? `${computer.moves.length}:${computer.check}` : null;
+  const checkKey =
+    computer.check && !computer.over ? `${computer.moves.length}:${computer.check}` : null;
   const toldCheck = useRef<string | null>(null);
   useEffect(() => {
     if (!checkKey || checkKey === toldCheck.current) return;
     toldCheck.current = checkKey;
-    notify(checkKey.endsWith('white') ? 'Check! Your king is in check.' : 'Check! The computer’s king is in check.', 'alert');
+    notify(
+      checkKey.endsWith('white')
+        ? 'Check! Your king is in check.'
+        : 'Check! The computer’s king is in check.',
+      'alert',
+    );
   }, [checkKey, notify]);
 
   // The game-over set: down once the last move has landed; Escape puts it away until the next game.
@@ -150,14 +165,21 @@ export function PlayComputerView({ leaving = false }: { leaving?: boolean }) {
   // Keyboard users land on the selected level once the panel is in.
   useEffect(() => {
     if (!intro.done || started) return;
-    const timer = setTimeout(() => {
-      levels.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
-    }, returned ? afterMotion(160) : 0);
+    const timer = setTimeout(
+      () => {
+        levels.current
+          ?.querySelector<HTMLElement>('[aria-checked="true"]')
+          ?.focus({ preventScroll: true });
+      },
+      returned ? afterMotion(160) : 0,
+    );
     return () => clearTimeout(timer);
   }, [intro.done, started, returned]);
 
   const name = difficultyName(level);
-  const boardLabel = started ? `Board for your game against the computer (${name})` : 'Chess board, starting position';
+  const boardLabel = started
+    ? `Board for your game against the computer (${name})`
+    : 'Chess board, starting position';
   return (
     <div
       ref={root}
@@ -174,8 +196,20 @@ export function PlayComputerView({ leaving = false }: { leaving?: boolean }) {
         <Tabletop
           mode="computer"
           leaving={leaving}
-          near={started ? <span className="seat-walk"><TopDownFigure tone="ivory" hat /></span> : undefined}
-          far={started ? <span className="seat-walk"><TopDownFigure tone="ink" face="AI" /></span> : undefined}
+          near={
+            started ? (
+              <span className="seat-walk">
+                <TopDownFigure tone="ivory" hat />
+              </span>
+            ) : undefined
+          }
+          far={
+            started ? (
+              <span className="seat-walk">
+                <TopDownFigure tone="ink" face="AI" />
+              </span>
+            ) : undefined
+          }
         >
           {started && game && replay ? (
             <GameBoard
@@ -193,7 +227,10 @@ export function PlayComputerView({ leaving = false }: { leaving?: boolean }) {
               onDrop={onDrop}
             />
           ) : (
-            <TopDownBoard placement={started && game ? game.placement : undefined} label={boardLabel} />
+            <TopDownBoard
+              placement={started && game ? game.placement : undefined}
+              label={boardLabel}
+            />
           )}
         </Tabletop>
         {started ? (
@@ -213,27 +250,52 @@ export function PlayComputerView({ leaving = false }: { leaving?: boolean }) {
                 <>
                   {computer.error && (
                     // The engine was busy or down, or the server out of reach: send the same request again.
-                    <button type="button" className="panel-button" onClick={computer.retry}>Try again</button>
+                    <button type="button" className="panel-button" onClick={computer.retry}>
+                      Try again
+                    </button>
                   )}
-                  <button type="button" className="panel-button panel-button--ghost" onClick={newGame}>
+                  <button
+                    type="button"
+                    className="panel-button panel-button--ghost"
+                    onClick={newGame}
+                  >
                     New game
                   </button>
-                  <button type="button" className="panel-button panel-button--ghost" onClick={() => { setStarted(false); setReturned(true); setSelected(null); }}>
+                  <button
+                    type="button"
+                    className="panel-button panel-button--ghost"
+                    onClick={() => {
+                      setStarted(false);
+                      setReturned(true);
+                      setSelected(null);
+                    }}
+                  >
                     Change difficulty
                   </button>
-                  <button type="button" className="panel-button" onClick={toMenu}>Back to menu</button>
+                  <button type="button" className="panel-button" onClick={toMenu}>
+                    Back to menu
+                  </button>
                 </>
               }
             >
               <MoveList moves={computer.history} pending={computer.pending !== null} />
             </MatchPanel>
-            <GameTv fen={computer.fen} history={computer.history} startedAt={computer.startedAt} over={computer.over} leaving={leaving} />
+            <GameTv
+              fen={computer.fen}
+              history={computer.history}
+              startedAt={computer.startedAt}
+              over={computer.over}
+              leaving={leaving}
+            />
           </>
         ) : (
           <DifficultyPanel
             value={level}
             onChange={setLevel}
-            onStart={() => { setStarted(true); newGame(); }}
+            onStart={() => {
+              setStarted(true);
+              newGame();
+            }}
             onBack={toMenu}
             leaving={leaving}
             delay={returned ? RETURN_DELAY : undefined}

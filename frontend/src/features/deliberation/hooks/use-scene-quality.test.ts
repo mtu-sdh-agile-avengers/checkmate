@@ -3,7 +3,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { useSceneQuality } from './use-scene-quality';
 
 const motion = (reduced: boolean) =>
-  vi.stubGlobal('matchMedia', (query: string) => ({ matches: reduced, media: query, addEventListener() {}, removeEventListener() {} }));
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: reduced,
+    media: query,
+    addEventListener() {},
+    removeEventListener() {},
+  }));
 
 describe('scene quality', () => {
   it('is still with reduced motion (and where nothing can be shown)', () => {

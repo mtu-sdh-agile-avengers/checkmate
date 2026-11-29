@@ -1,0 +1,262 @@
+/* Reading the rating chart point by point (components/ui/rating-chart.tsx). The plot, the
+   scale and the dates are styled in app/styles.css (and on the television in stats-tv.css);
+   this file only adds the hover / keyboard read-out. */
+.chart-area {
+  cursor: crosshair;
+  touch-action: pan-y;
+  /* Dragging across the plot selects a stretch of it, not the text around it. */
+  user-select: none;
+}
+.chart-area:focus-visible {
+  outline: 3px solid #80796d;
+  outline-offset: 4px;
+}
+
+/* --- Totals in the heading: the latest rating, and the period's change as a sticker --- */
+.chart-totals {
+  display: grid;
+  justify-items: end;
+  gap: 5px;
+}
+.chart-change {
+  padding: 2px 7px 3px;
+  border: 1.5px solid #1b1c1d;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.chart-change[data-sign='up'] {
+  background: #1b1c1d;
+  color: #f7f6f3;
+}
+.chart-change[data-sign='down'] {
+  background: transparent;
+  color: #1b1c1d;
+}
+
+/* --- The rating the period started from: a dashed rule with a small caption --- */
+.rating-start {
+  stroke: #202020;
+  stroke-opacity: 0.5;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+}
+.rating-start-label {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  /* A paper backing: when the rating hugs the start line all period long, the line passes
+     behind the caption instead of through its letters. */
+  padding: 1px 4px;
+  background: rgb(255 254 250 / 0.92);
+  color: #6d6962;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+/* At the end of the rule where the rating line is furthest away, on the side the line is not. */
+.rating-start-label[data-end='start'] {
+  left: 4px;
+}
+.rating-start-label[data-end='end'] {
+  right: 4px;
+}
+.rating-start-label[data-side='above'] {
+  translate: 0 calc(-100% - 3px);
+}
+.rating-start-label[data-side='below'] {
+  translate: 0 3px;
+}
+
+/* --- A reference rating (the all-time peak): a long, faint dash across the plot, captioned at
+   its right end above the rule, on the same paper backing as the start caption --- */
+.rating-reference {
+  stroke: #202020;
+  stroke-opacity: 0.32;
+  stroke-width: 1.5;
+  stroke-dasharray: 12 6;
+}
+.rating-reference-label {
+  position: absolute;
+  z-index: 1;
+  right: 4px;
+  translate: 0 calc(-100% - 3px);
+  padding: 1px 4px;
+  background: rgb(255 254 250 / 0.92);
+  color: #6d6962;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* --- Peak and low: small paper labels just above / below their point --- */
+.rating-mark {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  white-space: nowrap;
+  padding: 1px 5px 2px;
+  border: 1.5px solid #1b1c1d;
+  background: #fffefa;
+  color: #1b1c1d;
+  font-size: 10.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  translate: var(--mark-x, -50%) var(--mark-y, 0);
+}
+.rating-mark[data-kind='peak'] {
+  --mark-y: calc(-100% - 9px);
+}
+.rating-mark[data-kind='low'] {
+  --mark-y: 9px;
+}
+.rating-mark[data-align='start'] {
+  --mark-x: -6px;
+}
+.rating-mark[data-align='end'] {
+  --mark-x: calc(-100% + 6px);
+}
+/* --at: how far along the line the point is, 0 at the left edge to 1 at the right. The chart
+   sets the real value inline (style="--at: 0.42"); this is only the default. The television
+   uses it to bring the point in as the line draws past it (stats-tv.css). */
+.rating-extreme-dot,
+.rating-mark {
+  --at: 1;
+}
+
+/* --- Time axis: labels placed under their point --- */
+.chart-dates span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+  translate: var(--date-x, -50%) 0;
+}
+.chart-dates span[data-align='start'] {
+  --date-x: 0;
+}
+.chart-dates span[data-align='end'] {
+  --date-x: -100%;
+}
+
+/* --- Trend: a dotted grey line through the noise (a moving average) --- */
+.rating-trend {
+  stroke: #6d6962;
+  stroke-width: 2.5;
+  stroke-dasharray: 0.5 5;
+  stroke-linecap: round;
+}
+
+/* --- Peak and low dots: the peak solid ink, the low an ink ring, both smaller than the latest-rating dot --- */
+.rating-extreme-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 0 2px #fffefa;
+}
+.rating-extreme-dot[data-kind='peak'] {
+  background: #1b1c1d;
+}
+.rating-extreme-dot[data-kind='low'] {
+  border: 2px solid #1b1c1d;
+  background: #fffefa;
+}
+
+/* --- Selected stretch: a tinted band between dashed edges, summed up on a sticker --- */
+.rating-range {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  background: rgb(27 28 29 / 0.07);
+  border-inline: 1.5px dashed rgb(27 28 29 / 0.55);
+}
+.rating-range-summary {
+  position: absolute;
+  z-index: 3;
+  bottom: 6px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 4px 9px 5px;
+  border: 1.5px solid #1b1c1d;
+  background: #fffefa;
+  box-shadow: 3px 3px 0 #80796d;
+  color: #1b1c1d;
+  font-size: 11px;
+  white-space: nowrap;
+  pointer-events: none;
+  translate: var(--range-x, -50%) 0;
+}
+.rating-range-summary[data-align='start'] {
+  --range-x: 0;
+}
+.rating-range-summary[data-align='end'] {
+  --range-x: -100%;
+}
+.rating-range-summary strong {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rating-range-summary__ratings {
+  color: #575653;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Legend under the chart: what the dotted line is, and how to measure a stretch --- */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 8px 0 0;
+  color: #6d6962;
+  font-size: 11px;
+}
+.chart-legend__trend::before {
+  content: '';
+  display: inline-block;
+  width: 18px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2.5px dotted #6d6962;
+}
+
+/* The trend's legend entry is its switch: a click hides or shows the line. Switched off, the
+   entry fades and is struck through, like a series turned off in a chart legend. */
+button.chart-legend__trend {
+  margin: -2px -5px;
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition:
+          color 0.15s,
+          background-color 0.15s;
+}
+button.chart-legend__trend:hover {
+  background-color: rgb(27 28 29 / 0.06);
+  color: #1b1c1d;
+}
+button.chart-legend__trend:focus-visible {
+  outline: 2px solid #80796d;
+  outline-offset: 1px;
+}
+button.chart-legend__trend[aria-pressed='false'] {
+  color: #a7a5a0;
+  text-decoration: line-through;
+}
+button.chart-legend__trend[aria-pressed='false']::before {
+  opacity: 0.4;
+}

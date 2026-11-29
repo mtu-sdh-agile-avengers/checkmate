@@ -23,7 +23,12 @@ function mockGameResponses(...bodies: object[]) {
   return fetchMock;
 }
 
-const played = (uci: string, san: string) => ({ uci, san, fromSquare: uci.slice(0, 2), toSquare: uci.slice(2, 4) });
+const played = (uci: string, san: string) => ({
+  uci,
+  san,
+  fromSquare: uci.slice(0, 2),
+  toSquare: uci.slice(2, 4),
+});
 /** 1. Nf3 Nf6: both knights out. */
 const KNIGHTS_OUT: ComputerMoveDto = {
   ...GAME_START,
@@ -96,7 +101,12 @@ const FOOLS_MATE: ComputerMoveDto = {
 };
 
 /** A reply of the server: your move, the computer's, and the position after both. */
-const reply = (fen: string, yours: [string, string], computers: [string, string], legalMoves: string[]): ComputerMoveDto => ({
+const reply = (
+  fen: string,
+  yours: [string, string],
+  computers: [string, string],
+  legalMoves: string[],
+): ComputerMoveDto => ({
   fen,
   playerMove: played(...yours),
   computerMove: played(...computers),
@@ -112,16 +122,45 @@ const reply = (fen: string, yours: [string, string], computers: [string, string]
  * time answered differently, and no position with White to move comes up a third time.
  */
 const KNIGHT_ROAD = [
-  reply('r1bqkbnr/pppppppp/2n5/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 2 2', ['g1f3', 'Nf3'], ['b8c6', 'Nc6'], ['f3h4', 'f3g1', 'e2e4']),
-  reply('rnbqkbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R w KQkq - 4 3', ['f3h4', 'Nh4'], ['c6b8', 'Nb8'], ['h4f3', 'h4g6', 'e2e4']),
-  reply('rnbqkb1r/pppppppp/5n2/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 6 4', ['h4f3', 'Nf3'], ['g8f6', 'Nf6'], ['f3h4', 'f3g1', 'e2e4']),
-  reply('rnbqkbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R w KQkq - 8 5', ['f3h4', 'Nh4'], ['f6g8', 'Ng8'], ['h4f3', 'h4g6', 'e2e4']),
-  reply('r1bqkbnr/pppppppp/2n5/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 10 6', ['h4f3', 'Nf3'], ['b8c6', 'Nc6'], ['f3h4', 'f3g1', 'e2e4']),
+  reply(
+    'r1bqkbnr/pppppppp/2n5/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 2 2',
+    ['g1f3', 'Nf3'],
+    ['b8c6', 'Nc6'],
+    ['f3h4', 'f3g1', 'e2e4'],
+  ),
+  reply(
+    'rnbqkbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R w KQkq - 4 3',
+    ['f3h4', 'Nh4'],
+    ['c6b8', 'Nb8'],
+    ['h4f3', 'h4g6', 'e2e4'],
+  ),
+  reply(
+    'rnbqkb1r/pppppppp/5n2/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 6 4',
+    ['h4f3', 'Nf3'],
+    ['g8f6', 'Nf6'],
+    ['f3h4', 'f3g1', 'e2e4'],
+  ),
+  reply(
+    'rnbqkbnr/pppppppp/8/8/7N/8/PPPPPPPP/RNBQKB1R w KQkq - 8 5',
+    ['f3h4', 'Nh4'],
+    ['f6g8', 'Ng8'],
+    ['h4f3', 'h4g6', 'e2e4'],
+  ),
+  reply(
+    'r1bqkbnr/pppppppp/2n5/8/8/5N2/PPPPPPPP/RNBQKB1R w KQkq - 10 6',
+    ['h4f3', 'Nf3'],
+    ['b8c6', 'Nc6'],
+    ['f3h4', 'f3g1', 'e2e4'],
+  ),
 ];
 
-const renderGame = () => renderWithProviders(<PlayComputerView />, { route: '/play', path: '/play' });
+const renderGame = () =>
+  renderWithProviders(<PlayComputerView />, { route: '/play', path: '/play' });
 const notifications = () => screen.getByRole('log', { name: 'Game notifications' });
-const moveRows = () => within(screen.getByRole('list', { name: 'Moves' })).getAllByRole('listitem').map((row) => row.textContent);
+const moveRows = () =>
+  within(screen.getByRole('list', { name: 'Moves' }))
+    .getAllByRole('listitem')
+    .map((row) => row.textContent);
 
 async function startGame(user: UserEvent) {
   await user.click(await screen.findByRole('button', { name: 'Start game' }));
@@ -153,7 +192,10 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
 
     // pick up the e2 pawn: e3 and e4 light up
     await user.click(screen.getByRole('button', { name: 'e2, white pawn' }));
-    expect(screen.getByRole('button', { name: 'e2, white pawn' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'e2, white pawn' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(screen.getByRole('button', { name: 'e4, move here' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'e3, move here' })).toBeInTheDocument();
 
@@ -174,11 +216,16 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     renderGame();
     await startGame(user);
 
-    dragPiece(screen.getByRole('button', { name: 'e2, white pawn' }), screen.getByRole('button', { name: 'e4' }));
+    dragPiece(
+      screen.getByRole('button', { name: 'e2, white pawn' }),
+      screen.getByRole('button', { name: 'e4' }),
+    );
 
     expect(await screen.findByText('The computer played e5. Your move.')).toBeInTheDocument();
     expect(moveRows()).toEqual(['1.e4e5']);
-    expect(JSON.parse(fetchMock.mock.calls[1]?.[1]?.body as string)).toMatchObject({ move: 'e2e4' });
+    expect(JSON.parse(fetchMock.mock.calls[1]?.[1]?.body as string)).toMatchObject({
+      move: 'e2e4',
+    });
   });
 
   it('shows your move at once, takes it back if the server cannot answer, and tries it again', async () => {
@@ -187,7 +234,12 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(json(GAME_START))
-      .mockImplementationOnce(() => new Promise<Response>((resolve) => { answer = resolve; }))
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            answer = resolve;
+          }),
+      )
       .mockResolvedValueOnce(json(AFTER_E4_E5));
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
@@ -198,13 +250,18 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
 
     // Before the server answers: the pawn is on e4, listed, and the computer is to move.
     expect(screen.getByRole('button', { name: 'e4, white pawn' })).toBeInTheDocument();
-    expect(within(screen.getByRole('list', { name: 'Moves' })).getByText('e4')).toHaveAttribute('data-pending', 'true');
+    expect(within(screen.getByRole('list', { name: 'Moves' })).getByText('e4')).toHaveAttribute(
+      'data-pending',
+      'true',
+    );
     expect(screen.getByText('The computer is thinking…')).toBeInTheDocument();
     expect(screen.getByText('To move').closest('li')).toHaveTextContent('Computer');
 
     answer(json({ detail: 'The computer can’t play right now. Please try again' }, 503));
 
-    expect(await screen.findByText('The computer can’t play right now. Please try again')).toBeInTheDocument();
+    expect(
+      await screen.findByText('The computer can’t play right now. Please try again'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'e2, white pawn' })).toBeInTheDocument(); // back home
     expect(screen.getByText(/No moves yet/)).toBeInTheDocument();
 
@@ -237,23 +294,42 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     await user.click(screen.getByRole('button', { name: 'g1, white knight' }));
     await user.click(screen.getByRole('button', { name: 'g3' }));
     expect(within(notifications()).getByText(/^A knight moves in an L/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'g1, white knight' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'g1, white knight' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
 
     await user.click(screen.getByRole('button', { name: 'a1, white rook' }));
-    expect(within(notifications()).getByText('That rook can’t move right now.')).toBeInTheDocument();
+    expect(
+      within(notifications()).getByText('That rook can’t move right now.'),
+    ).toBeInTheDocument();
 
-    dragPiece(screen.getByRole('button', { name: 'e2, white pawn' }), screen.getByRole('button', { name: 'e5' }));
-    expect(within(notifications()).getByText('A pawn moves straight ahead and takes diagonally.')).toBeInTheDocument();
+    dragPiece(
+      screen.getByRole('button', { name: 'e2, white pawn' }),
+      screen.getByRole('button', { name: 'e5' }),
+    );
+    expect(
+      within(notifications()).getByText('A pawn moves straight ahead and takes diagonally.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'e2, white pawn' })).toBeInTheDocument();
 
     // Another of your pieces switches the selection; the same one again puts it down.
     await user.click(screen.getByRole('button', { name: 'b1, white knight' }));
     await user.click(screen.getByRole('button', { name: 'g1, white knight' }));
-    expect(screen.getByRole('button', { name: 'g1, white knight' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByRole('button', { name: 'g1, white knight' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     await user.click(screen.getByRole('button', { name: 'g1, white knight' }));
-    expect(screen.getByRole('button', { name: 'g1, white knight' })).toHaveAttribute('aria-pressed', 'false');
+    expect(screen.getByRole('button', { name: 'g1, white knight' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     // Dropped back where it came from, a piece makes no move.
-    dragPiece(screen.getByRole('button', { name: 'e2, white pawn' }), screen.getByRole('button', { name: 'e2, white pawn' }));
+    dragPiece(
+      screen.getByRole('button', { name: 'e2, white pawn' }),
+      screen.getByRole('button', { name: 'e2, white pawn' }),
+    );
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
@@ -267,13 +343,20 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     await screen.findByText('The computer played e5. Your move.');
     await clickMove(user, 'd2', 'd4');
 
-    expect(await within(notifications()).findByText('Check! Your king is in check.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'e1, white king, in check' })).toHaveAttribute('data-check', 'true');
+    expect(
+      await within(notifications()).findByText('Check! Your king is in check.'),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'e1, white king, in check' })).toHaveAttribute(
+      'data-check',
+      'true',
+    );
     expect(moveRows()).toEqual(['1.e4e5', '2.d4Bb4+']);
 
     await user.click(screen.getByRole('button', { name: 'c2, white pawn' }));
     await user.click(screen.getByRole('button', { name: 'c4' }));
-    expect(within(notifications()).getByText('Your king is in check, and that move doesn’t get it out.')).toBeInTheDocument();
+    expect(
+      within(notifications()).getByText('Your king is in check, and that move doesn’t get it out.'),
+    ).toBeInTheDocument();
   });
 
   it('marks the computer’s king in check while it thinks about your checking move', async () => {
@@ -283,7 +366,12 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
       .fn()
       .mockResolvedValueOnce(json(GAME_START))
       .mockResolvedValueOnce(json(AFTER_E4_F6))
-      .mockImplementationOnce(() => new Promise<Response>((resolve) => { answer = resolve; }));
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            answer = resolve;
+          }),
+      );
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
     renderGame();
@@ -293,13 +381,17 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
 
     await clickMove(user, 'd1', 'h5');
 
-    expect(await within(notifications()).findByText('Check! The computer’s king is in check.')).toBeInTheDocument();
+    expect(
+      await within(notifications()).findByText('Check! The computer’s king is in check.'),
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'e8, black king, in check' })).toBeInTheDocument();
     expect(moveRows()).toEqual(['1.e4f6', '2.Qh5+']);
 
     answer(json(AFTER_QH5_G6));
     expect(await screen.findByText('The computer played g6. Your move.')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'e8, black king' })).not.toHaveAttribute('data-check');
+    expect(screen.getByRole('button', { name: 'e8, black king' })).not.toHaveAttribute(
+      'data-check',
+    );
   });
 
   it('brings the game-over set down at checkmate; Play Again starts a new game', async () => {
@@ -338,12 +430,20 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     renderGame();
     await walkIntoFoolsMate(user);
     await user.click(screen.getByRole('button', { name: /^Go Back/ }));
-    await waitFor(() => expect(screen.queryByRole('group', { name: /Board for your game/ })).not.toBeInTheDocument());
+    await waitFor(() =>
+      expect(screen.queryByRole('group', { name: /Board for your game/ })).not.toBeInTheDocument(),
+    );
   });
 
   it('calls a draw when the same position comes up a third time', async () => {
     vi.stubEnv('VITE_API_MODE', 'live');
-    const fetchMock = mockGameResponses(GAME_START, KNIGHTS_OUT, KNIGHTS_BACK, KNIGHTS_OUT, KNIGHTS_BACK);
+    const fetchMock = mockGameResponses(
+      GAME_START,
+      KNIGHTS_OUT,
+      KNIGHTS_BACK,
+      KNIGHTS_OUT,
+      KNIGHTS_BACK,
+    );
     const user = userEvent.setup();
     renderGame();
 
@@ -354,9 +454,13 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     await clickMove(user, 'f3', 'g1'); // the starting position, for the third time
 
     expect(
-      await screen.findByText('Draw by threefold repetition — the same position came up three times.'),
+      await screen.findByText(
+        'Draw by threefold repetition — the same position came up three times.',
+      ),
     ).toBeInTheDocument();
-    expect(await screen.findByRole('dialog', { name: 'Draw' })).toHaveAccessibleDescription('by threefold repetition');
+    expect(await screen.findByRole('dialog', { name: 'Draw' })).toHaveAccessibleDescription(
+      'by threefold repetition',
+    );
     await user.keyboard('{Escape}');
     // The game is over: no more moves are taken, and the statistics set says so.
     await user.click(screen.getByRole('button', { name: 'g1, white knight' }));
@@ -364,7 +468,9 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     expect(fetchMock).toHaveBeenCalledTimes(5);
     const stats = screen.getByRole('complementary', { name: 'Game stats' });
     expect(within(stats).getByText('CH 2 · FINAL')).toBeInTheDocument();
-    expect(within(stats).getByText('Half-moves', { selector: 'dt' }).nextElementSibling).toHaveTextContent('8');
+    expect(
+      within(stats).getByText('Half-moves', { selector: 'dt' }).nextElementSibling,
+    ).toHaveTextContent('8');
   });
 
   it('calls a draw when your move brings a position back a third time, before the computer replies', async () => {
@@ -374,19 +480,28 @@ describe('play-computer view', { timeout: GAME_TIMEOUT }, () => {
     renderGame();
     await startGame(user);
 
-    for (const [from, to, answer] of [['g1', 'f3', 'Nc6'], ['f3', 'h4', 'Nb8'], ['h4', 'f3', 'Nf6'], ['f3', 'h4', 'Ng8']] as const) {
+    for (const [from, to, answer] of [
+      ['g1', 'f3', 'Nc6'],
+      ['f3', 'h4', 'Nb8'],
+      ['h4', 'f3', 'Nf6'],
+      ['f3', 'h4', 'Ng8'],
+    ] as const) {
       await clickMove(user, from, to);
       await screen.findByText(`The computer played ${answer}. Your move.`);
     }
     await clickMove(user, 'h4', 'f3'); // the position after it, for the third time
 
-    expect(await screen.findByRole('dialog', { name: 'Draw' })).toHaveAccessibleDescription('by threefold repetition');
+    expect(await screen.findByRole('dialog', { name: 'Draw' })).toHaveAccessibleDescription(
+      'by threefold repetition',
+    );
     // Drawn on your move: the computer's reply (the server played Nc6) is never shown.
     expect(moveRows()).toEqual(['1.Nf3Nc6', '2.Nh4Nb8', '3.Nf3Nf6', '4.Nh4Ng8', '5.Nf3']);
     expect(screen.getByRole('button', { name: 'f3, white knight' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'b8, black knight' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'c6' })).toBeInTheDocument();
-    expect(screen.getByText('Draw by threefold repetition — the same position came up three times.')).toBeInTheDocument();
+    expect(
+      screen.getByText('Draw by threefold repetition — the same position came up three times.'),
+    ).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledTimes(6);
   });
 

@@ -9,7 +9,8 @@ const play = (moves: readonly string[]) =>
     },
     { pieces: startingPieces(), taken: [] },
   );
-const on = (pieces: BoardPiece[], square: string) => pieces.find((piece) => !piece.taken && piece.square === square);
+const on = (pieces: BoardPiece[], square: string) =>
+  pieces.find((piece) => !piece.taken && piece.square === square);
 
 describe('board pieces', () => {
   it('sets out 32 pieces, each with its own id', () => {
@@ -39,7 +40,17 @@ describe('board pieces', () => {
 
   it('promotes a pawn reaching the last rank, keeping its id', () => {
     // 1. h4 g5 2. hxg5 h6 3. gxh6 Nf6 4. h7 Rg8 5. hxg8=N: the pawn takes the rook and becomes a knight.
-    const { pieces, taken } = play(['h2h4', 'g7g5', 'h4g5', 'h7h6', 'g5h6', 'g8f6', 'h6h7', 'h8g8', 'h7g8n']);
+    const { pieces, taken } = play([
+      'h2h4',
+      'g7g5',
+      'h4g5',
+      'h7h6',
+      'g5h6',
+      'g8f6',
+      'h6h7',
+      'h8g8',
+      'h7g8n',
+    ]);
     expect(on(pieces, 'g8')).toMatchObject({ id: 'white-pawn-h', kind: 'knight', side: 'white' });
     expect(taken.at(-1)).toBe('black-rook-h');
   });

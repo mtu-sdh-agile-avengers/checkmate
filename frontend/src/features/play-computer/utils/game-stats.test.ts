@@ -49,6 +49,8 @@ describe('game stats', () => {
 
   it('compares positions without their move counters, as the repetition rule does', () => {
     expect(positionKey(START_FEN)).toBe('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -');
-    expect(positionKey('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 4 3')).toBe(positionKey(START_FEN));
+    expect(positionKey('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 4 3')).toBe(
+      positionKey(START_FEN),
+    );
   });
 });

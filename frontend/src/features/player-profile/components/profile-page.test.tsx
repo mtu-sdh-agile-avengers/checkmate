@@ -32,7 +32,9 @@ describe('player-profile', () => {
     mockFetchJson({ detail: 'ghost player data is not available / does not exist' }, 404);
     renderWithProviders(<ProfilePage />, { route: '/players/ghost', path: '/players/:username' });
 
-    expect(await screen.findByText('ghost player data is not available / does not exist')).toBeInTheDocument();
+    expect(
+      await screen.findByText('ghost player data is not available / does not exist'),
+    ).toBeInTheDocument();
   });
 
   it('shows "not provided" for a bare profile and copies the profile link', async () => {
@@ -66,7 +68,10 @@ describe('player-profile', () => {
 
   it('shows the silhouette when the picture fails to load, as for a player without one', async () => {
     vi.stubEnv('VITE_API_MODE', 'live');
-    mockFetchJson({ ...HIKARU_PROFILE, avatar: 'https://images.chesscomfiles.com/uploads/v1/user/gone.png' });
+    mockFetchJson({
+      ...HIKARU_PROFILE,
+      avatar: 'https://images.chesscomfiles.com/uploads/v1/user/gone.png',
+    });
     renderWithProviders(<ProfilePage username="hikaru" />);
 
     const picture = await screen.findByRole('img', { name: 'hikaru avatar' });
