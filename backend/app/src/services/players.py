@@ -13,9 +13,9 @@ from cachetools import LRUCache
 from loguru import logger
 
 from src.chesscom.client.exceptions import (
+    ChessAPIError,
     ChessAPINotFoundError,
     ChessComPlayersNotFoundError,
-    ChessAPIError,
 )
 from src.chesscom.client.protocols import ExternalChessComAPIClient
 from src.chesscom.parser.models import (

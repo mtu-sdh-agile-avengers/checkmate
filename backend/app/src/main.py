@@ -8,7 +8,7 @@ from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 from starlette.datastructures import MutableHeaders
 from starlette.middleware.gzip import GZipMiddleware
-from starlette.types import ASGIApp, Message, Scope, Receive, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from src.api.v1.routers import api_router as api_v1_router
 from src.chesscom.client.client import ChessComClient
