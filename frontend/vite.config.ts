@@ -34,9 +34,12 @@ export default defineConfig({
         'src/**/types/**', // type declarations only, no code to run
         'src/types/**',
         'src/**/*.d.ts',
+
         // not used by the app yet (reference for a live board)
         'src/components/chess/chess-artwork.tsx',
         'src/components/chess/live-chessboard.tsx',
+
+        'src/components/ui/error-characters/**', // drawings: no logic to test
       ],
       reporter: ['text-summary', 'html', 'lcov', 'json-summary', 'cobertura'],
       reportsDirectory: './coverage',
