@@ -15,7 +15,7 @@
   height: fit-content;
   max-height: calc(100% - 76px - clamp(24px, 4vh, 44px));
   margin-block: auto;
-  animation: game-tv-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 0.1s both;
+  animation: game-tv-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) var(--tv-delay, 0.1s) both;
 }
 /* Leaving, it goes with the panel: fades and shrinks a little towards its edge, on the
    stage's ease (stage-layout.css has the whole sequence back to the menu). */

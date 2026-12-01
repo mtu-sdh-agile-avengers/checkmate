@@ -77,7 +77,8 @@ function useLingering<T>(value: T | null, ms: number, fadeMs = 0): T | null {
  * - `/players/:username` is the same stage with the camera panned to the opponent's seat,
  *   where the television shows that player's profile and statistics.
  * - `/play` (In-Game Chess) and `/deliberation` crane the camera up and tip it down onto the
- *   table; the stage rises out of view, fades and sleeps meanwhile.
+ *   table; the stage rises out of view, fades and sleeps meanwhile. `/play/review` (the review
+ *   of a finished game) is In-Game Chess too: between the two only the panels change.
  * The view is a data attribute; the stylesheets turn it into the camera moves. A view that
  * closes stays mounted for the length of the move, so it is seen leaving rather than cut.
  *
@@ -88,8 +89,9 @@ function useLingering<T>(value: T | null, ms: number, fadeMs = 0): T | null {
 export function StageLayout() {
   const { username } = useParams<{ username: string }>();
   const { pathname } = useLocation();
+  // In-Game Chess and its review are one view: the camera stays on the table between them.
   const topDown: TopDownView | null =
-    pathname === ROUTES.play
+    pathname === ROUTES.play || pathname === ROUTES.review
       ? 'computer'
       : pathname === ROUTES.deliberation
         ? 'deliberation'

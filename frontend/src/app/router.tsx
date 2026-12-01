@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom';
+import { ScrollMemory } from '@/app/scroll-memory';
 import { AppHeader } from '@/components/ui/app-header';
 import { getApiMode } from '@/config/api';
 import { ROUTES } from '@/config/routes';
@@ -9,6 +10,7 @@ import { BootScreen } from '@/components/ui/boot-screen';
 function AppLayout() {
   return (
     <div className="site-frame">
+      <ScrollMemory />
       <a className="skip-link" href="#main-content">
         Skip to main content
       </a>
@@ -36,10 +38,10 @@ function ToPlayerView({ stats }: { stats?: 'overall' }) {
 
 export function AppRouter() {
   return (
-      // The stage is the first screen of every route, so it comes with the app's own code: no
-      // wait for another file. The stage loads its heavier parts (3D set, other views) itself;
-      // anything that still suspends up here shows the boot screen, the same as index.html.
-      <Suspense fallback={<BootScreen />}>
+    // The stage is the first screen of every route, so it comes with the app's own code: no
+    // wait for another file. The stage loads its heavier parts (3D set, other views) itself;
+    // anything that still suspends up here shows the boot screen, the same as index.html.
+    <Suspense fallback={<BootScreen />}>
       <Routes>
         <Route element={<AppLayout />}>
           {/* One layout for every view on the stage (search, player, In-Game Chess, Deliberation),
@@ -48,6 +50,7 @@ export function AppRouter() {
             <Route index element={null} />
             <Route path="players/:username" element={null} />
             <Route path="play" element={null} />
+            <Route path="play/review" element={null} />
             <Route path="deliberation" element={null} />
           </Route>
           <Route path="players/:username/summary" element={<ToPlayerView />} />

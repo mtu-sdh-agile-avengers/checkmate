@@ -1,0 +1,35 @@
+/* The review's evaluation bar (eval-bar.tsx), on the left edge of the board in the table's
+   paper margin, as chess sites draw it: ivory (White) from the bottom, ink (Black) above, a
+   stone tick at the middle (level). Sized from the board (--board, tabletop.css), never wider
+   than the margin leaves room for; on the thinnest boards the value is left to the TV. */
+.review-board { position: relative; width: fit-content; }
+.eval-bar {
+  --sq: calc(var(--board, 480px) / 8);
+  position: absolute; top: 0; bottom: 0;
+  /* clear of the board's frame rings (top-down-board.css), inside the paper's padding */
+  right: calc(100% + 4px + var(--sq) * .05);
+  width: clamp(16px, calc(var(--sq) * .55 - 6px), 30px);
+  container-type: inline-size; overflow: hidden;
+  border: 2px solid #0b0b0c; background: #1b1c1d; box-shadow: 3px 3px 0 #80796d;
+  transition: opacity .3s ease;
+}
+.eval-bar__white {
+  position: absolute; inset: 0; background: #efece5;
+  transform-origin: 50% 100%; transform: scaleY(var(--white, .5));
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1);
+}
+.eval-bar::after { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: #80796d; }
+.eval-bar__value {
+  position: absolute; z-index: 1; left: 0; right: 0; text-align: center;
+  font-size: clamp(8.5px, calc(var(--sq) * .17), 11px); font-weight: 850; letter-spacing: -.03em; line-height: 1;
+  font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.eval-bar__value[data-side='white'] { bottom: 5px; color: #1b1c1d; }
+.eval-bar__value[data-side='black'] { top: 5px; color: #efece5; }
+.eval-bar[data-state='pending'] { opacity: .5; }
+/* inside less than 16px (phones): too narrow for "+1.3", the TV has it */
+@container (max-width: 15.9px) { .eval-bar__value { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .eval-bar, .eval-bar__white { transition: none; }
+}

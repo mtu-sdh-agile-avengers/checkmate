@@ -8,6 +8,13 @@
   gap: 6px;
   flex: none;
 }
+.score-sheet__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+}
 .score-sheet__title {
   margin: 0;
   color: #45423c;

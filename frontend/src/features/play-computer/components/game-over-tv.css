@@ -113,9 +113,14 @@
 }
 .game-over__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   width: 100%;
   margin-top: 10px;
+}
+/* Review Game first, across the set; Play Again and Main menu side by side under it. */
+.game-over__actions .game-over__review {
+  flex-basis: 100%;
 }
 /* Won: the title stamped like the VS badge, slightly askew. */
 .game-over[data-outcome='win'] .game-over__title {
