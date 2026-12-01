@@ -17,8 +17,12 @@ describe('player-search', () => {
 
   it('keeps the heading and a labelled search on the stage', () => {
     renderWithProviders(<SearchPage />);
-    expect(screen.getByRole('heading', { level: 1, name: /find your\s*player/i })).toBeInTheDocument();
-    expect(screen.getByLabelText('Chess.com username or member profile URL')).toBe(screen.getByRole('combobox'));
+    expect(
+      screen.getByRole('heading', { level: 1, name: /find your\s*player/i }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText('Chess.com username or member profile URL')).toBe(
+      screen.getByRole('combobox'),
+    );
   });
 
   it('shows an accessible error for an invalid search', async () => {

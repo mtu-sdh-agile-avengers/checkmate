@@ -25,8 +25,18 @@ describe('chess rules on the page', () => {
     expect(start.board.get('e1')).toEqual({ kind: 'king', side: 'white' });
     expect(start.board.get('d8')).toEqual({ kind: 'queen', side: 'black' });
     const later = parseFen('8/8/8/8/8/8/8/4K2k b - - 12 40');
-    expect(later).toMatchObject({ turn: 'black', castling: '', enPassant: null, halfmove: 12, fullmove: 40 });
-    expect(parseFen('4k3/8/8/8/8/8/8/4K3')).toMatchObject({ turn: 'white', halfmove: 0, fullmove: 1 });
+    expect(later).toMatchObject({
+      turn: 'black',
+      castling: '',
+      enPassant: null,
+      halfmove: 12,
+      fullmove: 40,
+    });
+    expect(parseFen('4k3/8/8/8/8/8/8/4K3')).toMatchObject({
+      turn: 'white',
+      halfmove: 0,
+      fullmove: 1,
+    });
     expect(opposite('white')).toBe('black');
   });
 
@@ -38,7 +48,9 @@ describe('chess rules on the page', () => {
     const rook = parseFen('4k3/8/8/8/8/8/8/R3K3 w - - 0 1').board;
     expect(isAttacked(rook, 'a8', 'white')).toBe(true);
     expect(isAttacked(rook, 'b2', 'white')).toBe(false);
-    expect(isAttacked(parseFen('4k3/8/8/8/8/8/P7/R3K3 w - - 0 1').board, 'a8', 'white')).toBe(false); // blocked
+    expect(isAttacked(parseFen('4k3/8/8/8/8/8/P7/R3K3 w - - 0 1').board, 'a8', 'white')).toBe(
+      false,
+    ); // blocked
     expect(isAttacked(parseFen('4k3/8/8/8/7b/8/8/4K3 w - - 0 1').board, 'e1', 'black')).toBe(true); // h4-e1 diagonal
     expect(isAttacked(parseFen('4k3/8/8/8/8/8/8/4K3 w - - 0 1').board, 'd7', 'black')).toBe(true); // the king
     expect(inCheck(parseFen('4k3/8/8/8/8/8/3p4/4K3 w - - 0 1'), 'white')).toBe(true); // a pawn, diagonally
@@ -50,7 +62,9 @@ describe('chess rules on the page', () => {
   });
 
   it('plays moves: double steps, castling, en passant, promotion and the counters', () => {
-    expect(play(START_FEN, 'e2e4')).toBe('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1');
+    expect(play(START_FEN, 'e2e4')).toBe(
+      'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1',
+    );
     expect(play('rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1', 'g8f6')).toBe(
       'rnbqkb1r/pppppppp/5n2/8/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 1 2',
     );
@@ -61,15 +75,21 @@ describe('chess rules on the page', () => {
     expect(play('rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3', 'e5f6')).toBe(
       'rnbqkbnr/ppp1p1pp/5P2/3p4/8/8/PPPP1PPP/RNBQKBNR b KQkq - 0 3',
     );
-    expect(play('8/4P3/8/8/8/8/8/4K2k w - - 0 40', 'e7e8q')).toBe('4Q3/8/8/8/8/8/8/4K2k b - - 0 40');
+    expect(play('8/4P3/8/8/8/8/8/4K2k w - - 0 40', 'e7e8q')).toBe(
+      '4Q3/8/8/8/8/8/8/4K2k b - - 0 40',
+    );
     expect(applyUci(start, 'e4e5')).toBe(start); // no piece there: nothing happens
   });
 
   it('writes moves as a score sheet does', () => {
     expect(sanFor(start, 'e2e4', [])).toBe('e4');
     expect(sanFor(start, 'g1f3', [])).toBe('Nf3');
-    expect(sanFor(parseFen('rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2'), 'e4d5', [])).toBe('exd5');
-    expect(sanFor(parseFen('rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3'), 'e5f6', [])).toBe('exf6');
+    expect(
+      sanFor(parseFen('rnbqkbnr/ppp1pppp/8/3p4/4P3/8/PPPP1PPP/RNBQKBNR w KQkq d6 0 2'), 'e4d5', []),
+    ).toBe('exd5');
+    expect(
+      sanFor(parseFen('rnbqkbnr/ppp1p1pp/8/3pPp2/8/8/PPPP1PPP/RNBQKBNR w KQkq f6 0 3'), 'e5f6', []),
+    ).toBe('exf6');
     // Two knights can reach d2: the file tells them apart; on one file, the rank.
     const knights = parseFen('rnbqkbnr/pppppppp/8/8/8/5N2/PPP1PPPP/RNBQKB1R w KQkq - 0 1');
     expect(sanFor(knights, 'b1d2', ['b1d2', 'f3d2', 'e2e4'])).toBe('Nbd2');
@@ -81,7 +101,13 @@ describe('chess rules on the page', () => {
     expect(sanFor(parseFen(CASTLING), 'e1c1', [])).toBe('O-O-O');
     expect(sanFor(parseFen('8/4P3/8/8/8/8/8/4K2k w - - 0 40'), 'e7e8q', [])).toBe('e8=Q');
     // Scholar's mate gives check (the server's own notation makes it mate).
-    expect(sanFor(parseFen('r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4'), 'h5f7', [])).toBe('Qxf7+');
+    expect(
+      sanFor(
+        parseFen('r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4'),
+        'h5f7',
+        [],
+      ),
+    ).toBe('Qxf7+');
     expect(sanFor(start, 'e4e5', [])).toBe('e4e5'); // no piece there
   });
 
@@ -100,28 +126,47 @@ describe('chess rules on the page', () => {
   it('explains what a pawn may and may not do', () => {
     expect(why(START_FEN, 'e2', 'e5')).toBe('A pawn moves straight ahead and takes diagonally.');
     expect(why(START_FEN, 'e2', 'd3')).toBe('A pawn only moves diagonally to take a piece.');
-    expect(why('4k3/8/8/8/4p3/4P3/8/4K3 w - - 0 1', 'e3', 'e4')).toBe('A pawn can’t take straight ahead: it takes diagonally.');
-    expect(why('4k3/8/8/8/8/4p3/4P3/4K3 w - - 0 1', 'e2', 'e4')).toBe('Something is in the pawn’s way.');
+    expect(why('4k3/8/8/8/4p3/4P3/8/4K3 w - - 0 1', 'e3', 'e4')).toBe(
+      'A pawn can’t take straight ahead: it takes diagonally.',
+    );
+    expect(why('4k3/8/8/8/8/4p3/4P3/4K3 w - - 0 1', 'e2', 'e4')).toBe(
+      'Something is in the pawn’s way.',
+    );
   });
 
   it('explains castling', () => {
-    expect(why('r3k2r/8/8/8/8/8/8/R3K2R w kq - 0 1', 'e1', 'g1')).toBe('You can’t castle that way any more: your king or that rook has moved.');
-    expect(why('r3k2r/8/8/8/8/8/8/R3KB1R w KQkq - 0 1', 'e1', 'g1')).toBe('To castle, the squares between your king and the rook must be empty.');
-    expect(why('r3k2r/8/8/8/8/8/8/RN2K2R w KQkq - 0 1', 'e1', 'c1')).toBe('To castle, the squares between your king and the rook must be empty.');
-    expect(why('r3k2r/8/8/8/8/8/4r3/R3K2R w KQkq - 0 1', 'e1', 'g1')).toBe('You can’t castle out of check.');
-    expect(why('r3k2r/8/8/8/8/8/5r2/R3K2R w KQkq - 0 1', 'e1', 'g1')).toBe('Your king can’t castle through or into check.');
+    expect(why('r3k2r/8/8/8/8/8/8/R3K2R w kq - 0 1', 'e1', 'g1')).toBe(
+      'You can’t castle that way any more: your king or that rook has moved.',
+    );
+    expect(why('r3k2r/8/8/8/8/8/8/R3KB1R w KQkq - 0 1', 'e1', 'g1')).toBe(
+      'To castle, the squares between your king and the rook must be empty.',
+    );
+    expect(why('r3k2r/8/8/8/8/8/8/RN2K2R w KQkq - 0 1', 'e1', 'c1')).toBe(
+      'To castle, the squares between your king and the rook must be empty.',
+    );
+    expect(why('r3k2r/8/8/8/8/8/4r3/R3K2R w KQkq - 0 1', 'e1', 'g1')).toBe(
+      'You can’t castle out of check.',
+    );
+    expect(why('r3k2r/8/8/8/8/8/5r2/R3K2R w KQkq - 0 1', 'e1', 'g1')).toBe(
+      'Your king can’t castle through or into check.',
+    );
   });
 
   it('explains a move that would leave the king in check', () => {
     expect(why('4k3/8/8/8/8/8/5r2/4K3 w - - 0 1', 'e1', 'f1')).toBe('Your king would be in check.');
-    expect(why('4k3/4r3/8/8/8/8/4N3/4K3 w - - 0 1', 'e2', 'c3')).toBe('Your king would be in check: that knight is pinned.');
-    expect(why('4k3/8/8/8/1b6/8/2P5/4K3 w - - 0 1', 'c2', 'c4')).toBe('Your king is in check, and that move doesn’t get it out.');
+    expect(why('4k3/4r3/8/8/8/8/4N3/4K3 w - - 0 1', 'e2', 'c3')).toBe(
+      'Your king would be in check: that knight is pinned.',
+    );
+    expect(why('4k3/8/8/8/1b6/8/2P5/4K3 w - - 0 1', 'c2', 'c4')).toBe(
+      'Your king is in check, and that move doesn’t get it out.',
+    );
     // The server refused a move that looks fine here: it still gets an answer.
     expect(why(START_FEN, 'e2', 'e4')).toBe('That move isn’t allowed here.');
   });
 
   it('knows when neither side can checkmate', () => {
-    const insufficient = (placement: string) => insufficientMaterial(parseFen(`${placement} w - - 0 1`).board);
+    const insufficient = (placement: string) =>
+      insufficientMaterial(parseFen(`${placement} w - - 0 1`).board);
     expect(insufficient('4k3/8/8/8/8/8/8/4K3')).toBe(true);
     expect(insufficient('4k3/8/8/8/8/8/8/4KN2')).toBe(true);
     expect(insufficient('4k3/8/8/8/8/8/8/2B1K3')).toBe(true);

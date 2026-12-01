@@ -13,7 +13,9 @@ export function renderWithProviders(
   return render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[route]}>
-        <Routes><Route path={path} element={page} /></Routes>
+        <Routes>
+          <Route path={path} element={page} />
+        </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
   );

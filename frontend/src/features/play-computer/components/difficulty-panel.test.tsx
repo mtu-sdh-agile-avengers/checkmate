@@ -3,15 +3,30 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DifficultyPanel } from '@/features/play-computer/components/difficulty-panel';
-import { DEFAULT_DIFFICULTY, type DifficultyId } from '@/features/play-computer/config/difficulty-levels';
+import {
+  DEFAULT_DIFFICULTY,
+  type DifficultyId,
+} from '@/features/play-computer/config/difficulty-levels';
 
-function Panel({ disabled = [], onStart = vi.fn(), onBack = vi.fn() }: {
+function Panel({
+  disabled = [],
+  onStart = vi.fn(),
+  onBack = vi.fn(),
+}: {
   disabled?: DifficultyId[];
   onStart?: () => void;
   onBack?: () => void;
 }) {
   const [value, setValue] = useState<DifficultyId>(DEFAULT_DIFFICULTY);
-  return <DifficultyPanel value={value} onChange={setValue} onStart={onStart} onBack={onBack} disabled={disabled} />;
+  return (
+    <DifficultyPanel
+      value={value}
+      onChange={setValue}
+      onStart={onStart}
+      onBack={onBack}
+      disabled={disabled}
+    />
+  );
 }
 
 describe('difficulty panel', () => {
@@ -36,7 +51,10 @@ describe('difficulty panel', () => {
     expect(screen.getByText(/^Selected:/)).toHaveTextContent('Beginner');
 
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('radio', { name: /intermediate/i })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: /intermediate/i })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     expect(screen.getByRole('radio', { name: /intermediate/i })).toHaveFocus();
     await user.keyboard('{End}');
     expect(screen.getByRole('radio', { name: 'Expert' })).toHaveAttribute('aria-checked', 'true');

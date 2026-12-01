@@ -23,7 +23,12 @@ const PIECE_NAMES = { ivory: 'white', ebony: 'black' } as const;
  *
  * `orientation` is the side at the bottom: White by default, Black turns the board round.
  */
-export function TopDownBoard({ placement = START_PLACEMENT, label, orientation = 'white', interaction }: {
+export function TopDownBoard({
+  placement = START_PLACEMENT,
+  label,
+  orientation = 'white',
+  interaction,
+}: {
   placement?: string;
   label: string;
   orientation?: 'white' | 'black';
@@ -46,18 +51,34 @@ export function TopDownBoard({ placement = START_PLACEMENT, label, orientation =
       {squares.map(({ square, light, piece }) => {
         const content = (
           <>
-            {square[1] === bottomRank && <span className="td-board__file" aria-hidden="true">{square[0]}</span>}
-            {square[0] === leftFile && <span className="td-board__rank" aria-hidden="true">{square[1]}</span>}
+            {square[1] === bottomRank && (
+              <span className="td-board__file" aria-hidden="true">
+                {square[0]}
+              </span>
+            )}
+            {square[0] === leftFile && (
+              <span className="td-board__rank" aria-hidden="true">
+                {square[1]}
+              </span>
+            )}
             {piece && (
               // --i staggers the pieces being set out once the camera has settled.
-              <span className="td-board__piece" data-square={square} style={{ '--i': pieces++ } as CSSProperties}>
+              <span
+                className="td-board__piece"
+                data-square={square}
+                style={{ '--i': pieces++ } as CSSProperties}
+              >
                 <PieceArt kind={piece.kind} tone={piece.tone} />
               </span>
             )}
           </>
         );
         if (!interaction) {
-          return <div key={square} className="td-board__square" data-light={light}>{content}</div>;
+          return (
+            <div key={square} className="td-board__square" data-light={light}>
+              {content}
+            </div>
+          );
         }
         const selected = interaction.selected === square;
         const target = interaction.targets?.includes(square) ?? false;

@@ -8,7 +8,15 @@ import './move-list.css';
  * move as still waiting for the server, which confirms it with the computer's reply. `tools`
  * go beside the heading (the sound switch).
  */
-export function MoveList({ moves, pending = false, tools }: { moves: readonly string[]; pending?: boolean; tools?: ReactNode }) {
+export function MoveList({
+  moves,
+  pending = false,
+  tools,
+}: {
+  moves: readonly string[];
+  pending?: boolean;
+  tools?: ReactNode;
+}) {
   const titleId = useId();
   const list = useRef<HTMLOListElement>(null);
 
@@ -19,13 +27,16 @@ export function MoveList({ moves, pending = false, tools }: { moves: readonly st
   }, [moves.length]);
 
   const pairs: [string, string | undefined][] = [];
-  for (let index = 0; index < moves.length; index += 2) pairs.push([moves[index] ?? '', moves[index + 1]]);
+  for (let index = 0; index < moves.length; index += 2)
+    pairs.push([moves[index] ?? '', moves[index + 1]]);
   const last = moves.length - 1;
 
   return (
     <section className="score-sheet" aria-labelledby={titleId}>
       <div className="score-sheet__head">
-        <h2 id={titleId} className="score-sheet__title">Moves</h2>
+        <h2 id={titleId} className="score-sheet__title">
+          Moves
+        </h2>
         {tools}
       </div>
       {moves.length === 0 ? (
@@ -37,7 +48,13 @@ export function MoveList({ moves, pending = false, tools }: { moves: readonly st
             <li key={pair} className="score-sheet__pair">
               <span className="score-sheet__number">{pair + 1}.</span>
               <Move san={white} latest={pair * 2 === last} pending={pending && pair * 2 === last} />
-              {black !== undefined && <Move san={black} latest={pair * 2 + 1 === last} pending={pending && pair * 2 + 1 === last} />}
+              {black !== undefined && (
+                <Move
+                  san={black}
+                  latest={pair * 2 + 1 === last}
+                  pending={pending && pair * 2 + 1 === last}
+                />
+              )}
             </li>
           ))}
         </ol>
@@ -48,7 +65,12 @@ export function MoveList({ moves, pending = false, tools }: { moves: readonly st
 
 function Move({ san, latest, pending }: { san: string; latest: boolean; pending: boolean }) {
   return (
-    <span className="score-sheet__move" data-latest={latest || undefined} data-pending={pending || undefined} aria-current={latest ? 'step' : undefined}>
+    <span
+      className="score-sheet__move"
+      data-latest={latest || undefined}
+      data-pending={pending || undefined}
+      aria-current={latest ? 'step' : undefined}
+    >
       {san}
     </span>
   );

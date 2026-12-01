@@ -37,7 +37,10 @@ describe('the way back to the menu', () => {
   // them first here as well, so opening /play never waits on their first, cold load, which
   // under coverage, with the stage flickering behind, now and then took past the time limit.
   beforeAll(async () => {
-    await Promise.all([import('@/components/chess/chess-stage'), import('@/features/play-computer/components/play-computer-view')]);
+    await Promise.all([
+      import('@/components/chess/chess-stage'),
+      import('@/features/play-computer/components/play-computer-view'),
+    ]);
   }, 60_000);
 
   it('keeps the stage returning while the table view leaves, then until it has settled', async () => {
@@ -50,7 +53,9 @@ describe('the way back to the menu', () => {
     expect(container.querySelector('.search-page')).toHaveAttribute('inert');
 
     // Gone (0.8s): the stage settles back, and the menu item that opened the view has focus.
-    await waitFor(() => expect(stage).toHaveAttribute('data-return', 'settling'), { timeout: 10_000 });
+    await waitFor(() => expect(stage).toHaveAttribute('data-return', 'settling'), {
+      timeout: 10_000,
+    });
     expect(container.querySelector('.topdown-view')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: '02 / In-Game Chess' })).toHaveFocus();
 

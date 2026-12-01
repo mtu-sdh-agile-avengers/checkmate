@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Query, Request
 
 from src.api.v1.common import COMMON_RESPONSES
+from src.caching import ttl_cached_response
 from src.dependencies import GamesServiceDep
 from src.rate_limiting import limiter
 from src.schemas.common import ErrorResponse
@@ -21,7 +22,7 @@ router = APIRouter(
 )
 
 
-# GET /api/v1/players/{username}/games/list?year={int}&month={int}&timeClass={bullet|blitz|rapid|daily}&sortBy={avgRating|matchDateTime}&sortOrder={asc|desc}&pagingLimit={5|10|15|30|50|100}&page={int}
+# GET /api/v1/players/{username}/games/list?year={int}&month={int}&opponent={str}&timeClass={bullet|blitz|rapid|daily}&sortBy={avgRating|matchDateTime}&sortOrder={asc|desc}&pagingLimit={5|10|15|30|50|100}&page={int}
 @router.get(
     "/list",
     summary="Get game history list",
@@ -29,6 +30,7 @@ router = APIRouter(
         "Returns one page of the player's game for the game history list. "
         "Games are taken from the `year` / `month` archive of a player "
         "(the month the game ended, UTC); without them, from the latest available archive month. "
+        "`opponent` keeps games whose opponent username contains the text (case-insensitive). "
         "`timeClass` filters by time class (i.e., time control), with all time classes included by default (if null). "
         "Games are sorted by: `matchDateTime` (end time, default) or `avgRating` (average Elo of both players; then on matchDateTime "
         "incase they are the same), sorted in `SortOrder` (DESC by default). `pagingLimit` games per page (50 by default), `page` starts at 1.\n\n"
@@ -42,7 +44,8 @@ router = APIRouter(
         },
     },
 )
-@limiter.limit("1/second")
+@limiter.limit("3/second")
+@ttl_cached_response()
 async def get_player_game_history_list(
     request: Request,
     username: str,
@@ -72,7 +75,8 @@ async def get_player_game_history_list(
         422: {"description": "Invalid `search`, or only one of `year` / `month`"},
     },
 )
-@limiter.limit("1/second")
+@limiter.limit("3/second")
+@ttl_cached_response()
 async def get_game_board_details(
     request: Request,
     username: str,
@@ -106,7 +110,8 @@ async def get_game_board_details(
         },
     },
 )
-@limiter.limit("1/second")
+@limiter.limit("3/second")
+@ttl_cached_response(ttl=60 * 30)
 async def analyze_game_board(
     request: Request,
     username: str,

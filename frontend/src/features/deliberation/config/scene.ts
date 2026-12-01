@@ -65,7 +65,8 @@ export const DELIBERATION_SCENE = {
 } as const;
 
 /** The pieces' art for a player's tone: ivory, or ebony for ink. */
-export const pieceToneOf = ({ tone }: PlayerLook): PieceTone => (tone === 'ink' ? 'ebony' : 'ivory');
+export const pieceToneOf = ({ tone }: PlayerLook): PieceTone =>
+  tone === 'ink' ? 'ebony' : 'ivory';
 
 /** How much of the scene plays: everything, a lighter version, or nothing that moves. */
 export type SceneQuality = 'full' | 'lite' | 'still';

@@ -10,7 +10,16 @@ const CHANNELS: readonly TvChannel<'recent' | 'games'>[] = [
 describe('stats tv', () => {
   it('replays the flicker for a new channel and a new scene, not for a re-render', () => {
     const tv = (channel: 'recent' | 'games', scene?: string) => (
-      <StatsTv label="Channels" channels={CHANNELS} channel={channel} scene={scene} onChannel={vi.fn()} side={null}>picture</StatsTv>
+      <StatsTv
+        label="Channels"
+        channels={CHANNELS}
+        channel={channel}
+        scene={scene}
+        onChannel={vi.fn()}
+        side={null}
+      >
+        picture
+      </StatsTv>
     );
     const { container, rerender } = render(tv('recent'));
     const flip = () => container.querySelector('.stats-tv')?.getAttribute('data-flip');

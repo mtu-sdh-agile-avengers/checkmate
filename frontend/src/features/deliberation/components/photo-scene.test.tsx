@@ -3,8 +3,16 @@ import { describe, expect, it } from 'vitest';
 import type { FoundPlayer } from '@/features/deliberation/types';
 import { PhotoScene } from './photo-scene';
 
-const player = (username: string, avatar: string | null): FoundPlayer => ({ username, url: `https://www.chess.com/member/${username}`, avatar, title: null });
-const PLAYERS = [player('hikaru', 'https://images.chesscomfiles.com/hikaru.jpeg'), player('magnuscarlsen', null)] as const;
+const player = (username: string, avatar: string | null): FoundPlayer => ({
+  username,
+  url: `https://www.chess.com/member/${username}`,
+  avatar,
+  title: null,
+});
+const PLAYERS = [
+  player('hikaru', 'https://images.chesscomfiles.com/hikaru.jpeg'),
+  player('magnuscarlsen', null),
+] as const;
 
 describe('photo scene', () => {
   it('seats both players in their tones and pictures, both kings on the board, the winner marked', () => {
@@ -15,7 +23,10 @@ describe('photo scene', () => {
 
     const [a, b] = container.querySelectorAll('.seated-figure');
     expect(a).toHaveAttribute('data-tone', 'ivory');
-    expect(a?.querySelector('image')).toHaveAttribute('href', 'https://images.chesscomfiles.com/hikaru.jpeg');
+    expect(a?.querySelector('image')).toHaveAttribute(
+      'href',
+      'https://images.chesscomfiles.com/hikaru.jpeg',
+    );
     expect(b).toHaveAttribute('data-tone', 'ink');
     expect(b?.querySelector('text')).toHaveTextContent('M'); // no picture: the initial
 
@@ -25,7 +36,9 @@ describe('photo scene', () => {
   });
 
   it('is marked leaving on the way back to the menu, to fade with the table', () => {
-    const { container } = render(<PhotoScene players={PLAYERS} winner="a" quality="full" leaving />);
+    const { container } = render(
+      <PhotoScene players={PLAYERS} winner="a" quality="full" leaving />,
+    );
     expect(container.querySelector('.photo-scene')).toHaveAttribute('data-leaving', 'true');
   });
 

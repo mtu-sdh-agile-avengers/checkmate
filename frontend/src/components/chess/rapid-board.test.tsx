@@ -10,7 +10,9 @@ const PIECES: RapidPiece[] = [
 
 describe('rapid board', () => {
   it('draws each piece on its square, the one on the move hopping and a taken one knocked off', () => {
-    const { container, rerender } = render(<RapidBoard pieces={PIECES} hop={{ id: 'white-pawn-e', count: 4 }} label="Board" />);
+    const { container, rerender } = render(
+      <RapidBoard pieces={PIECES} hop={{ id: 'white-pawn-e', count: 4 }} label="Board" />,
+    );
     expect(screen.getByRole('img', { name: 'Board' })).toBeInTheDocument();
     expect(container.querySelectorAll('.td-board__square')).toHaveLength(64);
 

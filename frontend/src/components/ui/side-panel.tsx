@@ -6,7 +6,13 @@ import './side-panel.css';
  * table's front: ink edge, stone offset shadow. It slides in once the camera has settled
  * (`delay`, default 1.05s) and out with `leaving`.
  */
-export function SidePanel({ labelledBy, leaving = false, delay, className = '', children }: {
+export function SidePanel({
+  labelledBy,
+  leaving = false,
+  delay,
+  className = '',
+  children,
+}: {
   labelledBy: string;
   leaving?: boolean;
   delay?: string;

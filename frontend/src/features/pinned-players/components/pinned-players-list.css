@@ -1,0 +1,426 @@
+/* The pinboard: a paper card stuck to the top-left corner of the stage (app/stage-layout;
+   the top-right corner belongs to the app header), styled like the table front (ink edge,
+   stone offset shadow). It is an on-screen control, not part of the 3D set, so it sits above
+   the stage's front layers (z-index 7, like the "Back to search" button) and does not move
+   with the camera; it fades out on other views. */
+.pinned-players {
+  position: absolute;
+  z-index: 7;
+  top: 16px;
+  left: clamp(14px, 2.2vw, 30px);
+  display: flex;
+  flex-direction: column;
+  width: min(290px, 26cqw);
+  max-height: calc(100% - 32px);
+  /* One row's height: rows are held to it, five of them fit before the list scrolls, and the
+     empty note takes the same room as one row. */
+  --pin-row: 66px;
+  padding: 12px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid #0b0b0c;
+  box-shadow: 5px 5px 0 #80796d;
+  transform: rotate(-1deg);
+  transition:
+    opacity 0.3s,
+    visibility 0s;
+}
+.pinned-players[data-away] {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.2s,
+    visibility 0s 0.2s;
+}
+/* Title bar: the title, the count while collapsed, and the collapse button at the right. */
+.pinned-players__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+.pinned-players h2 {
+  flex: 1;
+  margin: 0;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.pinned-players__count {
+  font-size: 11px;
+}
+.pinned-players__toggle {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.pinned-players__toggle:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pinned-players__toggle:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+/* The list below the title bar; it takes what height is left, so the list inside can scroll. */
+.pinned-players__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.pinned-players__body[hidden] {
+  display: none;
+}
+/* Collapsed: only the title bar, as narrow as it needs to be. */
+.pinned-players[data-collapsed] {
+  width: auto;
+}
+.pinned-players[data-collapsed] .pinned-players__head {
+  margin: 0;
+}
+.pinned-players__empty {
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: var(--pin-row);
+  margin: 0;
+  font-size: 12px;
+  color: #575653;
+}
+/* Up to five players the list shows them all; from the sixth it scrolls (five rows tall; the
+   dashed rules between them take no room), so ten players never push the card off the stage. */
+.pinned-players ul {
+  padding: 0; /* browsers indent lists by 40px on the left */
+  max-height: calc(var(--pin-row) * 5);
+  margin: 0;
+  list-style: none;
+  /* Scrolls down only. With overflow-y alone the browser also lets it scroll sideways, and a
+     row on its way out pokes past the edge for a moment: a horizontal scrollbar flashes up. */
+  overflow-x: hidden;
+  overflow-y: auto;
+  min-height: 0;
+}
+/* The dashed rule between rows. Not a 1px dashed border: the card is tilted, so that thin line
+   runs across the screen's pixel rows, and while the camera moves the browser may draw it
+   as a picture, shifted by a fraction of a pixel. A 1px line then lands on one row in
+   places (dark) and is split across two in others (pale): part of it darkens. This rule is
+   2px tall at half the ink, the same weight to the eye, and split or not it looks the same.
+   It is drawn over the top edge of the row and takes no room. */
+.pinned-players li + li::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, rgb(27 28 29 / 0.16) 0 2px, transparent 2px 7px);
+  pointer-events: none;
+}
+
+/* The heading takes focus after an unpin (from code only, tabIndex -1): no ring on it. */
+.pinned-players h2:focus {
+  outline: none;
+}
+
+/* The scrollbar, drawn like the card: a thin pencil rule with an ink block sliding on it.
+   Chrome, Edge and Safari draw it from the ::-webkit-scrollbar parts; Firefox has no such
+   parts and only takes a width and two colours (scrollbar-width / scrollbar-color). */
+.pinned-players ul::-webkit-scrollbar {
+  width: 6px;
+}
+.pinned-players ul::-webkit-scrollbar-track {
+  background: linear-gradient(rgb(27 28 29 / 0.3), rgb(27 28 29 / 0.3)) center / 1px 100% no-repeat;
+}
+.pinned-players ul::-webkit-scrollbar-thumb {
+  background: var(--ink);
+  border-radius: 0;
+}
+.pinned-players ul::-webkit-scrollbar-thumb:hover {
+  background: #80796d;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .pinned-players ul {
+    scrollbar-width: thin;
+    scrollbar-color: var(--ink) transparent;
+  }
+}
+
+/* A row: the link to the profile fills it; the unpin button sits on top, in its corner. */
+.pinned-players__row {
+  position: relative;
+}
+.pinned-player {
+  display: grid;
+  /* The picture on the left, through both lines; the name and the ratings to its right. */
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: 10px;
+  row-gap: 3px;
+  align-content: center;
+  box-sizing: border-box;
+  min-height: var(--pin-row);
+  padding: 7px 4px;
+  color: inherit;
+  text-decoration: none;
+}
+.pinned-player:hover {
+  background: #ece9e2;
+}
+.pinned-player:focus-visible {
+  outline: 3px solid #80796d;
+  outline-offset: -3px;
+}
+.pinned-player__avatar {
+  position: relative;
+  grid-row: 1 / span 2;
+  align-self: center;
+  display: grid;
+  place-items: end center;
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  background: linear-gradient(145deg, #eceae5, #d6d4ce);
+}
+.pinned-player__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Printed on the card: grey, darker and harder than the photo, the paper tint showing
+     through (multiply keeps the paper's colour in the light parts). */
+  filter: grayscale(1) contrast(1.15) brightness(0.82);
+  mix-blend-mode: multiply;
+  transition: filter 0.2s ease-out;
+}
+/* Over the picture (and the silhouette): a halftone screen of ink dots, and a shade that
+   deepens towards the bottom, like a photo in a newspaper. It never takes a click. */
+.pinned-player__avatar::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+          radial-gradient(circle, rgb(27 28 29 / 0.32) 0.7px, transparent 1.1px) 0 0 / 3px 3px,
+          linear-gradient(transparent 35%, rgb(27 28 29 / 0.32));
+  transition: opacity 0.2s ease-out;
+}
+/* Pointing at the row (or reaching it with Tab): the photo develops, in colour, unscreened. */
+.pinned-player:hover .pinned-player__avatar img,
+.pinned-player:focus-visible .pinned-player__avatar img {
+  filter: none;
+}
+.pinned-player:hover .pinned-player__avatar::after,
+.pinned-player:focus-visible .pinned-player__avatar::after {
+  opacity: .1;
+}
+/* No picture: head and shoulders in ink, like the big one in the profile. */
+.pinned-player__silhouette {
+  position: relative;
+  width: 22px;
+  height: 11px;
+  border-radius: 11px 11px 0 0;
+  background: #2d2c2d;
+}
+.pinned-player__silhouette::before {
+  content: '';
+  position: absolute;
+  top: -15px;
+  left: 5px;
+  width: 12px;
+  height: 13px;
+  border-radius: 50%;
+  background: #2d2c2d;
+}
+.pinned-player__name {
+  /* Only the name's line has the unpin button beside it: the ratings run under the button. */
+  margin-right: 26px;
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Four time classes in one row: Bullet, Blitz, Rapid, Daily. */
+.pinned-player__ratings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+}
+.pinned-player__rating {
+  display: grid;
+  font-size: 10px;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #575653;
+}
+.pinned-player__rating b,
+.pinned-players__empty {
+  animation: pin-fade-in 0.18s ease-out;
+}
+.pinned-player__note {
+  font-size: 12px;
+  color: #8a3b2e;
+}
+.pinned-player__unpin {
+  position: absolute;
+  top: 5px;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: #575653;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s,
+    border-color 0.15s;
+}
+.pinned-player__unpin:hover {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+.pinned-player__unpin:focus-visible {
+  outline: 3px solid #80796d;
+  outline-offset: 1px;
+}
+
+/* Narrow screens: no free corner, so the card joins the page flow under the table. */
+@media (max-width: 900px) {
+  .pinned-players {
+    position: relative;
+    top: auto;
+    left: auto;
+    order: 1;
+    width: min(620px, 100% - 28px);
+    max-height: none;
+    margin-top: 28px;
+    transform: none;
+  }
+  .pinned-players[data-away] {
+    display: none;
+  }
+}
+
+/* --- Motion ------------------------------------------------------------------------------
+   Short and plain: the card fades in a few pixels from above whenever it comes back (the page
+   opens, the visitor returns from a player), its rows fade in close behind, a rating fades in
+   when it arrives, and an unpinned row fades out as the gap closes. Nothing moves sideways.
+   The entrance is keyed on the card not being away, so it plays on each return; `backwards`
+   holds the first frame only during the delay, so the away fade still works afterwards. */
+.pinned-players:not([data-away]) {
+  animation: pin-card-in 0.2s ease-out backwards;
+}
+.pinned-players:not([data-away]) .pinned-players__row {
+  animation: pin-fade-in 0.18s ease-out backwards;
+  animation-delay: calc(0.06s + var(--i, 0) * 20ms);
+}
+.pinned-player__rating b {
+  animation: pin-fade-in 0.18s ease-out;
+}
+/* Unpinned: the row tips back on its top edge like a strip of paper falling over, and only
+   then does the gap close. Two smooth phases, so the fold is seen in full before the space
+   goes. perspective() inside the transform gives every row its own depth, wherever it sits in
+   the list; transform and opacity are cheap to animate, the height only moves at the end. */
+.pinned-players .pinned-players__row[data-leaving] {
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--paper);
+  transform-origin: 50% 0;
+  animation: pin-row-out 0.42s forwards;
+}
+
+/* The last player: the row folds the same way, but its room stays, and the empty note (one
+   row tall) takes it as the row goes, so the card neither shrinks nor grows back. */
+.pinned-players .pinned-players__row[data-leaving][data-alone] {
+  animation-name: pin-row-fold;
+}
+@keyframes pin-card-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+@keyframes pin-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 0-18%: a small recoil, the lower edge lifting towards the viewer. 18-70%: it tips back,
+   speeding up as it falls, and darkens as it turns from the light. 70-100%: the gap closes,
+   easing into place. Each keyframe's timing function sets the stretch after it. */
+@keyframes pin-row-out {
+  0% {
+    max-height: var(--h, 60px);
+    transform: perspective(500px) rotateX(0deg);
+    animation-timing-function: ease-out;
+  }
+  18% {
+    transform: perspective(500px) rotateX(14deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+  }
+  70% {
+    max-height: var(--h, 60px);
+    opacity: 0.35;
+    filter: brightness(0.75);
+    transform: perspective(500px) rotateX(-88deg);
+    animation-timing-function: ease-out;
+  }
+  100% {
+    max-height: 0;
+    opacity: 0;
+    filter: brightness(0.75);
+    transform: perspective(500px) rotateX(-90deg);
+  }
+}
+
+/* pin-row-out without the gap closing: the fold alone, for the last row. */
+@keyframes pin-row-fold {
+  0% {
+    transform: perspective(500px) rotateX(0deg);
+    animation-timing-function: ease-out;
+  }
+  18% {
+    transform: perspective(500px) rotateX(14deg);
+    animation-timing-function: cubic-bezier(0.55, 0, 0.9, 0.5);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    filter: brightness(0.75);
+    transform: perspective(500px) rotateX(-88deg);
+  }
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .pinned-players,
+  .pinned-players[data-away],
+  .pinned-player__unpin,
+  .pinned-player__avatar img,
+  .pinned-player__avatar::after {
+    transition: none;
+  }
+  .pinned-players:not([data-away]),
+  .pinned-players:not([data-away]) .pinned-players__row,
+  .pinned-player__rating b {
+    animation: none;
+  }
+  .pinned-players:not([data-away]),
+  .pinned-players:not([data-away]) .pinned-players__row,
+  .pinned-player__rating b,
+  .pinned-players__empty {
+    animation: none;
+  }
+}

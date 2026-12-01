@@ -7,8 +7,16 @@ import { ROUTES } from '@/config/routes';
 import { PlayerSuggestions } from '@/features/player-search/components/player-suggestions';
 import { usePlayerSearch } from '@/features/player-search/hooks/use-player-search';
 import { usePlayerSuggestions } from '@/features/player-search/hooks/use-player-suggestions';
-import { loadRecentPlayers, rememberPlayer, type RecentPlayer } from '@/features/player-search/utils/recent-players';
-import { optionId, suggestionOptions, type SuggestionStatus } from '@/features/player-search/utils/suggestion-options';
+import {
+  loadRecentPlayers,
+  rememberPlayer,
+  type RecentPlayer,
+} from '@/features/player-search/utils/recent-players';
+import {
+  optionId,
+  suggestionOptions,
+  type SuggestionStatus,
+} from '@/features/player-search/utils/suggestion-options';
 
 /**
  * The player search: a username or a profile link, looked up on Enter (or Search player).
@@ -31,7 +39,10 @@ export function SearchForm() {
   const listId = useId();
 
   const typed = query.trim().toLowerCase();
-  const options = useMemo(() => suggestionOptions(typed, recent, suggestions.players), [typed, recent, suggestions.players]);
+  const options = useMemo(
+    () => suggestionOptions(typed, recent, suggestions.players),
+    [typed, recent, suggestions.players],
+  );
   // A new list starts with nothing highlighted.
   const listKey = options.map((option) => option.username).join(' ');
   const [shownList, setShownList] = useState(listKey);
@@ -65,7 +76,9 @@ export function SearchForm() {
       setRecent(rememberPlayer(player));
       navigate(ROUTES.profile(player.username));
     } catch (error: unknown) {
-      setValidationError(error instanceof Error ? error.message : 'Unable to search. Please try again.');
+      setValidationError(
+        error instanceof Error ? error.message : 'Unable to search. Please try again.',
+      );
     }
   }
 
@@ -79,7 +92,9 @@ export function SearchForm() {
         setActive(down ? 0 : options.length - 1);
         return;
       }
-      setActive((index) => (down ? (index + 1) % options.length : index <= 0 ? options.length - 1 : index - 1));
+      setActive((index) =>
+        down ? (index + 1) % options.length : index <= 0 ? options.length - 1 : index - 1,
+      );
     } else if (event.key === 'Enter') {
       const option = listed ? options[active] : undefined;
       if (option) {
@@ -103,7 +118,9 @@ export function SearchForm() {
 
   return (
     <form className="search-form" onSubmit={(event) => void handleSubmit(event)} noValidate>
-      <label htmlFor="player-query" className="search-field-label">Chess.com username or member profile URL</label>
+      <label htmlFor="player-query" className="search-field-label">
+        Chess.com username or member profile URL
+      </label>
       <div className="search-box">
         <div className="search-combo">
           <Search size={22} aria-hidden="true" />
@@ -132,21 +149,46 @@ export function SearchForm() {
             aria-invalid={Boolean(validationError)}
             aria-describedby={validationError ? 'search-error' : 'search-help'}
           />
-          <button type="submit" className="button button-dark search-submit" disabled={search.isPending}>
-            {search.isPending ? 'Searching…' : 'Search player'} <ArrowRight size={19} aria-hidden="true" />
+          <button
+            type="submit"
+            className="button button-dark search-submit"
+            disabled={search.isPending}
+          >
+            {search.isPending ? 'Searching…' : 'Search player'}{' '}
+            <ArrowRight size={19} aria-hidden="true" />
           </button>
         </div>
         {open && (
-          <PlayerSuggestions id={listId} options={options} active={active} status={status} onPick={openPlayer} onHover={setActive} />
+          <PlayerSuggestions
+            id={listId}
+            options={options}
+            active={active}
+            status={status}
+            onPick={openPlayer}
+            onHover={setActive}
+          />
         )}
       </div>
-      <p className="sr-only" role="status">{announcement}</p>
-      {validationError ? <p id="search-error" className="form-error" role="alert">{validationError}</p> :
-        getApiMode() === 'live' ? (
-          <p id="search-help" className="form-help">Type a Chess.com username or paste a profile link (https://www.chess.com/member/…).</p>
-        ) : (
-          <p id="search-help" className="form-help">Try <button type="button" className="inline-demo" onClick={() => setQuery('hikaru')}>hikaru</button> for the demo. No live account lookup is performed.</p>
-        )}
+      <p className="sr-only" role="status">
+        {announcement}
+      </p>
+      {validationError ? (
+        <p id="search-error" className="form-error" role="alert">
+          {validationError}
+        </p>
+      ) : getApiMode() === 'live' ? (
+        <p id="search-help" className="form-help">
+          Type a Chess.com username or paste a profile link (https://www.chess.com/member/…).
+        </p>
+      ) : (
+        <p id="search-help" className="form-help">
+          Try{' '}
+          <button type="button" className="inline-demo" onClick={() => setQuery('hikaru')}>
+            hikaru
+          </button>{' '}
+          for the demo. No live account lookup is performed.
+        </p>
+      )}
     </form>
   );
 }

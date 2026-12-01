@@ -10,7 +10,17 @@ export type MatchSeat = { name: string; detail: string; color: 'white' | 'black'
  * next (`actions`). `note` says what is happening on the board; `children` (e.g. the move list)
  * go between the players and the note. Focus moves to its heading when it appears.
  */
-export function MatchPanel({ eyebrow, title, seats, note, actions, leaving = false, delay, toMove = 'white', children }: {
+export function MatchPanel({
+  eyebrow,
+  title,
+  seats,
+  note,
+  actions,
+  leaving = false,
+  delay,
+  toMove = 'white',
+  children,
+}: {
   eyebrow: string;
   title: string;
   seats: readonly [MatchSeat, MatchSeat];
@@ -30,7 +40,9 @@ export function MatchPanel({ eyebrow, title, seats, note, actions, leaving = fal
   return (
     <SidePanel labelledBy={titleId} leaving={leaving} delay={delay} className="match-panel">
       <span className="side-panel__eyebrow">{eyebrow}</span>
-      <h1 id={titleId} className="side-panel__title" tabIndex={-1} ref={heading}>{title}</h1>
+      <h1 id={titleId} className="side-panel__title" tabIndex={-1} ref={heading}>
+        {title}
+      </h1>
       <ul className="match-panel__seats" aria-label="Players">
         {seats.map((seat) => (
           <li key={seat.color} className="match-panel__seat" data-color={seat.color}>
@@ -44,7 +56,9 @@ export function MatchPanel({ eyebrow, title, seats, note, actions, leaving = fal
         ))}
       </ul>
       {children}
-      <p className="match-panel__note" aria-live="polite">{note}</p>
+      <p className="match-panel__note" aria-live="polite">
+        {note}
+      </p>
       <div className="panel-actions">{actions}</div>
     </SidePanel>
   );

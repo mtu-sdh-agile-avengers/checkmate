@@ -21,8 +21,15 @@ class RunMode(StrEnum):
 
 class Config(BaseSettings):
     run_mode: Literal[RunMode.PROD, RunMode.DEV]
+
+    # minimum level of log messages: INFO in production, DEBUG in .env for development
+    log_level: Literal[
+        "TRACE", "DEBUG", "INFO", "SUCCESS", "WARNING", "ERROR", "CRITICAL"
+    ] = "INFO"
+
     api_chesscom_base_url: str
     api_chesscom_user_agent: str
+
     # Path to the Stockfish executable (machine-specific); engine settings live in
     # `stockfish.toml`. None = Stockfish is not installed / game analysis unavailable.
     stockfish_path: str | None = None

@@ -1,12 +1,37 @@
 /* One CRT face and its signal states. The only bitmap is a shared 128px noise tile
    (generated once by scripts/generate-crt-noise.mjs, never computed per frame). */
-.crt-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
-.crt-face, .crt-face__front { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.crt-face { --screen-color: #c7cac6; }
-.crt-face--silver { --screen-color: #dbd5c9; }
-.crt-screen-rim { stroke: var(--screen-color); opacity: .45; }
-.crt-screen-tint { fill: var(--screen-color); opacity: .12; }
-.crt-cover { fill: #636260; opacity: 0; }
+.crt-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+.crt-face,
+.crt-face__front {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.crt-face {
+  --screen-color: #c7cac6;
+}
+.crt-face--silver {
+  --screen-color: #dbd5c9;
+}
+.crt-screen-rim {
+  stroke: var(--screen-color);
+  opacity: 0.45;
+}
+.crt-screen-tint {
+  fill: var(--screen-color);
+  opacity: 0.12;
+}
+.crt-cover {
+  fill: #636260;
+  opacity: 0;
+}
 
 /* Static: an HTML layer behind the cabinet, seen through the hole cut for the glass.
    The box reaches 3 units past the glass on every side (the bezel hides the excess);
@@ -14,11 +39,22 @@
    with a transform keeps it on the GPU, so no television repaints for its static.
    Geometry is in the face's 250 x 200 units: the box spans x -3..223, y -3..163 of the
    screen, the noise 54 units beyond it sideways and 56 above and below. */
-.crt-snow { position: absolute; left: 4.8%; top: 5.5%; width: 90.4%; height: 83%; overflow: hidden; background: #636260; }
+.crt-snow {
+  position: absolute;
+  left: 4.8%;
+  top: 5.5%;
+  width: 90.4%;
+  height: 83%;
+  overflow: hidden;
+  background: #636260;
+}
 .crt-snow__noise {
-  position: absolute; inset: -34% -24%; will-change: transform;
+  position: absolute;
+  inset: -34% -24%;
+  will-change: transform;
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-57.24 -59.44 334.48 278.88' preserveAspectRatio='none'%3E%3Cpath d='M-18 -56 L-6 216 M46 -56 L58 216 M150 -56 L134 216 M214 -56 L238 216 M76 -56 L198 216 M262 -56 L170 216' fill='none' stroke='%23fffefa' stroke-width='1.1' stroke-opacity='.38'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-57.24 -59.44 334.48 278.88' preserveAspectRatio='none'%3E%3Cpath d='M-18 -56 L-6 216 M46 -56 L58 216 M150 -56 L134 216 M214 -56 L238 216 M76 -56 L198 216 M262 -56 L170 216' fill='none' stroke='%23fffefa' stroke-width='1.1' stroke-opacity='.38'/%3E%3C/svg%3E")
+      0 0 / 100% 100% no-repeat,
     url('../../assets/crt-noise.png') 0 0 / 38.27% auto;
   animation: crt-static 266.666667ms steps(1, end) var(--crt-delay) infinite;
 }
@@ -33,83 +69,268 @@
    use different animation names, which is what restarts the animation each
    time the attribute flips; `both` keeps the last frame afterwards.
    ------------------------------------------------------------------------- */
-.crt-transmission { opacity: 0; transform-box: fill-box; transform-origin: center; }
-.crt-tear { opacity: 0; }
+.crt-transmission {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.crt-tear {
+  opacity: 0;
+}
 /* The roll bar is a faint still band: animating it would redraw every set on every frame. */
-.crt-roll { opacity: .06; transform: translateY(96px); }
+.crt-roll {
+  opacity: 0.06;
+  transform: translateY(96px);
+}
 
 /* static -> picture */
-.crt-face[data-active='true'] .crt-transmission { opacity: 1; animation: crt-cut-in 260ms steps(1, end) both; }
+.crt-face[data-active='true'] .crt-transmission {
+  opacity: 1;
+  animation: crt-cut-in 260ms steps(1, end) both;
+}
 /* The picture covers most of the static, which holds still underneath it. */
-.crt-face[data-active='true'] .crt-cover { opacity: .84; }
-.crt-face[data-active='true'] .crt-snow__noise { animation: none; }
-.crt-face[data-active='true'] .crt-roll { opacity: 0; }
-.crt-face[data-active='true'] .crt-tear { animation: crt-tear-in 260ms steps(1, end) both; }
+.crt-face[data-active='true'] .crt-cover {
+  opacity: 0.84;
+}
+.crt-face[data-active='true'] .crt-snow__noise {
+  animation: none;
+}
+.crt-face[data-active='true'] .crt-roll {
+  opacity: 0;
+}
+.crt-face[data-active='true'] .crt-tear {
+  animation: crt-tear-in 260ms steps(1, end) both;
+}
 
 /* picture -> static (only sets that have shown a picture have anything to cut from) */
-.crt-face[data-active='false'][data-revealed='true'] .crt-transmission { animation: crt-cut-out 200ms steps(1, end) both; }
-.crt-face[data-active='false'][data-revealed='true'] .crt-tear { animation: crt-tear-out 200ms steps(1, end) both; }
+.crt-face[data-active='false'][data-revealed='true'] .crt-transmission {
+  animation: crt-cut-out 200ms steps(1, end) both;
+}
+.crt-face[data-active='false'][data-revealed='true'] .crt-tear {
+  animation: crt-tear-out 200ms steps(1, end) both;
+}
 
 @keyframes crt-cut-in {
-  0%   { opacity: 0; transform: none; clip-path: none; }
-  10%  { opacity: 1; transform: translateX(-16px) skewX(-9deg); clip-path: inset(6% 0 58%); }
-  26%  { opacity: 0; }
-  38%  { opacity: 1; transform: translateX(11px); clip-path: inset(50% 0 8%); }
-  54%  { opacity: .55; transform: translateY(-24px) scaleY(.5); clip-path: none; }
-  70%  { opacity: 1; transform: translateX(-5px); clip-path: inset(0 0 28%); }
-  84%  { opacity: 1; transform: translateX(3px); clip-path: none; }
-  100% { opacity: 1; transform: none; clip-path: none; }
+  0% {
+    opacity: 0;
+    transform: none;
+    clip-path: none;
+  }
+  10% {
+    opacity: 1;
+    transform: translateX(-16px) skewX(-9deg);
+    clip-path: inset(6% 0 58%);
+  }
+  26% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 1;
+    transform: translateX(11px);
+    clip-path: inset(50% 0 8%);
+  }
+  54% {
+    opacity: 0.55;
+    transform: translateY(-24px) scaleY(0.5);
+    clip-path: none;
+  }
+  70% {
+    opacity: 1;
+    transform: translateX(-5px);
+    clip-path: inset(0 0 28%);
+  }
+  84% {
+    opacity: 1;
+    transform: translateX(3px);
+    clip-path: none;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
 }
 @keyframes crt-cut-out {
-  0%   { opacity: 1; transform: translateX(12px) skewX(7deg); clip-path: inset(0 0 40%); }
-  22%  { opacity: 0; }
-  40%  { opacity: 1; transform: translateX(-14px); clip-path: inset(46% 0 12%); }
-  62%  { opacity: .8; transform: scaleY(.07); clip-path: none; }
-  82%  { opacity: 0; }
-  100% { opacity: 0; transform: none; clip-path: none; }
+  0% {
+    opacity: 1;
+    transform: translateX(12px) skewX(7deg);
+    clip-path: inset(0 0 40%);
+  }
+  22% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+    transform: translateX(-14px);
+    clip-path: inset(46% 0 12%);
+  }
+  62% {
+    opacity: 0.8;
+    transform: scaleY(0.07);
+    clip-path: none;
+  }
+  82% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+    transform: none;
+    clip-path: none;
+  }
 }
 @keyframes crt-tear-in {
-  0%   { opacity: .9; transform: translateY(58px); }
-  26%  { opacity: .5; transform: translateY(142px); }
-  54%  { opacity: .85; transform: translateY(34px); }
-  78%  { opacity: .4; transform: translateY(118px); }
-  100% { opacity: 0; transform: translateY(190px); }
+  0% {
+    opacity: 0.9;
+    transform: translateY(58px);
+  }
+  26% {
+    opacity: 0.5;
+    transform: translateY(142px);
+  }
+  54% {
+    opacity: 0.85;
+    transform: translateY(34px);
+  }
+  78% {
+    opacity: 0.4;
+    transform: translateY(118px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(190px);
+  }
 }
 @keyframes crt-tear-out {
-  0%   { opacity: .9; transform: translateY(96px); }
-  40%  { opacity: .6; transform: translateY(40px); }
-  70%  { opacity: .9; transform: translateY(92px); }
-  100% { opacity: 0; transform: translateY(190px); }
+  0% {
+    opacity: 0.9;
+    transform: translateY(96px);
+  }
+  40% {
+    opacity: 0.6;
+    transform: translateY(40px);
+  }
+  70% {
+    opacity: 0.9;
+    transform: translateY(92px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(190px);
+  }
 }
 /* Live static: eight texture offsets per 266.67ms cycle = 30 static frames/sec. The offsets
    are the original (-21, 32), (47, -19)... face units as shares of the noise layer's size.
    Contrast is baked into the PNG, so no filter runs per frame. */
 @keyframes crt-static {
-  0%, 100% { transform: translate(0, 0); }
-  12.5% { transform: translate(-6.28%, 11.47%); }
-  25% { transform: translate(14.05%, -6.81%); }
-  37.5% { transform: translate(-11.36%, -14.7%); }
-  50% { transform: translate(6.58%, 19%); }
-  62.5% { transform: translate(-15.25%, 4.3%); }
-  75% { transform: translate(10.46%, -19.72%); }
-  87.5% { transform: translate(-3.89%, -9.68%); }
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  12.5% {
+    transform: translate(-6.28%, 11.47%);
+  }
+  25% {
+    transform: translate(14.05%, -6.81%);
+  }
+  37.5% {
+    transform: translate(-11.36%, -14.7%);
+  }
+  50% {
+    transform: translate(6.58%, 19%);
+  }
+  62.5% {
+    transform: translate(-15.25%, 4.3%);
+  }
+  75% {
+    transform: translate(10.46%, -19.72%);
+  }
+  87.5% {
+    transform: translate(-3.89%, -9.68%);
+  }
 }
 
 /* Broadcast artwork only moves while its picture is on air. */
-.signal-glint { transform-origin: 108px 31px; animation: signal-spark 1.5s ease-in-out infinite; }
-.signal-steam { animation: signal-drift 1.5s ease-out infinite; }
-.signal-rook .signal-body { animation: signal-shudder 1.5s ease-in-out infinite; }
-.signal-pawn .signal-body { animation: signal-hop 1.5s ease-in-out infinite; }
-.signal-piece * { animation-play-state: paused; }
-.crt-face[data-active='true'] .signal-piece * { animation-play-state: running; }
-@keyframes signal-spark { 0%,100% { opacity: 0; transform: scale(.7); } 35% { opacity: 1; transform: scale(1.1); } 65% { opacity: .2; } }
-@keyframes signal-drift { from { opacity: 0; transform: translateY(5px); } 30% { opacity: .8; } to { opacity: 0; transform: translate(-5px,-10px); } }
-@keyframes signal-shudder { 0%,30%,100% { transform: translateX(0); } 10%,22% { transform: translateX(-2px); } 16%,26% { transform: translateX(2px); } }
-@keyframes signal-hop { 0%,70%,100% { transform: translateY(0); } 35% { transform: translateY(-6px); } }
+.signal-glint {
+  transform-origin: 108px 31px;
+  animation: signal-spark 1.5s ease-in-out infinite;
+}
+.signal-steam {
+  animation: signal-drift 1.5s ease-out infinite;
+}
+.signal-rook .signal-body {
+  animation: signal-shudder 1.5s ease-in-out infinite;
+}
+.signal-pawn .signal-body {
+  animation: signal-hop 1.5s ease-in-out infinite;
+}
+.signal-piece * {
+  animation-play-state: paused;
+}
+.crt-face[data-active='true'] .signal-piece * {
+  animation-play-state: running;
+}
+@keyframes signal-spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+  65% {
+    opacity: 0.2;
+  }
+}
+@keyframes signal-drift {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  30% {
+    opacity: 0.8;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-5px, -10px);
+  }
+}
+@keyframes signal-shudder {
+  0%,
+  30%,
+  100% {
+    transform: translateX(0);
+  }
+  10%,
+  22% {
+    transform: translateX(-2px);
+  }
+  16%,
+  26% {
+    transform: translateX(2px);
+  }
+}
+@keyframes signal-hop {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  35% {
+    transform: translateY(-6px);
+  }
+}
 
 /* Reduced motion: still noise and still pictures, no flicker, no cuts.
    useTvSignals also stops its clock and publishes one fixed frame. */
 @media (prefers-reduced-motion: reduce) {
-  .crt-face * { animation: none !important; transition: none !important; }
-  .crt-face .crt-roll, .crt-face .crt-tear { opacity: 0 !important; }
+  .crt-face * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .crt-face .crt-roll,
+  .crt-face .crt-tear {
+    opacity: 0 !important;
+  }
 }

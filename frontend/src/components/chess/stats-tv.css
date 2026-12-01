@@ -3,88 +3,294 @@
    the screen further down; nothing here uses a colour outside the ivory/charcoal theme. */
 /* The cast shadow is a box-shadow on the cabinet, not a drop-shadow filter on the whole set:
    a filter is re-run over everything inside whenever any number or chart on screen changes. */
-.stats-tv { display: flex; flex-direction: column; min-height: 0; width: 100%; height: 100%; }
+.stats-tv {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
 .stats-tv__cabinet {
-  flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px 14px 0;
-  border: 2px solid #0b0a08; border-radius: 14px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 14px 0;
+  border: 2px solid #0b0a08;
+  border-radius: 14px;
   background: linear-gradient(155deg, #4a4947 0, #2c2b29 14%, #1f1e1c 60%, #121110 100%);
-  box-shadow: inset 1px 1px 0 rgb(154 152 149 / .35), 0 22px 30px rgb(0 0 0 / .55);
+  box-shadow:
+    inset 1px 1px 0 rgb(154 152 149 / 0.35),
+    0 22px 30px rgb(0 0 0 / 0.55);
 }
 .stats-tv__screen {
-  position: relative; flex: 1; min-height: 0; overflow: hidden; display: grid; grid-template-columns: minmax(250px, 30%) minmax(0, 1fr);
-  border: 3px solid #0d0c0a; border-radius: 26px / 22px; background: #f4f2ec; color: var(--ink, #1b1c1d);
-  box-shadow: 0 0 0 5px #1a1917, 0 0 0 6px #5f5e5c;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(250px, 30%) minmax(0, 1fr);
+  border: 3px solid #0d0c0a;
+  border-radius: 26px / 22px;
+  background: #f4f2ec;
+  color: var(--ink, #1b1c1d);
+  box-shadow:
+    0 0 0 5px #1a1917,
+    0 0 0 6px #5f5e5c;
 }
-.stats-tv__side, .stats-tv__picture { min-width: 0; min-height: 0; overflow: auto; padding: 18px 18px 16px; scrollbar-width: thin; scrollbar-color: #a7a5a0 transparent; }
-.stats-tv__side { border-right: 1px solid #d9d6cf; background: #ece9e2; }
+.stats-tv__side,
+.stats-tv__picture {
+  min-width: 0;
+  min-height: 0;
+  /* Scrolls down only: a row never makes the list scroll sideways (long names are cut). */
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 18px 18px 16px;
+  scrollbar-width: thin;
+  scrollbar-color: #a7a5a0 transparent;
+}
+.stats-tv__side {
+  border-right: 1px solid #d9d6cf;
+  background: #ece9e2;
+}
 /* Glass: scan lines and a soft vignette over the picture; it never takes a click. */
-.stats-tv__glass, .stats-tv__static { position: absolute; inset: 0; pointer-events: none; }
+.stats-tv__glass,
+.stats-tv__static {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
 .stats-tv__glass {
   background:
-    radial-gradient(ellipse at center, transparent 62%, rgb(10 9 7 / .2) 100%),
-    repeating-linear-gradient(180deg, transparent 0 2px, rgb(10 9 7 / .035) 2px 3px);
+    radial-gradient(ellipse at center, transparent 62%, rgb(10 9 7 / 0.2) 100%),
+    repeating-linear-gradient(180deg, transparent 0 2px, rgb(10 9 7 / 0.035) 2px 3px);
 }
 
 /* Channel change: static flashes over the screen while the new picture tears in.
    Every keyframe holds until the next (steps), like the sets on the stage. */
-.stats-tv__picture { animation: tv-switch 420ms steps(1, end) both; }
-.stats-tv__static { opacity: 0; background: #8f8d89 url('../../assets/crt-noise.png') 0 0 / 128px 128px; animation: tv-snow 420ms steps(1, end) both; }
+.stats-tv__picture {
+  animation: tv-switch 420ms steps(1, end) both;
+}
+.stats-tv__static {
+  opacity: 0;
+  background: #8f8d89 url('../../assets/crt-noise.png') 0 0 / 128px 128px;
+  animation: tv-snow 420ms steps(1, end) both;
+}
 @keyframes tv-switch {
-  0%   { opacity: 0; transform: none; clip-path: none; }
-  12%  { opacity: 1; transform: translateX(-14px) skewX(-4deg); clip-path: inset(8% 0 52%); }
-  28%  { opacity: 0; }
-  40%  { opacity: 1; transform: translateX(9px); clip-path: inset(46% 0 6%); }
-  58%  { opacity: .5; transform: translateY(-10px) scaleY(.94); clip-path: none; }
-  74%  { opacity: 1; transform: translateX(-3px); }
-  100% { opacity: 1; transform: none; clip-path: none; }
+  0% {
+    opacity: 0;
+    transform: none;
+    clip-path: none;
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(-14px) skewX(-4deg);
+    clip-path: inset(8% 0 52%);
+  }
+  28% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+    transform: translateX(9px);
+    clip-path: inset(46% 0 6%);
+  }
+  58% {
+    opacity: 0.5;
+    transform: translateY(-10px) scaleY(0.94);
+    clip-path: none;
+  }
+  74% {
+    opacity: 1;
+    transform: translateX(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
 }
 /* The same two animations under second names, for every other channel change. */
-[data-flip='1'] > .stats-tv__cabinet .stats-tv__picture { animation-name: tv-switch-again; }
-[data-flip='1'] > .stats-tv__cabinet .stats-tv__static { animation-name: tv-snow-again; }
+[data-flip='1'] > .stats-tv__cabinet .stats-tv__picture {
+  animation-name: tv-switch-again;
+}
+[data-flip='1'] > .stats-tv__cabinet .stats-tv__static {
+  animation-name: tv-snow-again;
+}
 @keyframes tv-snow {
-  0%   { opacity: .95; background-position: 0 0; }
-  14%  { opacity: .5; background-position: 40px 71px; }
-  28%  { opacity: .9; background-position: -33px 20px; }
-  44%  { opacity: .35; background-position: 80px -12px; }
-  60%  { opacity: .6; background-position: -51px 47px; }
-  76%  { opacity: .15; background-position: 22px 90px; }
-  100% { opacity: 0; background-position: 0 0; }
+  0% {
+    opacity: 0.95;
+    background-position: 0 0;
+  }
+  14% {
+    opacity: 0.5;
+    background-position: 40px 71px;
+  }
+  28% {
+    opacity: 0.9;
+    background-position: -33px 20px;
+  }
+  44% {
+    opacity: 0.35;
+    background-position: 80px -12px;
+  }
+  60% {
+    opacity: 0.6;
+    background-position: -51px 47px;
+  }
+  76% {
+    opacity: 0.15;
+    background-position: 22px 90px;
+  }
+  100% {
+    opacity: 0;
+    background-position: 0 0;
+  }
 }
 @keyframes tv-switch-again {
-  0%   { opacity: 0; transform: none; clip-path: none; }
-  12%  { opacity: 1; transform: translateX(-14px) skewX(-4deg); clip-path: inset(8% 0 52%); }
-  28%  { opacity: 0; }
-  40%  { opacity: 1; transform: translateX(9px); clip-path: inset(46% 0 6%); }
-  58%  { opacity: .5; transform: translateY(-10px) scaleY(.94); clip-path: none; }
-  74%  { opacity: 1; transform: translateX(-3px); }
-  100% { opacity: 1; transform: none; clip-path: none; }
+  0% {
+    opacity: 0;
+    transform: none;
+    clip-path: none;
+  }
+  12% {
+    opacity: 1;
+    transform: translateX(-14px) skewX(-4deg);
+    clip-path: inset(8% 0 52%);
+  }
+  28% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 1;
+    transform: translateX(9px);
+    clip-path: inset(46% 0 6%);
+  }
+  58% {
+    opacity: 0.5;
+    transform: translateY(-10px) scaleY(0.94);
+    clip-path: none;
+  }
+  74% {
+    opacity: 1;
+    transform: translateX(-3px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+  }
 }
 @keyframes tv-snow-again {
-  0%   { opacity: .95; background-position: 0 0; }
-  14%  { opacity: .5; background-position: 40px 71px; }
-  28%  { opacity: .9; background-position: -33px 20px; }
-  44%  { opacity: .35; background-position: 80px -12px; }
-  60%  { opacity: .6; background-position: -51px 47px; }
-  76%  { opacity: .15; background-position: 22px 90px; }
-  100% { opacity: 0; background-position: 0 0; }
+  0% {
+    opacity: 0.95;
+    background-position: 0 0;
+  }
+  14% {
+    opacity: 0.5;
+    background-position: 40px 71px;
+  }
+  28% {
+    opacity: 0.9;
+    background-position: -33px 20px;
+  }
+  44% {
+    opacity: 0.35;
+    background-position: 80px -12px;
+  }
+  60% {
+    opacity: 0.6;
+    background-position: -51px 47px;
+  }
+  76% {
+    opacity: 0.15;
+    background-position: 22px 90px;
+  }
+  100% {
+    opacity: 0;
+    background-position: 0 0;
+  }
 }
 
 /* Cabinet controls: speaker grille, the two channel keys, two knobs. */
-.stats-tv__controls { flex: 0 0 auto; display: flex; align-items: center; gap: 16px; padding: 11px 6px 12px; }
-.stats-tv__grille { flex: 1; min-width: 20px; max-width: 150px; height: 14px; background: repeating-linear-gradient(180deg, #0e0d0b 0 2px, transparent 2px 5px); opacity: .9; }
-.stats-tv__channels { display: flex; gap: 8px; margin-left: auto; }
-.stats-tv__channels button {
-  min-width: 96px; min-height: 40px; padding: 8px 16px; border: 2px solid #0b0a08; border-radius: 4px;
-  background: #2c2b29; color: #ece9e2; font-size: 13px; font-weight: 800; letter-spacing: 1.4px; text-transform: uppercase;
-  box-shadow: 0 3px 0 #0b0a08, inset 0 1px 0 rgb(255 255 255 / .12); transition: transform .08s, box-shadow .08s, background .12s;
+.stats-tv__controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 6px 12px;
 }
-.stats-tv__channels button:hover { background: #3b3a37; }
-.stats-tv__channels button[aria-pressed='true'] { background: var(--paper, #f7f6f3); color: var(--ink, #1b1c1d); transform: translateY(3px); box-shadow: 0 0 0 #0b0a08, inset 0 2px 3px rgb(0 0 0 / .25); }
-.stats-tv__channels button:focus-visible { outline: 3px solid #f7f6f3; outline-offset: 3px; }
-.stats-tv__knobs { display: flex; gap: 10px; }
-.stats-tv__knobs i { width: 22px; height: 22px; border-radius: 50%; background: #151412; border: 2px solid #757472; }
-.stats-tv__feet { flex: 0 0 auto; display: flex; justify-content: space-between; padding: 0 9%; }
-.stats-tv__feet i { width: 54px; height: 12px; background: linear-gradient(180deg, #2c2b29, #0b0a08); border-radius: 0 0 4px 4px; }
+.stats-tv__grille {
+  flex: 1;
+  min-width: 20px;
+  max-width: 150px;
+  height: 14px;
+  background: repeating-linear-gradient(180deg, #0e0d0b 0 2px, transparent 2px 5px);
+  opacity: 0.9;
+}
+.stats-tv__channels {
+  display: flex;
+  gap: 8px;
+  margin-left: auto;
+}
+.stats-tv__channels button {
+  min-width: 96px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 2px solid #0b0a08;
+  border-radius: 4px;
+  background: #2c2b29;
+  color: #ece9e2;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  box-shadow:
+    0 3px 0 #0b0a08,
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transition:
+    transform 0.08s,
+    box-shadow 0.08s,
+    background 0.12s;
+}
+.stats-tv__channels button:hover {
+  background: #3b3a37;
+}
+.stats-tv__channels button[aria-pressed='true'] {
+  background: var(--paper, #f7f6f3);
+  color: var(--ink, #1b1c1d);
+  transform: translateY(3px);
+  box-shadow:
+    0 0 0 #0b0a08,
+    inset 0 2px 3px rgb(0 0 0 / 0.25);
+}
+.stats-tv__channels button:focus-visible {
+  outline: 3px solid #f7f6f3;
+  outline-offset: 3px;
+}
+.stats-tv__knobs {
+  display: flex;
+  gap: 10px;
+}
+.stats-tv__knobs i {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #151412;
+  border: 2px solid #757472;
+}
+.stats-tv__feet {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 9%;
+}
+.stats-tv__feet i {
+  width: 54px;
+  height: 12px;
+  background: linear-gradient(180deg, #2c2b29, #0b0a08);
+  border-radius: 0 0 4px 4px;
+}
 
 /* --- Statistics on the screen --------------------------------------------
    Built to be scanned: every label sits directly above its value, everything lines up on
@@ -92,110 +298,433 @@
    dark enough to read at a glance (about 9:1 on the screen), and nothing is smaller than
    11.5px. The px sizes here are the narrow, scrolling set; above 900px the same rules are
    scaled to the set in container units (see "Fit to the screen"). */
-.stats-tv { --tv-label: #45423c; --tv-soft: #55514a; --tv-rule: #d4d0c7; }
-.stats-tv .eyebrow { font-size: 11px; letter-spacing: 1.6px; margin-bottom: 4px; color: var(--tv-soft); }
-.stats-tv .page-title-row { align-items: flex-end; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 14px; }
-.stats-tv .page-title-row h2 { margin: 0 0 3px; font-size: 24px; line-height: 1.1; letter-spacing: -.6px; font-weight: 830; }
-.stats-tv .page-title-row p { margin: 0; font-size: 13px; color: var(--tv-soft); }
-.stats-tv .page-title-row .empty-copy { margin-top: 4px; color: var(--tv-soft); font-weight: 650; }
-.stats-tv .label-pill { padding: 7px 12px; font-size: 11px; color: var(--tv-label); }
-.stats-tv .summary-filters { gap: 10px 12px; }
+.stats-tv {
+  --tv-label: #45423c;
+  --tv-soft: #55514a;
+  --tv-rule: #d4d0c7;
+}
+.stats-tv .eyebrow {
+  font-size: 11px;
+  letter-spacing: 1.6px;
+  margin-bottom: 4px;
+  color: var(--tv-soft);
+}
+.stats-tv .page-title-row {
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+.stats-tv .page-title-row h2 {
+  margin: 0 0 3px;
+  font-size: 24px;
+  line-height: 1.1;
+  letter-spacing: -0.6px;
+  font-weight: 830;
+}
+.stats-tv .page-title-row p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--tv-soft);
+}
+.stats-tv .page-title-row .empty-copy {
+  margin-top: 4px;
+  color: var(--tv-soft);
+  font-weight: 650;
+}
+.stats-tv .label-pill {
+  padding: 7px 12px;
+  font-size: 11px;
+  color: var(--tv-label);
+}
+.stats-tv .summary-filters {
+  gap: 10px 12px;
+}
 /* Never squeeze the time-frame buttons under the time-class select: wrap instead. */
-.stats-tv .summary-filters .filter-unit:first-child { flex: 0 0 auto; }
-.stats-tv .filter-label { margin-bottom: 5px; font-size: 11.5px; letter-spacing: .8px; color: var(--tv-label); }
-.stats-tv .segment-control button { padding: 7px 10px; font-size: 13px; color: #34322e; }
-.stats-tv .segment-control button.selected { color: #fff; }
-.stats-tv .select-wrap { min-height: 38px; }
-.stats-tv .select-wrap select { font-size: 13px; color: #1b1c1d; }
-.stats-tv .analytics-column { gap: 12px; }
-.stats-tv .metric-grid { gap: 10px; }
-.stats-tv .panel { border-radius: 8px; box-shadow: none; border-color: var(--tv-rule); }
+.stats-tv .summary-filters .filter-unit:first-child {
+  flex: 0 0 auto;
+}
+.stats-tv .filter-label {
+  margin-bottom: 5px;
+  font-size: 11.5px;
+  letter-spacing: 0.8px;
+  color: var(--tv-label);
+}
+.stats-tv .segment-control button {
+  padding: 7px 10px;
+  font-size: 13px;
+  color: #34322e;
+}
+.stats-tv .segment-control button.selected {
+  color: #fff;
+}
+.stats-tv .select-wrap {
+  min-height: 38px;
+}
+.stats-tv .select-wrap select {
+  font-size: 13px;
+  color: #1b1c1d;
+}
+.stats-tv .analytics-column {
+  gap: 12px;
+}
+.stats-tv .metric-grid {
+  gap: 10px;
+}
+.stats-tv .panel {
+  border-radius: 8px;
+  box-shadow: none;
+  border-color: var(--tv-rule);
+  /* the same paper as the stat cards, so every box on the screen is one colour */
+  background: #fffefa;
+}
 
 /* One statistic: its icon and label on the first line, the value under them, a note last. */
 .stats-tv .stat-card {
   /* Top-aligned, so labels and values line up across a row whether or not a card has a note. */
-  display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; align-items: center; justify-items: start; gap: 4px 7px;
-  min-height: 0; padding: 11px 13px 12px; border: 1px solid var(--tv-rule); border-radius: 8px; background: #fffefa; text-align: left;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  align-items: center;
+  justify-items: start;
+  gap: 4px 7px;
+  min-height: 0;
+  padding: 11px 13px 12px;
+  border: 1px solid var(--tv-rule);
+  border-radius: 8px;
+  background: #fffefa;
+  text-align: left;
 }
-.stats-tv .stat-card > svg { grid-column: 1; width: 15px; height: 15px; color: var(--tv-label); }
-.stats-tv .stat-label { grid-column: 2; font-size: 12px; font-weight: 760; line-height: 1.2; letter-spacing: .5px; text-transform: uppercase; color: var(--tv-label); }
-.stats-tv .stat-card:not(:has(> svg)) .stat-label { grid-column: 1 / -1; }
-.stats-tv .stat-value, .stats-tv .rating-summary-grid .stat-card .stat-value { grid-column: 1 / -1; font-size: 24px; line-height: 1.05; letter-spacing: -.6px; }
-.stats-tv .stat-note { grid-column: 1 / -1; font-size: 12px; line-height: 1.3; color: var(--tv-soft); }
-.stats-tv .rating-summary-grid .stat-card { min-height: 0; }
+.stats-tv .stat-card > svg {
+  grid-column: 1;
+  width: 15px;
+  height: 15px;
+  color: var(--tv-label);
+}
+.stats-tv .stat-label {
+  grid-column: 2;
+  font-size: 12px;
+  font-weight: 760;
+  line-height: 1.2;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--tv-label);
+}
+.stats-tv .stat-card:not(:has(> svg)) .stat-label {
+  grid-column: 1 / -1;
+}
+.stats-tv .stat-value,
+.stats-tv .rating-summary-grid .stat-card .stat-value {
+  grid-column: 1 / -1;
+  font-size: 24px;
+  line-height: 1.05;
+  letter-spacing: -0.6px;
+}
+.stats-tv .stat-note {
+  grid-column: 1 / -1;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--tv-soft);
+}
+.stats-tv .rating-summary-grid .stat-card {
+  min-height: 0;
+}
 
 /* Win rate: the figure, the bar, and a key naming each shade of the bar. */
-.stats-tv .summary-rate-panel { padding: 11px 14px 12px; }
-.stats-tv .result-rate { align-items: baseline; margin-bottom: 8px; }
-.stats-tv .result-rate strong:first-child { font-size: 12px; font-weight: 760; letter-spacing: .5px; text-transform: uppercase; color: var(--tv-label); }
-.stats-tv .result-rate strong:last-child { font-size: 22px; letter-spacing: -.4px; }
-.stats-tv .outcome-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 9px 0 0; padding: 0; list-style: none; font-size: 12px; color: var(--tv-label); }
-.stats-tv .outcome-legend li { display: inline-flex; align-items: center; gap: 6px; }
-.stats-tv .outcome-legend i { width: 11px; height: 11px; border: 1px solid #77736b; border-radius: 2px; }
-.stats-tv .outcome-legend li:nth-child(1) i { background: #292929; }
-.stats-tv .outcome-legend li:nth-child(2) i { background: #9a9a98; }
-.stats-tv .outcome-legend li:nth-child(3) i { background: #dededc; }
+.stats-tv .summary-rate-panel {
+  padding: 11px 14px 12px;
+}
+.stats-tv .result-rate {
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.stats-tv .result-rate strong:first-child {
+  font-size: 12px;
+  font-weight: 760;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  color: var(--tv-label);
+}
+.stats-tv .result-rate strong:last-child {
+  font-size: 22px;
+  letter-spacing: -0.4px;
+}
+.stats-tv .outcome-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--tv-label);
+}
+.stats-tv .outcome-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+/* Each shade's share of the period, in the ink of the figures above. */
+.stats-tv .outcome-legend b {
+  color: #1b1c1d;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.stats-tv .outcome-legend i {
+  width: 11px;
+  height: 11px;
+  border: 1px solid #77736b;
+  border-radius: 2px;
+}
+.stats-tv .outcome-legend li:nth-child(1) i {
+  background: #292929;
+}
+.stats-tv .outcome-legend li:nth-child(2) i {
+  background: #9a9a98;
+}
+.stats-tv .outcome-legend li:nth-child(3) i {
+  background: #dededc;
+}
 
 /* Rating chart: scale and dates in readable type beside and under the plot. */
-.stats-tv .chart-panel { padding: 11px 14px 9px; }
-.stats-tv .chart-heading { margin-bottom: 8px; }
-.stats-tv .chart-heading h2 { font-size: 15px; margin: 0 0 2px; }
-.stats-tv .chart-heading span { font-size: 12px; color: var(--tv-soft); }
-.stats-tv .chart-current { font-size: 20px; }
-.stats-tv .chart-scale, .stats-tv .chart-dates { font-size: 12px; color: var(--tv-soft); }
-.stats-tv .rating-svg { height: clamp(110px, 16vh, 170px); }
-.stats-tv .overall-chart .rating-svg { height: clamp(130px, 22vh, 220px); }
+.stats-tv .chart-panel {
+  padding: 11px 14px 9px;
+}
+.stats-tv .chart-heading {
+  margin-bottom: 16px;
+}
+.stats-tv .chart-heading h2 {
+  font-size: 15px;
+  margin: 0 0 2px;
+}
+.stats-tv .chart-heading span {
+  font-size: 12px;
+  color: var(--tv-soft);
+}
+.stats-tv .chart-current {
+  font-size: 20px;
+}
+.stats-tv .chart-scale,
+.stats-tv .chart-dates {
+  font-size: 12px;
+  color: var(--tv-soft);
+}
+.stats-tv .rating-svg {
+  height: clamp(110px, 16vh, 170px);
+}
+.stats-tv .overall-chart .rating-svg {
+  height: clamp(130px, 22vh, 220px);
+}
 /* Overall without a rating graph (live: Chess.com's all-time stats have none): a short note in its place. */
-.stats-tv .chart-panel.overall-chart--empty { display: flex; align-items: center; justify-content: center; min-height: 72px; text-align: center; }
-.stats-tv .overall-chart--empty p { max-width: 46ch; margin: 0; color: var(--tv-soft); font-size: 13px; line-height: 1.45; }
-.stats-tv .status-screen { margin: 8px 0; min-height: 150px; padding: 16px; border-radius: 8px; background: #fffefa; color: var(--tv-label); }
+.stats-tv .chart-panel.overall-chart--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 72px;
+  text-align: center;
+}
+.stats-tv .overall-chart--empty > p {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--tv-soft);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.stats-tv .status-screen {
+  margin: 8px 0;
+  min-height: 150px;
+  padding: 16px;
+  border-radius: 8px;
+  background: #fffefa;
+  color: var(--tv-label);
+}
 /* On-screen buttons and links (paging, back to the list, Chess.com): outlined in ink on paper. */
 .stats-tv .tv-button {
-  display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 12px;
-  border: 1.5px solid #1b1c1d; border-radius: 6px; background: #fffefa; color: #1b1c1d;
-  font-size: 12.5px; font-weight: 760; line-height: 1.2; text-decoration: none; white-space: nowrap; cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 6px 12px;
+  border: 1.5px solid #1b1c1d;
+  border-radius: 6px;
+  background: #fffefa;
+  color: #1b1c1d;
+  font-size: 12.5px;
+  font-weight: 760;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
 }
-.stats-tv .tv-button:hover:not(:disabled) { background: #ece9e2; }
-.stats-tv .tv-button:disabled { opacity: .4; cursor: default; }
-.stats-tv .tv-button:focus-visible { outline: 3px solid #80796d; outline-offset: 2px; }
+.stats-tv .tv-button:hover:not(:disabled) {
+  background: #ece9e2;
+}
+.stats-tv .tv-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.stats-tv .tv-button:focus-visible {
+  outline: 3px solid #80796d;
+  outline-offset: 2px;
+}
 /* A side of the board (Games channel): a paper or an ink square, like the pieces. */
-.stats-tv .side-chip { flex: 0 0 auto; width: 11px; height: 11px; border: 1.5px solid #1b1c1d; border-radius: 2px; background: #fffefa; }
-.stats-tv .side-chip[data-color='black'] { background: #1b1c1d; }
-.stats-tv :is(.stat-value, .result-rate strong, .chart-current, .chart-scale) { font-variant-numeric: tabular-nums; }
+.stats-tv .side-chip {
+  flex: 0 0 auto;
+  width: 11px;
+  height: 11px;
+  border: 1.5px solid #1b1c1d;
+  border-radius: 2px;
+  background: #fffefa;
+}
+.stats-tv .side-chip[data-color='black'] {
+  background: #1b1c1d;
+}
+.stats-tv :is(.stat-value, .result-rate strong, .chart-current, .chart-scale) {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Profile column: each detail on one line, labels in one column and values in the next. */
-.stats-tv .profile-identity { display: flex; align-items: flex-start; gap: 12px; padding: 0; }
-.stats-tv .profile-avatar { width: 62px; height: 62px; border-radius: 10px; }
-.stats-tv .avatar-silhouette { transform: scale(.5); transform-origin: bottom; }
-.stats-tv .identity-copy .eyebrow { margin-bottom: 4px; }
-.stats-tv .identity-copy h2 { margin: 0 0 3px; font-size: 21px; letter-spacing: -.5px; overflow-wrap: anywhere; }
-.stats-tv .identity-copy a { font-size: 12px; color: #45423c; }
-.stats-tv .title-tag { margin-top: 8px; padding: 5px 9px; font-size: 12px; }
-.stats-tv .copy-profile { display: inline-flex; margin: 10px 0 0; padding: 6px 10px; gap: 6px; align-items: center; font-size: 12px; font-weight: 700; border-radius: 6px; }
-.stats-tv .profile-fields { grid-template-columns: 1fr; column-gap: 0; margin-top: 12px; border-top: 1px solid var(--tv-rule); }
-.stats-tv .profile-field { display: grid; grid-template-columns: 16px minmax(0, 1fr); align-items: center; gap: 9px; min-height: 0; padding: 7px 0; border-bottom-color: var(--tv-rule); }
-.stats-tv .profile-field > svg { width: 15px; height: 15px; color: var(--tv-label); }
-.stats-tv .profile-field > div { display: grid; grid-template-columns: minmax(0, 45%) minmax(0, 1fr); align-items: baseline; gap: 10px; }
-.stats-tv .profile-field .field-label { margin: 0; font-size: 12px; font-weight: 650; line-height: 1.3; color: var(--tv-label); }
-.stats-tv .profile-field strong { font-size: 13.5px; line-height: 1.3; color: #1b1c1d; }
+.stats-tv .profile-identity {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 0;
+}
+.stats-tv .profile-avatar {
+  width: 62px;
+  height: 62px;
+  border-radius: 10px;
+}
+.stats-tv .avatar-silhouette {
+  transform: scale(0.5);
+  transform-origin: bottom;
+}
+.stats-tv .identity-copy .eyebrow {
+  margin-bottom: 4px;
+}
+.stats-tv .identity-copy h2 {
+  margin: 0 0 3px;
+  font-size: 21px;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+}
+.stats-tv .identity-copy a {
+  font-size: 12px;
+  color: #45423c;
+}
+.stats-tv .title-tag {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 5px 9px;
+  font-size: 12px;
+}
+.stats-tv .profile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.stats-tv :is(.copy-profile, .pin-player) {
+  display: inline-flex;
+  margin: 0;
+  padding: 6px 10px;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 6px;
+}
+.stats-tv .profile-fields {
+  grid-template-columns: 1fr;
+  column-gap: 0;
+  margin-top: 12px;
+  border-top: 1px solid var(--tv-rule);
+}
+.stats-tv .profile-field {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  min-height: 0;
+  padding: 7px 0;
+  border-bottom-color: var(--tv-rule);
+}
+.stats-tv .profile-field > svg {
+  width: 15px;
+  height: 15px;
+  color: var(--tv-label);
+}
+.stats-tv .profile-field > div {
+  display: grid;
+  grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.stats-tv .profile-field .field-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.3;
+  color: var(--tv-label);
+}
+.stats-tv .profile-field strong {
+  font-size: 13.5px;
+  line-height: 1.3;
+  color: #1b1c1d;
+}
 
 /* Narrow sets: profile above the statistics, one scrolling column. */
 @media (max-width: 900px) {
-  .stats-tv { height: auto; }
-  .stats-tv__cabinet { padding: 9px 9px 0; }
-  .stats-tv__screen { display: block; overflow: visible; border-radius: 16px; }
-  .stats-tv__side, .stats-tv__picture { overflow: visible; padding: 14px; }
-  .stats-tv__side { border-right: 0; border-bottom: 1px solid #d9d6cf; border-radius: 13px 13px 0 0; }
-  .stats-tv .profile-fields { grid-template-columns: 1fr 1fr; column-gap: 16px; }
-  .stats-tv__glass { background: repeating-linear-gradient(180deg, transparent 0 2px, rgb(10 9 7 / .035) 2px 3px); }
-  .stats-tv__grille, .stats-tv__knobs { display: none; }
-  .stats-tv__channels { margin: 0; width: 100%; }
-  .stats-tv__channels button { flex: 1; }
+  .stats-tv {
+    height: auto;
+  }
+  .stats-tv__cabinet {
+    padding: 9px 9px 0;
+  }
+  .stats-tv__screen {
+    display: block;
+    overflow: visible;
+    border-radius: 16px;
+  }
+  .stats-tv__side,
+  .stats-tv__picture {
+    overflow: visible;
+    padding: 14px;
+  }
+  .stats-tv__side {
+    border-right: 0;
+    border-bottom: 1px solid #d9d6cf;
+    border-radius: 13px 13px 0 0;
+  }
+  .stats-tv .profile-fields {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 16px;
+  }
+  .stats-tv__glass {
+    background: repeating-linear-gradient(180deg, transparent 0 2px, rgb(10 9 7 / 0.035) 2px 3px);
+  }
+  .stats-tv__grille,
+  .stats-tv__knobs {
+    display: none;
+  }
+  .stats-tv__channels {
+    margin: 0;
+    width: 100%;
+  }
+  .stats-tv__channels button {
+    flex: 1;
+  }
 }
 @media (max-width: 640px) {
-  .stats-tv .profile-fields { grid-template-columns: 1fr; }
-  .stats-tv .metric-grid-four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stats-tv .metric-grid-three { grid-template-columns: 1fr; }
+  .stats-tv .profile-fields {
+    grid-template-columns: 1fr;
+  }
+  .stats-tv .metric-grid-four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stats-tv .metric-grid-three {
+    grid-template-columns: 1fr;
+  }
 }
 /* --- Fit to the screen (wide layout) --------------------------------------
    Above 900px the two panes are size containers and everything inside is sized in
@@ -204,133 +733,459 @@
    takes whatever height is left. Each size has a floor that keeps it readable; if a short
    set cannot hold everything at those sizes, the pane scrolls rather than shrink the text. */
 @media (min-width: 901px) {
-  .stats-tv__side, .stats-tv__picture { container-type: size; padding: 16px 18px; }
-  .stats-tv__picture > div:not([hidden]) { height: 100%; }
-  .stats-tv .statistics-page, .stats-tv .profile-page { display: flex; flex-direction: column; min-height: 100%; }
-  .stats-tv .statistics-page { height: 100%; }
+  .stats-tv__side,
+  .stats-tv__picture {
+    container-type: size;
+    padding: 16px 18px;
+  }
+  .stats-tv__picture > div:not([hidden]) {
+    height: 100%;
+  }
+  .stats-tv .statistics-page,
+  .stats-tv .profile-page {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+  }
+  .stats-tv .statistics-page {
+    height: 100%;
+  }
 
-  .stats-tv .eyebrow { font-size: clamp(11px, 1.9cqh, 13px); margin-bottom: .6cqh; }
-  .stats-tv .page-title-row { flex: 0 0 auto; gap: 1cqh 16px; margin-bottom: 2.2cqh; }
-  .stats-tv .page-title-row h2 { font-size: clamp(20px, 4.4cqh, 30px); }
-  .stats-tv .page-title-row p { font-size: clamp(12px, 2.1cqh, 14.5px); }
-  .stats-tv .label-pill { padding: 1.1cqh 12px; font-size: clamp(11px, 1.8cqh, 12.5px); }
-  .stats-tv .filter-label { margin-bottom: .6cqh; font-size: clamp(11.5px, 1.85cqh, 12.5px); }
-  .stats-tv .segment-control { padding: .5cqh; }
-  .stats-tv .segment-control button { padding: .9cqh 1.6cqh; font-size: clamp(12.5px, 2.15cqh, 14.5px); }
-  .stats-tv .select-wrap { min-height: 0; padding: .9cqh 10px; }
-  .stats-tv .select-wrap select { font-size: clamp(12.5px, 2.15cqh, 14.5px); }
-  .stats-tv .select-wrap svg { width: clamp(14px, 2.6cqh, 18px); height: clamp(14px, 2.6cqh, 18px); }
+  .stats-tv .eyebrow {
+    font-size: clamp(11px, 1.9cqh, 13px);
+    margin-bottom: 0.6cqh;
+  }
+  .stats-tv .page-title-row {
+    flex: 0 0 auto;
+    gap: 1cqh 16px;
+    margin-bottom: 2.2cqh;
+  }
+  .stats-tv .page-title-row h2 {
+    font-size: clamp(20px, 4.4cqh, 30px);
+  }
+  .stats-tv .page-title-row p {
+    font-size: clamp(12px, 2.1cqh, 14.5px);
+  }
+  .stats-tv .label-pill {
+    padding: 1.1cqh 12px;
+    font-size: clamp(11px, 1.8cqh, 12.5px);
+  }
+  .stats-tv .filter-label {
+    margin-bottom: 0.6cqh;
+    font-size: clamp(11.5px, 1.85cqh, 12.5px);
+  }
+  .stats-tv .segment-control {
+    padding: 0.5cqh;
+  }
+  .stats-tv .segment-control button {
+    padding: 0.9cqh 1.6cqh;
+    font-size: clamp(12.5px, 2.15cqh, 14.5px);
+  }
+  .stats-tv .select-wrap {
+    min-height: 0;
+    padding: 0.9cqh 10px;
+  }
+  .stats-tv .select-wrap select {
+    font-size: clamp(12.5px, 2.15cqh, 14.5px);
+  }
+  .stats-tv .select-wrap svg {
+    width: clamp(14px, 2.6cqh, 18px);
+    height: clamp(14px, 2.6cqh, 18px);
+  }
 
-  .stats-tv .analytics-column { flex: 1; min-height: 0; gap: 1.9cqh; }
-  .stats-tv .metric-grid { flex: 0 0 auto; gap: 1.5cqh; }
-  .stats-tv .stat-card { padding: 1.6cqh 1.9cqh 1.8cqh; row-gap: .6cqh; }
-  .stats-tv .stat-card > svg { width: clamp(14px, 2.4cqh, 18px); height: clamp(14px, 2.4cqh, 18px); }
-  .stats-tv .stat-label { font-size: clamp(11.5px, 2.05cqh, 14px); }
-  .stats-tv .stat-value, .stats-tv .rating-summary-grid .stat-card .stat-value { font-size: clamp(22px, min(5.6cqh, 5.4cqw), 42px); }
-  .stats-tv .stat-note { font-size: clamp(11.5px, 1.95cqh, 13.5px); }
-  .stats-tv .summary-rate-panel { flex: 0 0 auto; padding: 1.5cqh 1.9cqh 1.6cqh; }
-  .stats-tv .result-rate { margin-bottom: 1cqh; }
-  .stats-tv .result-rate strong:first-child { font-size: clamp(11.5px, 2.05cqh, 14px); }
-  .stats-tv .result-rate strong:last-child { font-size: clamp(18px, 3.7cqh, 27px); }
-  .stats-tv .outcome-bar { height: clamp(8px, 1.7cqh, 12px); }
-  .stats-tv .outcome-legend { margin-top: 1.1cqh; font-size: clamp(11.5px, 1.95cqh, 13.5px); }
+  /* While the next period or time class loads, the numbers on screen stay, dimmed. */
+  .stats-tv .analytics-column {
+    flex: 1;
+    min-height: 0;
+    gap: 1.9cqh;
+    transition: opacity 0.2s;
+  }
+  .stats-tv .analytics-column[aria-busy='true'] {
+    opacity: 0.55;
+  }
+  .stats-tv .metric-grid {
+    flex: 0 0 auto;
+    gap: 1.5cqh;
+  }
+  .stats-tv .stat-card {
+    padding: 1.6cqh 1.9cqh 1.8cqh;
+    row-gap: 0.6cqh;
+  }
+  .stats-tv .stat-card > svg {
+    width: clamp(14px, 2.4cqh, 18px);
+    height: clamp(14px, 2.4cqh, 18px);
+  }
+  .stats-tv .stat-label {
+    font-size: clamp(11.5px, 2.05cqh, 14px);
+  }
+  .stats-tv .stat-value,
+  .stats-tv .rating-summary-grid .stat-card .stat-value {
+    font-size: clamp(22px, min(5.6cqh, 5.4cqw), 42px);
+  }
+  .stats-tv .stat-note {
+    font-size: clamp(11.5px, 1.95cqh, 13.5px);
+  }
+  .stats-tv .summary-rate-panel {
+    flex: 0 0 auto;
+    padding: 1.5cqh 1.9cqh 1.6cqh;
+  }
+  .stats-tv .result-rate {
+    margin-bottom: 1cqh;
+  }
+  .stats-tv .result-rate strong:first-child {
+    font-size: clamp(11.5px, 2.05cqh, 14px);
+  }
+  .stats-tv .result-rate strong:last-child {
+    font-size: clamp(18px, 3.7cqh, 27px);
+  }
+  .stats-tv .outcome-bar {
+    height: clamp(8px, 1.7cqh, 12px);
+  }
+  .stats-tv .outcome-legend {
+    margin-top: 1.1cqh;
+    font-size: clamp(11.5px, 1.95cqh, 13.5px);
+  }
   /* The chart is the elastic row. */
-  .stats-tv .chart-panel { flex: 1 1 0; min-height: 120px; display: flex; flex-direction: column; padding: 1.6cqh 1.9cqh 1.3cqh; }
-  .stats-tv .chart-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; }
-  .stats-tv .chart-heading { flex: 0 0 auto; margin-bottom: .9cqh; }
-  .stats-tv .chart-heading h2 { font-size: clamp(13.5px, 2.6cqh, 18px); margin: 0 0 .3cqh; }
-  .stats-tv .chart-heading span { font-size: clamp(11.5px, 1.95cqh, 13.5px); }
-  .stats-tv .chart-current { font-size: clamp(17px, 3.3cqh, 25px); }
-  .stats-tv .chart-plot { flex: 1 1 0; min-height: 0; }
-  .stats-tv .rating-svg, .stats-tv .overall-chart .rating-svg { height: 100%; }
-  .stats-tv .chart-scale, .stats-tv .chart-dates { font-size: clamp(11.5px, 1.9cqh, 13px); }
-  .stats-tv .status-screen { flex: 1; min-height: 0; margin: 0; }
+  .stats-tv .chart-panel {
+    flex: 1 1 0;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    padding: 1.6cqh 1.9cqh 1.3cqh;
+  }
+  .stats-tv .chart-wrap {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .stats-tv .chart-heading {
+    flex: 0 0 auto;
+    margin-bottom: 2.4cqh;
+  }
+  .stats-tv .chart-heading h2 {
+    font-size: clamp(13.5px, 2.6cqh, 18px);
+    margin: 0 0 0.3cqh;
+  }
+  .stats-tv .chart-heading span {
+    font-size: clamp(11.5px, 1.95cqh, 13.5px);
+  }
+  .stats-tv .chart-current {
+    font-size: clamp(17px, 3.3cqh, 25px);
+  }
+  .stats-tv .chart-plot {
+    flex: 1 1 0;
+    min-height: 0;
+  }
+  .stats-tv .rating-svg,
+  .stats-tv .overall-chart .rating-svg {
+    height: 100%;
+  }
+  .stats-tv .chart-scale,
+  .stats-tv .chart-dates {
+    font-size: clamp(11.5px, 1.9cqh, 13px);
+  }
+  .stats-tv .status-screen {
+    flex: 1;
+    min-height: 0;
+    margin: 0;
+  }
 
-  .stats-tv .profile-identity { flex: 0 0 auto; gap: 1.8cqh; }
-  .stats-tv .profile-avatar { flex: 0 0 auto; width: clamp(48px, 11cqh, 80px); height: clamp(48px, 11cqh, 80px); }
-  .stats-tv .identity-copy h2 { font-size: clamp(18px, 3.8cqh, 26px); }
-  .stats-tv .identity-copy a { font-size: clamp(11.5px, 1.95cqh, 13px); }
-  .stats-tv .title-tag { margin-top: 1.2cqh; padding: .8cqh 9px; font-size: clamp(11.5px, 1.95cqh, 13px); }
-  .stats-tv .copy-profile { flex: 0 0 auto; align-self: flex-start; margin-top: 1.6cqh; padding: .9cqh 10px; font-size: clamp(11.5px, 1.95cqh, 13px); }
-  .stats-tv .profile-fields { flex: 1 0 auto; display: flex; flex-direction: column; margin-top: 1.6cqh; }
-  .stats-tv .profile-field { flex: 1 0 auto; padding: .7cqh 0; }
-  .stats-tv .profile-field > svg { width: clamp(13px, 2.3cqh, 16px); height: clamp(13px, 2.3cqh, 16px); }
-  .stats-tv .profile-field .field-label { font-size: clamp(11.5px, 1.95cqh, 13.5px); }
-  .stats-tv .profile-field strong { font-size: clamp(12.5px, 2.2cqh, 15px); }
+  .stats-tv .profile-identity {
+    flex: 0 0 auto;
+    gap: 1.8cqh;
+  }
+  .stats-tv .profile-avatar {
+    flex: 0 0 auto;
+    width: clamp(48px, 11cqh, 80px);
+    height: clamp(48px, 11cqh, 80px);
+  }
+  .stats-tv .identity-copy h2 {
+    font-size: clamp(18px, 3.8cqh, 26px);
+  }
+  .stats-tv .identity-copy a {
+    font-size: clamp(11.5px, 1.95cqh, 13px);
+  }
+  .stats-tv .title-tag {
+    flex: 0 0 auto;
+    margin-top: 1.6cqh;
+    padding: 0.8cqh 9px;
+    font-size: clamp(11.5px, 1.95cqh, 13px);
+  }
+  .stats-tv .profile-actions {
+    flex: 0 0 auto;
+    margin-top: 1.6cqh;
+  }
+  .stats-tv :is(.copy-profile, .pin-player) {
+    flex: 0 0 auto;
+    margin-top: 0;
+    padding: 0.9cqh 10px;
+    font-size: clamp(11.5px, 1.95cqh, 13px);
+  }
+  .stats-tv .profile-fields {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    margin-top: 1.6cqh;
+  }
+  .stats-tv .profile-field {
+    flex: 1 0 auto;
+    padding: 0.7cqh 0;
+  }
+  .stats-tv .profile-field > svg {
+    width: clamp(13px, 2.3cqh, 16px);
+    height: clamp(13px, 2.3cqh, 16px);
+  }
+  .stats-tv .profile-field .field-label {
+    font-size: clamp(11.5px, 1.95cqh, 13.5px);
+  }
+  .stats-tv .profile-field strong {
+    font-size: clamp(12.5px, 2.2cqh, 15px);
+  }
 }
 
 /* --- Broadcast effects ----------------------------------------------------
    All one-shot (nothing loops) and limited to opacity, transform, clip-path and the
    chart's dash offset. --tv-wake holds the content back while the set powers on;
    after that, channel changes and new data play immediately. */
-.stats-tv[data-fresh='true'] { --tv-wake: .8s; }
+.stats-tv[data-fresh='true'] {
+  --tv-wake: 0.8s;
+}
 
 /* Power-on: two shutters open from a bright line across the middle of the tube. */
-.stats-tv__screen::before, .stats-tv__screen::after {
-  content: ''; position: absolute; z-index: 3; left: 0; right: 0; height: 50.5%; pointer-events: none;
-  background: #0b0a08; transform: scaleY(0); animation: tv-shutter .4s cubic-bezier(.7, 0, .2, 1) .5s both;
+.stats-tv__screen::before,
+.stats-tv__screen::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  pointer-events: none;
+  background: #0b0a08;
+  transform: scaleY(0);
+  animation: tv-shutter 0.4s cubic-bezier(0.7, 0, 0.2, 1) 0.5s both;
 }
-.stats-tv__screen::before { top: 0; transform-origin: 50% 0; }
-.stats-tv__screen::after { bottom: 0; transform-origin: 50% 100%; }
-@keyframes tv-shutter { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+.stats-tv__screen::before {
+  top: 0;
+  transform-origin: 50% 0;
+}
+.stats-tv__screen::after {
+  bottom: 0;
+  transform-origin: 50% 100%;
+}
+@keyframes tv-shutter {
+  from {
+    transform: scaleY(1);
+  }
+  to {
+    transform: scaleY(0);
+  }
+}
 
 /* On-screen display: the channel label blinks in after a change, holds, then goes. */
 .stats-tv__osd {
-  position: absolute; z-index: 2; right: 20px; bottom: 16px; padding: 5px 10px 4px; pointer-events: none; opacity: 0;
-  background: var(--ink, #1b1c1d); color: var(--paper, #f7f6f3); font: 700 12px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: 2.4px; text-transform: uppercase;
+  position: absolute;
+  z-index: 2;
+  right: 20px;
+  bottom: 16px;
+  padding: 5px 10px 4px;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--ink, #1b1c1d);
+  color: var(--paper, #f7f6f3);
+  font:
+    700 12px/1.2 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  letter-spacing: 2.4px;
+  text-transform: uppercase;
   animation: tv-osd 2.4s steps(1, end) var(--tv-wake, 0s) both;
 }
-.stats-tv__osd b { margin-left: 8px; font-weight: 900; }
-@keyframes tv-osd { 0% { opacity: 0; } 4% { opacity: 1; } 9% { opacity: 0; } 14% { opacity: 1; } 86% { opacity: 1; } 91% { opacity: 0; } 95% { opacity: .7; } 100% { opacity: 0; } }
+.stats-tv__osd b {
+  margin-left: 8px;
+  font-weight: 900;
+}
+@keyframes tv-osd {
+  0% {
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  86% {
+    opacity: 1;
+  }
+  91% {
+    opacity: 0;
+  }
+  95% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 
 /* Tune-in: cards, panels and profile rows lock on one after another, left to right and
    top to bottom, each with a single flicker. --row and --col place a piece in the order. */
-.stats-tv .stat-card, .stats-tv .analytics-column > .panel, .stats-tv .page-title-row > *,
-.stats-tv .profile-identity, .stats-tv .copy-profile, .stats-tv .profile-field {
-  animation: tv-tune-in .5s ease-out calc(var(--tv-wake, 0s) + (var(--row, 0) * 3 + var(--col, 0)) * 55ms) both;
+.stats-tv .stat-card,
+.stats-tv .analytics-column > .panel,
+.stats-tv .page-title-row > *,
+.stats-tv .profile-identity,
+.stats-tv .title-tag,
+.stats-tv .profile-actions,
+.stats-tv .profile-field {
+  animation: tv-tune-in 0.5s ease-out
+    calc(var(--tv-wake, 0s) + (var(--row, 0) * 3 + var(--col, 0)) * 55ms) both;
 }
-.stats-tv .analytics-column > :nth-child(1) { --row: 1; }
-.stats-tv .analytics-column > :nth-child(2) { --row: 2; }
-.stats-tv .analytics-column > :nth-child(3) { --row: 3; }
-.stats-tv .analytics-column > :nth-child(4) { --row: 4; }
-.stats-tv .metric-grid > :nth-child(2), .stats-tv .profile-field:nth-child(1) { --col: 1; }
-.stats-tv .metric-grid > :nth-child(3), .stats-tv .profile-field:nth-child(2) { --col: 2; }
-.stats-tv .metric-grid > :nth-child(4), .stats-tv .profile-field:nth-child(3) { --col: 3; }
-.stats-tv .profile-field:nth-child(4) { --col: 4; }
-.stats-tv .profile-field:nth-child(5) { --col: 5; }
-.stats-tv .profile-field:nth-child(6) { --col: 6; }
-.stats-tv .profile-field:nth-child(7) { --col: 7; }
-.stats-tv .profile-field:nth-child(8) { --col: 8; }
-.stats-tv .profile-field:nth-child(9) { --col: 9; }
+.stats-tv .analytics-column > :nth-child(1) {
+  --row: 1;
+}
+.stats-tv .analytics-column > :nth-child(2) {
+  --row: 2;
+}
+.stats-tv .analytics-column > :nth-child(3) {
+  --row: 3;
+}
+.stats-tv .analytics-column > :nth-child(4) {
+  --row: 4;
+}
+.stats-tv .metric-grid > :nth-child(2),
+.stats-tv .profile-field:nth-child(1) {
+  --col: 1;
+}
+.stats-tv .metric-grid > :nth-child(3),
+.stats-tv .profile-field:nth-child(2) {
+  --col: 2;
+}
+.stats-tv .metric-grid > :nth-child(4),
+.stats-tv .profile-field:nth-child(3) {
+  --col: 3;
+}
+.stats-tv .profile-field:nth-child(4) {
+  --col: 4;
+}
+.stats-tv .profile-field:nth-child(5) {
+  --col: 5;
+}
+.stats-tv .profile-field:nth-child(6) {
+  --col: 6;
+}
+.stats-tv .profile-field:nth-child(7) {
+  --col: 7;
+}
+.stats-tv .profile-field:nth-child(8) {
+  --col: 8;
+}
+.stats-tv .profile-field:nth-child(9) {
+  --col: 9;
+}
 @keyframes tv-tune-in {
-  0%   { opacity: 0; transform: translateY(8px) scaleY(.9); }
-  35%  { opacity: 1; transform: translateX(-3px); }
-  50%  { opacity: .3; transform: translateX(2px); }
+  0%   { opacity: 0;   transform: translateY(8px) scaleY(0.9); }
+  35%  { opacity: 1;   transform: translateX(-3px); }
+  50%  { opacity: 0.3; transform: translateX(2px); }
   65%, 100% { opacity: 1; transform: none; }
 }
 /* Numbers count up (components/ui/animated-number); fixed-width digits stop them jittering. */
-.stats-tv .animated-number { font-variant-numeric: tabular-nums; }
+.stats-tv .animated-number {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Results bar: wipes in from the left; segments glide when the filters change. */
-.stats-tv .outcome-bar { animation: tv-wipe .9s cubic-bezier(.2, .8, .2, 1) calc(var(--tv-wake, 0s) + .35s) both; }
-.stats-tv .outcome-bar span { transition: width .6s cubic-bezier(.2, .8, .2, 1); }
-@keyframes tv-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+.stats-tv .outcome-bar {
+  animation: tv-wipe 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--tv-wake, 0s) + 0.35s) both;
+}
+.stats-tv .outcome-bar span {
+  transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes tv-wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
 
 /* Rating chart: the line draws itself, the fill fades in under it, the last point lands.
    The chart re-keys its drawing on new data, so this replays for every new period. */
-.stats-tv .rating-line { stroke-dasharray: 1; animation: tv-draw 1.2s ease-out calc(var(--tv-wake, 0s) + .3s) both; }
-.stats-tv .rating-area { animation: tv-fade .7s ease-out calc(var(--tv-wake, 0s) + 1s) both; }
-.stats-tv .rating-dot { animation: tv-land .45s cubic-bezier(.2, 1.6, .4, 1) calc(var(--tv-wake, 0s) + 1.4s) both; }
-@keyframes tv-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes tv-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes tv-land { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+.stats-tv .rating-line {
+  stroke-dasharray: 1;
+  animation: tv-draw 1.2s ease-out calc(var(--tv-wake, 0s) + 0.3s) both;
+}
+.stats-tv .rating-area {
+  animation: tv-fade 0.7s ease-out calc(var(--tv-wake, 0s) + 1s) both;
+}
+.stats-tv .rating-dot {
+  animation: tv-land 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) calc(var(--tv-wake, 0s) + 1.4s) both;
+}
+/* The trend wipes in from the left once the line is mostly drawn; the start caption comes in
+   with the fill. The peak and low dots land as the line draws past them (--at: 0 at the left
+   edge, 1 at the right, set by the chart), and their labels follow. */
+.stats-tv .rating-trend {
+  animation: tv-wipe 1s ease-out calc(var(--tv-wake, 0s) + 1.1s) both;
+}
+.stats-tv .rating-start-label {
+  animation: tv-fade 0.7s ease-out calc(var(--tv-wake, 0s) + 1s) both;
+}
+.stats-tv .rating-extreme-dot {
+  animation: tv-land 0.45s cubic-bezier(0.2, 1.6, 0.4, 1)
+  calc(var(--tv-wake, 0s) + 0.3s + var(--at, 1) * 1.2s) both;
+}
+.stats-tv .rating-mark {
+  animation: tv-fade 0.35s ease-out calc(var(--tv-wake, 0s) + 0.5s + var(--at, 1) * 1.2s) both;
+}
+@keyframes tv-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes tv-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes tv-land {
+  from {
+    opacity: 0;
+    transform: scale(0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
 
 @media (max-width: 900px) {
-  .stats-tv__screen::before, .stats-tv__screen::after { animation-delay: .15s; }
-  .stats-tv[data-fresh='true'] { --tv-wake: .45s; }
+  .stats-tv__screen::before,
+  .stats-tv__screen::after {
+    animation-delay: 0.15s;
+  }
+  .stats-tv[data-fresh='true'] {
+    --tv-wake: 0.45s;
+  }
 }
 /* Reduced motion: no effects at all. Channels change with a plain cut and everything is
    simply there (the count-up is switched off in animated-number as well). */
 @media (prefers-reduced-motion: reduce) {
-  .stats-tv *, .stats-tv *::before, .stats-tv *::after { animation: none !important; transition: none !important; }
+  .stats-tv *,
+  .stats-tv *::before,
+  .stats-tv *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

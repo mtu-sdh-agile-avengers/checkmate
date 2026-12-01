@@ -126,6 +126,31 @@ class ChessComTimeClassStats(ChessComModel):
     record: ChessComRecord = Field(default_factory=ChessComRecord)
 
 
+class ChessComDatedRating(ChessComModel):
+    """A rating and when it was reached (tactics "highest" / "lowest")."""
+
+    rating: int
+    date: datetime
+
+
+class ChessComTactics(ChessComModel):
+    """Puzzle (tactics) rating extremes ("tactics" key)."""
+
+    highest: ChessComDatedRating | None = None
+    lowest: ChessComDatedRating | None = None
+
+
+class ChessComPuzzleRushScore(ChessComModel):
+    total_attempts: int = 0
+    score: int = 0
+
+
+class ChessComPuzzleRush(ChessComModel):
+    """Best Puzzle Rush run ("puzzle_rush" key)."""
+
+    best: ChessComPuzzleRushScore | None = None
+
+
 class ChessComPlayerStats(ChessComModel):
     # Keys exist only for time classes the player has played.
     chess_daily: ChessComTimeClassStats | None = None
@@ -133,6 +158,10 @@ class ChessComPlayerStats(ChessComModel):
     chess_blitz: ChessComTimeClassStats | None = None
     chess_bullet: ChessComTimeClassStats | None = None
     fide: int | None = None
+
+    # Present only for players who solved puzzles / played Puzzle Rush.
+    tactics: ChessComTactics | None = None
+    puzzle_rush: ChessComPuzzleRush | None = None
 
     _TIME_CLASS_KEYS: ClassVar[dict[TimeClass, str]] = {
         TimeClass.DAILY: "chess_daily",

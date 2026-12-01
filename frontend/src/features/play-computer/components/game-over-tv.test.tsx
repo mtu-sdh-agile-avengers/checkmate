@@ -5,7 +5,12 @@ import { GameOverTv } from '@/features/play-computer/components/game-over-tv';
 
 const WIN = { outcome: 'win', title: 'You Win', reason: 'by checkmate' } as const;
 
-type Handlers = { onReview?: () => void; onPlayAgain?: () => void; onMenu?: () => void; onClose?: () => void };
+type Handlers = {
+  onReview?: () => void;
+  onPlayAgain?: () => void;
+  onMenu?: () => void;
+  onClose?: () => void;
+};
 
 function renderSet(handlers: Handlers = {}) {
   return render(
@@ -30,8 +35,12 @@ describe('game-over set', () => {
     expect(dialog).toHaveAttribute('aria-modal', 'true');
     expect(dialog).toHaveAccessibleDescription('by checkmate');
     const review = screen.getByRole('button', { name: /^Review Game/ });
-    expect(review).toHaveAccessibleName("Review Game: step through it with the engine's evaluation");
-    expect(screen.getByRole('button', { name: /^Play Again/ })).toHaveAccessibleName('Play Again: a new game against the computer (Intermediate)');
+    expect(review).toHaveAccessibleName(
+      "Review Game: step through it with the engine's evaluation",
+    );
+    expect(screen.getByRole('button', { name: /^Play Again/ })).toHaveAccessibleName(
+      'Play Again: a new game against the computer (Intermediate)',
+    );
     expect(screen.getByRole('button', { name: /^Main menu/ })).toBeInTheDocument();
     await vi.waitFor(() => expect(review).toHaveFocus());
   });

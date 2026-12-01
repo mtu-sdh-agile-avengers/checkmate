@@ -12,7 +12,9 @@ export type IntroState = 'playing' | 'done';
  * With reduced motion the intro is done from the start.
  */
 export function useIntro(root: RefObject<HTMLElement | null>, durationMs: number) {
-  const [state, setState] = useState<IntroState>(() => (afterMotion(durationMs) === 0 ? 'done' : 'playing'));
+  const [state, setState] = useState<IntroState>(() =>
+    afterMotion(durationMs) === 0 ? 'done' : 'playing',
+  );
 
   useEffect(() => {
     if (state === 'done') return;

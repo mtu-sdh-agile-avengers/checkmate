@@ -13,7 +13,8 @@ const EDGE = '#0b0b0c';
 const HAT_BRIM = '#2c2c2e';
 const HAT_BAND = '#a7a5a0';
 
-const circle = (cx: number, cy: number, r: number) => `M${cx} ${cy - r} A${r} ${r} 0 1 1 ${cx - 0.01} ${cy - r} Z`;
+const circle = (cx: number, cy: number, r: number) =>
+  `M${cx} ${cy - r} A${r} ${r} 0 1 1 ${cx - 0.01} ${cy - r} Z`;
 const capsule = (x: number, y: number, width: number, height: number) => {
   const r = height / 2;
   return `M${x + r} ${y} H${x + width - r} A${r} ${r} 0 0 1 ${x + width - r} ${y + height} H${x + r} A${r} ${r} 0 0 1 ${x + r} ${y} Z`;
@@ -30,7 +31,12 @@ const HEAD = circle(120, 92, 34);
  * as a player's initial or "?", or `avatar`, the player's picture (the face shows instead
  * if there is none or it fails to load).
  */
-export function TopDownFigure({ tone, hat = false, face, avatar = null }: {
+export function TopDownFigure({
+  tone,
+  hat = false,
+  face,
+  avatar = null,
+}: {
   tone: 'ink' | 'ivory';
   hat?: boolean;
   face?: string;
@@ -42,10 +48,22 @@ export function TopDownFigure({ tone, hat = false, face, avatar = null }: {
   const fill = tone === 'ink' ? INK : IVORY;
   const edge = tone === 'ink' ? IVORY : EDGE;
   return (
-    <svg className="td-figure" data-tone={tone} viewBox="0 0 240 160" aria-hidden="true" focusable="false">
-      <g className="td-figure__arm td-figure__arm--left"><Cutout shapes={LEFT_ARM} fill={fill} edge={edge} width={5} /></g>
-      <g className="td-figure__arm td-figure__arm--right"><Cutout shapes={RIGHT_ARM} fill={fill} edge={edge} width={5} /></g>
-      <g className="td-figure__torso"><Cutout shapes={TORSO} fill={fill} edge={edge} width={5} /></g>
+    <svg
+      className="td-figure"
+      data-tone={tone}
+      viewBox="0 0 240 160"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <g className="td-figure__arm td-figure__arm--left">
+        <Cutout shapes={LEFT_ARM} fill={fill} edge={edge} width={5} />
+      </g>
+      <g className="td-figure__arm td-figure__arm--right">
+        <Cutout shapes={RIGHT_ARM} fill={fill} edge={edge} width={5} />
+      </g>
+      <g className="td-figure__torso">
+        <Cutout shapes={TORSO} fill={fill} edge={edge} width={5} />
+      </g>
       <g className="td-figure__head">
         {hat ? (
           <>
@@ -58,14 +76,35 @@ export function TopDownFigure({ tone, hat = false, face, avatar = null }: {
             <Cutout shapes={[HEAD]} fill={fill} edge={edge} width={5} />
             {picture ? (
               <>
-                <clipPath id={clip}><circle cx="120" cy="92" r="32" /></clipPath>
-                <image className="td-figure__face" href={picture} x="88" y="60" width="64" height="64" preserveAspectRatio="xMidYMid slice"
-                  clipPath={`url(#${clip})`} onError={() => setBroken(picture)} />
+                <clipPath id={clip}>
+                  <circle cx="120" cy="92" r="32" />
+                </clipPath>
+                <image
+                  className="td-figure__face"
+                  href={picture}
+                  x="88"
+                  y="60"
+                  width="64"
+                  height="64"
+                  preserveAspectRatio="xMidYMid slice"
+                  clipPath={`url(#${clip})`}
+                  onError={() => setBroken(picture)}
+                />
               </>
-            ) : face && (
-              <text className="td-figure__face" x="120" y="105" textAnchor="middle" fontSize="36" fontWeight="900" fill={tone === 'ink' ? IVORY : INK}>
-                {face}
-              </text>
+            ) : (
+              face && (
+                <text
+                  className="td-figure__face"
+                  x="120"
+                  y="105"
+                  textAnchor="middle"
+                  fontSize="36"
+                  fontWeight="900"
+                  fill={tone === 'ink' ? IVORY : INK}
+                >
+                  {face}
+                </text>
+              )
             )}
           </>
         )}

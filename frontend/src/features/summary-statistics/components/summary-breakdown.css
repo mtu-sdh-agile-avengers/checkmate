@@ -1,0 +1,1006 @@
+/* Breakdown of the Recent channel: six small panels, two to a row on wide sets, under the
+   period's overview. Ink on paper, like the rest of the television; no colour codes, only
+   shades of ink. */
+
+/* Where each panel goes: colours and streaks stacked on the left, "How games ended" beside
+   both on the right, then the opponents across the whole width (its table needs the room),
+   then the heatmap and the daily chart. A panel that is not there (no streaks, say) just
+   leaves its place empty: the endings panel then sits beside the colours alone. */
+.summary-breakdown {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+    'color endings'
+    'streaks endings'
+    'opponents opponents'
+    'activity activity'
+    'daily daily';
+    align-content: start;
+    gap: 12px;
+}
+.color-panel {
+    grid-area: color;
+}
+.endings-panel {
+    grid-area: endings;
+}
+/* Beside the three short panels the endings panel is as tall as all of them: the lists
+   share that height out evenly instead of leaving it empty at the bottom. */
+.endings-panel .endings {
+    flex: 1;
+    align-content: space-evenly;
+    gap: 14px;
+}
+.opponents-panel {
+    grid-area: opponents;
+}
+.streaks-panel {
+    grid-area: streaks;
+}
+.stats-tv .breakdown-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    padding: 11px 14px 12px;
+    font-size: 12.5px;
+}
+.breakdown-panel h3 {
+    margin: 0;
+    font-size: 12px;
+    font-weight: 760;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--tv-label, #45423c);
+}
+/* The panel's finding: one sentence under the heading, with room before the chart. */
+.breakdown-finding {
+    margin: 0 0 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.3;
+}
+/* A second line under the finding, in small soft type (the busiest hours, say): close under
+   it (-5px takes most of the panel's 8px gap back), and the finding's room below moves under
+   the note, so the chart starts as far from the text as without one. */
+.breakdown-note {
+    margin: -5px 0 8px;
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--tv-soft, #55514a);
+}
+.breakdown-finding:has(+ .breakdown-note) {
+    margin-bottom: 0;
+}
+.breakdown-panel ul,
+.breakdown-panel ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.breakdown-panel :is(b, small) {
+    font-variant-numeric: tabular-nums;
+}
+.breakdown-panel small {
+    color: var(--tv-soft, #55514a);
+}
+
+/* --- White and black: the two colours side by side --------------------------------------- */
+.color-results {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+.color-side {
+    position: relative; /* the hover card is placed in it */
+    display: grid;
+    gap: 6px;
+    align-content: start;
+}
+.color-side__name {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+}
+.color-side__name small {
+    font-weight: 600;
+}
+.color-side__rate {
+    font-size: 26px;
+    line-height: 1;
+    letter-spacing: -0.5px;
+}
+.color-side__rate small {
+    font-size: 12px;
+    letter-spacing: 0;
+}
+.color-side .outcome-bar {
+    height: 9px;
+}
+.color-side__details {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    margin: 2px 0 0;
+}
+.color-side__details dt {
+    font-size: 10.5px;
+    color: var(--tv-soft, #55514a);
+}
+.color-side__details dd {
+    margin: 0;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- How games ended: a bar per result, split by how its games ended ---------------------
+   The most common way is the darkest, then lighter shades; the same shades in the key under
+   the bar. The panel keeps its own height beside the taller column on its left. */
+.endings-panel {
+    align-self: start;
+}
+.endings {
+    display: grid;
+    gap: 16px;
+}
+.ending {
+    position: relative; /* the hover card is placed in it */
+}
+.ending h4 {
+    margin: 0 0 6px;
+    font-size: 12px;
+    color: #1b1c1d;
+}
+.ending h4 small {
+    color: var(--tv-soft, #55514a);
+    font-weight: 600;
+}
+.ending__bar {
+    display: flex;
+    height: 12px;
+    overflow: hidden;
+    border-radius: 6px;
+    background: #e2e2e0;
+}
+.ending__bar i {
+    height: 100%;
+}
+.ending__bar i + i {
+    border-left: 2px solid #fffefa; /* a hairline between the parts */
+}
+.ending [data-rank='0'] {
+    background: #292929;
+}
+.ending [data-rank='1'] {
+    background: #6b6862;
+}
+.ending [data-rank='2'] {
+    background: #a9a59d;
+}
+.ending [data-rank='3'] {
+    background: #cfccc5;
+}
+.ending [data-rank='4'] {
+    background: #e4e1da;
+}
+/* .ending in the selector: `.breakdown-panel ul { margin: 0 }` would take the gap away. */
+.ending .ending__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 14px;
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: var(--tv-soft, #55514a);
+}
+.ending__key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+.ending__key i {
+    width: 9px;
+    height: 9px;
+    border-radius: 2px;
+}
+.ending__key b {
+    color: #1b1c1d;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The pattern and the three figures in one row over the table: the sentence a little wider
+   than a card, centred against them. Without a pattern the figures take the whole row. */
+.opponents__top {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 3fr);
+    gap: 10px;
+    align-items: start;
+    margin: 0 0 4px;
+}
+.opponents__top > .opponents__kpis:only-child {
+    grid-column: 1 / -1;
+}
+/* The verdict and the band that stands out, one cell beside the three figures. */
+.opponents__verdict {
+    display: grid;
+    gap: 5px;
+}
+.opponents__pattern {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.75; /* room for the chip's padding between wrapped lines */
+}
+/* The verdict itself on an ink chip, the same as the period's change on the rating chart
+   (.chart-change). `clone` gives every wrapped line its own padding and rounded ends, so a
+   sentence over two or three lines reads as one chip per line, not a cut-off block. */
+.opponents__pattern mark {
+    padding: 2px 6px;
+    border-radius: 3px;
+    background: #1b1c1d;
+    color: #f7f6f3;
+    font-style: italic;
+    font-weight: 700;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+/* The band that stands out: a footnote to the verdict, in small soft type. */
+.opponents__standout {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--tv-soft, #55514a);
+}
+
+/* --- Against weaker and stronger: points scored per band, against the prediction ---------- */
+.opponents__kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+.opponents__kpis > div {
+    padding: 7px 9px 8px;
+    border-radius: 6px;
+    background: #f1eee7;
+}
+.opponents__kpis dt {
+    font-size: 10.5px;
+    color: var(--tv-label, #45423c);
+}
+.opponents__kpis dd {
+    margin: 2px 0 0;
+    font-size: 18px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
+}
+.opponents__kpis small {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--tv-soft, #55514a);
+}
+.opponents {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+.opponents th,
+.opponents td {
+    padding: 5px 0;
+    text-align: left;
+    vertical-align: middle;
+}
+.opponents thead th {
+    padding-top: 0;
+    font-size: 10.5px;
+    font-weight: 650;
+    color: var(--tv-soft, #55514a);
+}
+.opponents tbody tr + tr {
+    border-top: 1px solid #ebe8e1;
+}
+/* The band's label ("100–200 stronger") and its header: wide enough for the longest label,
+   with room before the bar, so "Opponent" and "Scored" never run together. */
+.opponents tbody th,
+.opponents thead th:first-child {
+    width: 9.6em;
+    padding-right: 14px;
+    white-space: nowrap;
+}
+.opponents tbody th {
+    font-weight: 650;
+}
+.opponents .opponents__num {
+    width: 4.2em;
+    text-align: right;
+    white-space: nowrap;
+}
+.opponents__num small {
+    font-size: 10.5px;
+    color: var(--tv-soft, #55514a);
+}
+/* The difference from the prediction, after the score: in ink when above it. */
+.opponents__score small {
+    min-width: 2.6em;
+    font-size: 10.5px;
+    color: var(--tv-soft, #55514a);
+}
+.opponents__score small[data-side='over'] {
+    color: #1b1c1d;
+    font-weight: 700;
+}
+.opponents__score {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-right: 10px;
+}
+.opponents__score b {
+    min-width: 3ch;
+    text-align: right;
+}
+/* The dumbbell: a hairline axis from 0 to 100%, a hollow ring where the ratings predicted,
+   an ink dot where the player scored, and the stretch between them (ink when above the
+   prediction, grey when below). The ring is a little bigger than the dot, so a score right
+   on the prediction still shows it around the dot. The margin keeps the dots at 0% and 100%
+   inside the cell. */
+.opponents__bar {
+    /* set per row from the component (style); 0% until then */
+    --scored: 0%;
+    --predicted: 0%;
+    --from: 0%;
+    --gap: 0%;
+    position: relative;
+    flex: 1;
+    height: 14px;
+    margin-inline: 7px;
+}
+/* The axis: a real 1px border, not a background line. Borders are snapped to whole pixels;
+   a 1px gradient at a fractional height (the television's rows are sized in cqh) is blurred
+   over two pixel rows in some rows and sharp in others. */
+.opponents__bar::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px solid #d4d0c7;
+}
+.opponents__gap {
+    position: absolute;
+    top: 50%;
+    left: var(--from);
+    width: var(--gap);
+    height: 3px;
+    margin-top: -1.5px;
+    border-radius: 2px;
+    background: #b9b6af;
+}
+.opponents__bar[data-side='over'] .opponents__gap {
+    background: #1b1c1d;
+}
+.opponents__dot {
+    position: absolute;
+    top: 50%;
+    border-radius: 50%;
+    box-sizing: border-box;
+}
+.opponents__dot[data-kind='expected'] {
+    left: var(--predicted);
+    width: 13px;
+    height: 13px;
+    margin: -6.5px 0 0 -6.5px;
+    border: 1.5px solid #77736b;
+    background: #fffefa;
+}
+.opponents__dot[data-kind='scored'] {
+    left: var(--scored);
+    width: 9px;
+    height: 9px;
+    margin: -4.5px 0 0 -4.5px;
+    background: #1b1c1d;
+}
+/* The same dot and ring in the key, standing in the line of text instead of on the axis. */
+.opponents__key .opponents__dot {
+    position: relative;
+    top: auto;
+    left: auto;
+    display: inline-block;
+    margin: 0 2px;
+    vertical-align: middle;
+    translate: 0 -1px; /* middle sits on the x-height: lift to the centre of the capitals */
+}
+.opponents__key .opponents__dot {
+    width: 6.5px;
+    height: 6.5px;
+}
+/* Too few games in a band to say much: drawn faint. */
+.opponents tr[data-few] {
+    opacity: 0.5;
+}
+/* The key under the table, in three columns: what the marks mean, the prediction formula,
+   and "Played like" with the source. A thin rule sets it off from the table. */
+.opponents__key {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 2px;
+    padding-top: 7px;
+    border-top: 1px solid #ebe8e1;
+    font-size: 11.5px;
+    line-height: 1.4;
+    color: var(--tv-soft, #55514a);
+}
+.opponents__key p {
+    margin: 0;
+}
+/* Each paragraph opens with its question in ink: how to read, where from, what it is. */
+.opponents__key strong {
+    color: var(--tv-label, #45423c);
+    font-weight: 700;
+}
+/* A formula inside the sentence, wrapping with it like any other words: only its variables
+   (in italics, below) tell it apart from the text. */
+.opponents__formula {
+    white-space: normal;
+}
+.opponents__formula var,
+.opponents__key var {
+    font-style: italic;
+    font-family: Georgia, 'Times New Roman', serif;
+}
+.opponents__formula sup {
+    font-size: 0.75em;
+    line-height: 0;
+}
+.opponents__key a {
+    color: var(--tv-label, #45423c);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+/* --- Streaks and tilt -------------------------------------------------------------------- */
+.streaks {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 14px;
+    margin: 0;
+}
+.streaks dt {
+    font-size: 11.5px;
+    color: var(--tv-label, #45423c);
+}
+.streaks dd {
+    margin: 2px 0 0;
+}
+.streaks dd b {
+    font-size: 20px;
+    letter-spacing: -0.4px;
+}
+
+/* --- When games are played: a heatmap, a cell per hour, darker = more games --------------
+   Five shades of ink, like a contribution calendar: level 0 is the empty paper of the grid,
+   4 is the busiest hour; the count is written in every cell with games. Each row ends with
+   the day's total, and under the grid the three-hour blocks add up the hours above them. */
+.activity-panel {
+    grid-area: activity;
+
+}
+.heatmap-frame {
+    position: relative; /* the hover card is placed in it */
+}
+/* The gaps between the cells are the cells' own borders, in the panel's colour, not
+   border-spacing: the columns are fractions of the width, and a 2px spacing between edges that
+   fall between pixels was drawn 2 or 3 device pixels wide. A border is whole device pixels,
+   and neighbouring cells share an edge, so every gap is the same. */
+.heatmap {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--tv-soft, #55514a);
+}
+.heatmap th {
+    font-weight: 650;
+}
+.heatmap thead th {
+    padding-bottom: 3px;
+    /* a bracket over the three hours of the block, a little shorter than it: a gap between two */
+    background: linear-gradient(#b9b6af, #b9b6af) center bottom / calc(100% - 4px) 1.5px no-repeat;
+    text-align: center;
+    white-space: nowrap;
+}
+.heatmap tbody th,
+.heatmap tfoot th {
+    width: 3.6em;
+    padding-right: 4px;
+    text-align: left;
+}
+/* The hour and the day of the cell under the pointer, in ink. */
+.heatmap th[data-active] {
+    color: #1b1c1d;
+}
+.heatmap tbody td {
+    height: 18px;
+    padding: 0;
+    border: 1px solid #fffefa;
+    border-radius: 3px;
+    background: #ebe8e1;
+    color: #1b1c1d;
+    font-size: 10px;
+    font-weight: 700;
+    text-align: center;
+    cursor: default;
+}
+.heatmap [data-level='1'] {
+    background: #c9c6bf;
+}
+.heatmap [data-level='2'] {
+    background: #8f8c86;
+    color: #fffefa;
+}
+.heatmap [data-level='3'] {
+    background: #55524d;
+    color: #fffefa;
+}
+.heatmap [data-level='4'] {
+    background: #1b1c1d;
+    color: #fffefa;
+}
+/* A gap a little wider between the blocks of three hours, so they read as groups. */
+.heatmap tbody td[data-block-start] {
+    border-left-width: 3px;
+}
+.heatmap tbody td:not(.heatmap__total):hover {
+    outline: 2px solid #1b1c1d;
+    outline-offset: -1px; /* over the cell's border, round its fill */
+}
+/* Totals, in words: the games over the share won, on two lines, so the column stays narrow
+   ("901 games / 79% won") and never runs past the panel. */
+.heatmap .heatmap__total {
+    width: 6.6em;
+    padding-left: 8px;
+    background: none;
+    font-size: 10.5px;
+    line-height: 1.15;
+    text-align: left;
+    white-space: nowrap;
+}
+.heatmap .heatmap__total :is(b, small) {
+    display: block;
+}
+.heatmap thead .heatmap__total {
+    background: none;
+}
+.heatmap :is(tbody .heatmap__total, tfoot td) b {
+    color: #1b1c1d;
+    font-size: 11px;
+}
+.heatmap :is(tbody .heatmap__total, tfoot td) small {
+    color: var(--tv-soft, #55514a);
+    font-size: 10.5px;
+    font-weight: 600;
+}
+.heatmap__none {
+    color: #a9a59d;
+}
+.heatmap tfoot td,
+.heatmap tfoot th {
+    padding-top: 6px;
+    border-top: 1px solid var(--tv-rule, #d4d0c7);
+}
+.heatmap tfoot td {
+    text-align: center;
+    white-space: nowrap;
+}
+/* Under a block (three hours wide) the games and the share won go on two lines. */
+.heatmap tfoot td:not(.heatmap__total) :is(b, small) {
+    display: block;
+}
+.heatmap tfoot .heatmap__total {
+    text-align: left;
+}
+.heatmap__key {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 16px;
+    font-size: 11.5px;
+    color: var(--tv-soft, #55514a);
+}
+.heatmap__scale {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+.heatmap__scale i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: #ebe8e1;
+}
+.heatmap__scale i:first-of-type {
+    margin-left: 3px;
+}
+.heatmap__scale i:last-of-type {
+    margin-right: 3px;
+}
+.heatmap__scale [data-level='1'] {
+    background: #c9c6bf;
+}
+.heatmap__scale [data-level='2'] {
+    background: #8f8c86;
+}
+.heatmap__scale [data-level='3'] {
+    background: #55524d;
+}
+.heatmap__scale [data-level='4'] {
+    background: #1b1c1d;
+}
+
+/* --- Rating change by day: a scale in half steps, a bar per calendar day ------------------- */
+.daily-panel {
+    grid-area: daily;
+    --daily-scale: 30px;
+    --daily-off: #8f8c86;
+    --daily-weekend: rgb(27 28 29 / 0.08);
+}
+/* The scale, the plot and the date axis in one grid. The scale's column is as wide as its
+   widest label, so the labels start flush with the legend and the summary, and the plot and
+   the dates share the second column: they always line up. */
+.daily-chart {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: 140px auto;
+    column-gap: 8px;
+    margin-top: 18px; /* room for the unit over the scale */
+}
+.daily-chart__scale {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    margin-block: -0.5em; /* each label centred on its grid line */
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--tv-soft, #55514a);
+}
+.daily-chart__scale span {
+    line-height: 1;
+}
+.daily-plot {
+    position: relative;
+}
+.daily-plot__line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e2dfd8;
+}
+/* The zero line is the axis the bars grow from: drawn over them (z-index inside the plot's own
+   stacking context, see .daily-plot), so a bar never covers it. */
+.daily-plot__line[data-zero] {
+    z-index: 1;
+    background: #77736b;
+    pointer-events: none; /* the bar under it still gets the pointer (its hover card) */
+}
+/* The bottom line is the date axis: stronger than the other gridlines, so a weekend band
+   (which is darker than the paper) does not swallow it. */
+.daily-plot__line:last-of-type {
+    background: #b9b6af;
+}
+.daily-changes {
+    position: relative;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    height: 100%;
+}
+.daily-changes li {
+    position: relative;
+    flex: 1;
+    min-width: 3px;
+    border-radius: 2px;
+}
+/* Weekends: a faint band behind the bars. */
+
+/* A year of days is narrower than 3px a bar: let the bars shrink to fit, and drop the tick
+   under every bar (only the dated ones keep theirs). */
+.daily-changes[data-dense] li,
+.daily-ticks[data-dense] li {
+    min-width: 0;
+}
+.daily-changes[data-dense] li::before {
+    left: 8%;
+    right: 8%;
+}
+.daily-ticks:not([data-every]) li:not([data-labelled])::before {
+    display: none;
+}
+
+/* The weekend band is drawn behind the gridlines (z-index -1 inside the plot's own stacking
+   context), so it can never cover the scale lines or the bottom axis. */
+.daily-plot {
+    isolation: isolate;
+}
+.daily-changes li[data-weekend]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--daily-weekend);
+}
+.daily-changes li:hover {
+    background: rgb(27 28 29 / 0.09);
+}
+.daily-changes li::before {
+    content: '';
+    position: absolute;
+    left: 14%;
+    right: 14%;
+    height: max(var(--size), 2px);
+}
+/* Weeks and months: few bars, so each is capped and centred instead of filling its slot.
+   (:not: a stretch without games keeps its full-width hatching.) */
+.daily-changes[data-by='week'] li:not([data-side='none'])::before,
+.daily-changes[data-by='month'] li:not([data-side='none'])::before {
+    left: 50%;
+    right: auto;
+    width: min(72%, 36px);
+    transform: translateX(-50%);
+}
+.daily-changes li[data-side='up']::before {
+    bottom: 50%;
+    border-radius: 2px 2px 0 0;
+    background: #292929;
+}
+.daily-changes li[data-side='down']::before {
+    top: 50%;
+    border-radius: 0 0 2px 2px;
+    background: #a9a59d;
+}
+/* A stretch without games: a faint hatched column behind the gridlines, not a mark on the
+   zero line, so it reads as a pause and not as a value. */
+.daily-changes li[data-side='none']::before {
+    inset: 0;
+    z-index: -1;
+    height: auto;
+    border-radius: 0;
+    background: repeating-linear-gradient(
+            -45deg,
+            rgb(27 28 29 / 0.12) 0 1px,
+            transparent 1px 5px
+    );
+}
+/* .daily-panel in the selector: `.breakdown-panel ul { margin: 0 }` would take the room
+   under the key away. */
+.daily-panel .daily-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0 0 10px;
+    padding: 0;
+    list-style: none;
+    font-size: 11.5px;
+    color: var(--tv-soft, #55514a);
+}
+.daily-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.daily-legend i {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+}
+.daily-legend [data-key='up'] {
+    background: #292929;
+}
+.daily-legend [data-key='down'] {
+    background: #a9a59d;
+}
+.daily-legend [data-key='off'] {
+    background: repeating-linear-gradient(
+            -45deg,
+            rgb(27 28 29 / 0.4) 0 1px,
+            transparent 1px 3px
+    );
+    box-shadow: inset 0 0 0 1px rgb(27 28 29 / 0.15);
+}
+.daily-legend [data-key='weekend'] {
+    background: var(--daily-weekend);
+}
+/* The unit over the scale. */
+.daily-chart__unit {
+    position: absolute;
+    top: -1.6em;
+    right: 0;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--tv-label, #45423c);
+}
+/* The best and the worst day: their change written at the end of the bar. */
+.daily-changes__value {
+    position: absolute;
+    left: 50%;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: #1b1c1d;
+    transform: translateX(-50%);
+}
+.daily-changes li[data-side='up'] .daily-changes__value {
+    bottom: calc(50% + max(var(--size), 2px) + 2px);
+}
+.daily-changes li[data-side='down'] .daily-changes__value {
+    top: calc(50% + max(var(--size), 2px) + 2px);
+}
+/* .daily-panel in the selector: `.breakdown-panel ol { margin: 0 }` must not take the
+   indent away, or the dates would start under the scale instead of under the bars. */
+.daily-panel .daily-ticks {
+    grid-column: 2;
+    margin-top: 5px; /* the ticks start under the axis line, not on it */
+    display: flex;
+    gap: 0;
+    font-size: 10.5px;
+    color: var(--tv-soft, #55514a);
+}
+.daily-ticks li {
+    position: relative;
+    flex: 1;
+    min-width: 3px;
+    height: 20px;
+}
+/* A short tick under the middle of every bar: one bar is one day. */
+.daily-ticks li::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 1px;
+    height: 3px;
+    background: #b9b6af;
+}
+/* A longer tick under a dated day, and its date centred under it ("Mon 2 Nov"). */
+.daily-ticks li[data-labelled]::before {
+    height: 6px;
+    background: #77736b;
+}
+.daily-ticks span {
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+/* Every day dated: the day of the month, the weekday under it, the month on the first of it. */
+.daily-panel .daily-ticks[data-every] li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 46px;
+    padding-top: 7px;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+.daily-panel .daily-ticks[data-every] li span {
+    position: static;
+    transform: none;
+}
+.daily-ticks__date {
+    font-weight: 700;
+    color: var(--tv-label, #45423c);
+}
+.daily-ticks__weekday {
+    font-size: 9.5px;
+}
+.daily-ticks li[data-weekend] .daily-ticks__weekday {
+    font-weight: 800;
+    color: var(--tv-label, #45423c);
+}
+/* The month hangs from its first day to the right, over the free space of the days after it. */
+.daily-ticks__month {
+    align-self: flex-start;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--tv-label, #45423c);
+}
+.daily-ticks li[data-month]::before {
+    height: 6px;
+    background: #77736b;
+}
+/* The first and last labels stay inside the chart: anchored at their edge, not centred. */
+.daily-ticks li:first-child span {
+    left: 0;
+    transform: none;
+}
+.daily-ticks li:last-child span {
+    left: auto;
+    right: 0;
+    transform: none;
+}
+.daily-summary {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+    margin: 4px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--tv-rule, #d4d0c7);
+}
+.daily-summary dt {
+    font-size: 11px;
+    color: var(--tv-label, #45423c);
+}
+.daily-summary dd {
+    margin: 1px 0 0;
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.daily-summary small {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--tv-soft, #55514a);
+}
+
+/* Narrow sets: one panel a row, everything in the page's flow. Wide sets: the overview keeps
+   exactly one screen of the channel (its chart still takes what the cards leave), and the
+   breakdown follows under it: the channel scrolls down to it. */
+@media (max-width: 900px) {
+    .summary-breakdown {
+        grid-template-columns: minmax(0, 1fr);
+        /* one column: the panels in the order of the page */
+        grid-template-areas:
+      'color'
+      'endings'
+      'streaks'
+      'opponents'
+      'activity'
+      'daily';
+    }
+    .daily-summary {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    /* One column: the pattern over the figures, the key's paragraphs one under another. */
+    .opponents__top,
+    .opponents__key {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+@media (min-width: 901px) {
+    .stats-tv .summary-breakdown {
+        gap: 1.5cqh;
+    }
+    .stats-tv .breakdown-panel {
+        padding: 1.5cqh 1.9cqh 1.7cqh;
+        font-size: clamp(12px, 2cqh, 14px);
+    }
+    .breakdown-panel h3 {
+        font-size: clamp(11.5px, 1.95cqh, 13.5px);
+    }
+    .breakdown-finding {
+        margin-bottom: 1.4cqh;
+        font-size: clamp(13px, 2.3cqh, 16px);
+    }
+    .breakdown-note {
+        margin-bottom: 1.4cqh;
+        font-size: clamp(11.5px, 1.95cqh, 13.5px);
+    }
+    .daily-chart {
+        grid-template-rows: clamp(120px, 24cqh, 200px) auto;
+    }
+    .heatmap .heatmap__total {
+        width: 7.2em;
+    }
+    .heatmap tbody td {
+        height: clamp(16px, 3.6cqh, 26px);
+        font-size: clamp(9.5px, 1.7cqh, 11.5px);
+    }
+}

@@ -37,7 +37,14 @@ def test_summary_recent_period(client):
     assert rating["change"] is not None
     history = body["ratingHistory"]
     assert len(history) > 0
-    assert set(history[0]) == {"date", "rating"}
+    assert set(history[0]) == {"date", "rating", "result"}
+    # The breakdowns add up to the period's results.
+    insights = body["insights"]
+    by_color = insights["byColor"]
+    assert by_color["white"]["wins"] + by_color["black"]["wins"] == body["wins"]
+    assert sum(insights["endings"]["losses"].values()) == body["losses"]
+    buckets = insights["opponents"]["buckets"]
+    assert sum(bucket["games"] for bucket in buckets) == body["totalGamesPlayed"]
     assert history[-1]["rating"] == rating["current"]
     assert [p["date"] for p in history] == sorted(p["date"] for p in history)
 

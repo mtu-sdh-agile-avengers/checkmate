@@ -32,15 +32,34 @@ afterEach(() => stubHitTest(null));
 
 describe('game board', () => {
   it('labels every square, the piece on it and what it can do', () => {
-    renderBoard({ selected: 'e2', legalMoves: FIRST_MOVES, checkSquare: 'e1', lastMove: { from: 'e7', to: 'e5' } });
+    renderBoard({
+      selected: 'e2',
+      legalMoves: FIRST_MOVES,
+      checkSquare: 'e1',
+      lastMove: { from: 'e7', to: 'e5' },
+    });
     expect(screen.getByRole('group', { name: 'Board for your game' })).toBeInTheDocument();
     expect(screen.getAllByRole('button')).toHaveLength(64);
-    expect(screen.getByRole('button', { name: 'e2, white pawn' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByRole('button', { name: 'e4, move here' })).toHaveAttribute('data-target', 'true');
-    expect(screen.getByRole('button', { name: 'e1, white king, in check' })).toHaveAttribute('data-check', 'true');
+    expect(screen.getByRole('button', { name: 'e2, white pawn' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'e4, move here' })).toHaveAttribute(
+      'data-target',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'e1, white king, in check' })).toHaveAttribute(
+      'data-check',
+      'true',
+    );
     expect(screen.getByRole('button', { name: 'e5' })).toHaveAttribute('data-last', 'true');
-    expect(screen.getByRole('button', { name: 'g1, white knight' })).toHaveAttribute('data-draggable', 'true');
-    expect(screen.getByRole('button', { name: 'e7, black pawn' })).not.toHaveAttribute('data-draggable');
+    expect(screen.getByRole('button', { name: 'g1, white knight' })).toHaveAttribute(
+      'data-draggable',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'e7, black pawn' })).not.toHaveAttribute(
+      'data-draggable',
+    );
   });
 
   it('moves a piece dragged to a square, and passes a click on', async () => {
@@ -99,7 +118,10 @@ describe('game board', () => {
       capture.mockImplementation(() => {
         throw new DOMException('No active pointer with the given id is found.', 'NotFoundError');
       });
-      dragPiece(screen.getByRole('button', { name: 'g1, white knight' }), screen.getByRole('button', { name: 'f3' }));
+      dragPiece(
+        screen.getByRole('button', { name: 'g1, white knight' }),
+        screen.getByRole('button', { name: 'f3' }),
+      );
       expect(props.onDrop).toHaveBeenLastCalledWith('g1', 'f3');
     } finally {
       delete (HTMLElement.prototype as { setPointerCapture?: unknown }).setPointerCapture;
@@ -132,7 +154,10 @@ describe('game board', () => {
     // over the board lets the piece go home.
     pointer(pawn, 'pointerdown', 100, 100);
     pointer(pawn, 'pointermove', 100, 40);
-    expect(container.querySelector('[data-piece-id="white-pawn-e"]')).toHaveAttribute('data-dragging', 'true');
+    expect(container.querySelector('[data-piece-id="white-pawn-e"]')).toHaveAttribute(
+      'data-dragging',
+      'true',
+    );
     pointer(pawn, 'pointermove', 100, 30, { buttons: 0 });
     expect(props.onDrop).toHaveBeenLastCalledWith('e2', null);
     expect(container.querySelector('[data-dragging]')).toBeNull();
@@ -165,16 +190,31 @@ describe('game board', () => {
 
   it('does not pick up the computer’s pieces, pieces without a move, or anything out of turn', () => {
     const { props, rerender } = renderBoard();
-    dragPiece(screen.getByRole('button', { name: 'e7, black pawn' }), screen.getByRole('button', { name: 'e5' }));
-    dragPiece(screen.getByRole('button', { name: 'a1, white rook' }), screen.getByRole('button', { name: 'a3' }));
+    dragPiece(
+      screen.getByRole('button', { name: 'e7, black pawn' }),
+      screen.getByRole('button', { name: 'e5' }),
+    );
+    dragPiece(
+      screen.getByRole('button', { name: 'a1, white rook' }),
+      screen.getByRole('button', { name: 'a3' }),
+    );
     // a press with another button, or a pointer the board is not following
-    pointer(screen.getByRole('button', { name: 'e2, white pawn' }), 'pointerdown', 0, 0, { button: 2 });
-    pointer(screen.getByRole('button', { name: 'e2, white pawn' }), 'pointermove', 50, 50, { pointerId: 9 });
-    pointer(screen.getByRole('button', { name: 'e2, white pawn' }), 'pointerup', 50, 50, { pointerId: 9 });
+    pointer(screen.getByRole('button', { name: 'e2, white pawn' }), 'pointerdown', 0, 0, {
+      button: 2,
+    });
+    pointer(screen.getByRole('button', { name: 'e2, white pawn' }), 'pointermove', 50, 50, {
+      pointerId: 9,
+    });
+    pointer(screen.getByRole('button', { name: 'e2, white pawn' }), 'pointerup', 50, 50, {
+      pointerId: 9,
+    });
     expect(props.onDrop).not.toHaveBeenCalled();
 
     rerender(<GameBoard {...props} playable={false} />);
-    dragPiece(screen.getByRole('button', { name: 'e2, white pawn' }), screen.getByRole('button', { name: 'e4' }));
+    dragPiece(
+      screen.getByRole('button', { name: 'e2, white pawn' }),
+      screen.getByRole('button', { name: 'e4' }),
+    );
     expect(props.onPick).not.toHaveBeenCalled();
     expect(props.onDrop).not.toHaveBeenCalled();
   });
@@ -183,12 +223,29 @@ describe('game board', () => {
     const moves = ['e2e4', 'd7d5', 'e4d5', 'd8d5', 'b1c3', 'd5a5'];
     const { pieces, takenAt } = replayMoves(moves.slice(0, 4));
     const { container, rerender, props } = renderBoard({ pieces, takenAt, plies: 4 });
-    expect(container.querySelector('[data-piece-id="black-pawn-d"]')).toHaveAttribute('data-taken', 'true');
-    expect(container.querySelector('[data-piece-id="white-pawn-e"]')).toHaveAttribute('data-taken', 'true');
+    expect(container.querySelector('[data-piece-id="black-pawn-d"]')).toHaveAttribute(
+      'data-taken',
+      'true',
+    );
+    expect(container.querySelector('[data-piece-id="white-pawn-e"]')).toHaveAttribute(
+      'data-taken',
+      'true',
+    );
 
     const later = replayMoves(moves);
-    rerender(<GameBoard {...props} pieces={later.pieces} takenAt={later.takenAt} plies={6} lastMove={{ from: 'd5', to: 'a5' }} />);
+    rerender(
+      <GameBoard
+        {...props}
+        pieces={later.pieces}
+        takenAt={later.takenAt}
+        plies={6}
+        lastMove={{ from: 'd5', to: 'a5' }}
+      />,
+    );
     expect(container.querySelector('[data-piece-id="black-pawn-d"]')).toBeNull();
-    expect(container.querySelector('[data-piece-id="black-queen-d"]')).toHaveAttribute('data-moving', 'true');
+    expect(container.querySelector('[data-piece-id="black-queen-d"]')).toHaveAttribute(
+      'data-moving',
+      'true',
+    );
   });
 });

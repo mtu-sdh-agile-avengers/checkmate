@@ -20,9 +20,12 @@ export function readResult(game: ComputerGameState | null, repetition: boolean):
       ? { outcome: 'win', title: 'You Win', reason: 'by checkmate' }
       : { outcome: 'loss', title: 'You Lose', reason: 'by checkmate' };
   }
-  if (game.status === 'stalemate') return { outcome: 'draw', title: 'Draw', reason: 'by stalemate' };
+  if (game.status === 'stalemate')
+    return { outcome: 'draw', title: 'Draw', reason: 'by stalemate' };
   if (game.status === 'draw') {
-    const reason = insufficientMaterial(parseFen(game.fen).board) ? 'by insufficient material' : 'by the 50-move rule';
+    const reason = insufficientMaterial(parseFen(game.fen).board)
+      ? 'by insufficient material'
+      : 'by the 50-move rule';
     return { outcome: 'draw', title: 'Draw', reason };
   }
   return repetition ? { outcome: 'draw', title: 'Draw', reason: 'by threefold repetition' } : null;

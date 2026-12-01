@@ -41,7 +41,9 @@ describe('read-pgn', () => {
   });
 
   it('names the opening from the ECO tags', () => {
-    expect(readOpening(readPgn(CHESS_COM_PGN).tags)).toBe('B16 · Caro Kann Defense Bronstein Larsen Variation 6.c3 Bf5');
+    expect(readOpening(readPgn(CHESS_COM_PGN).tags)).toBe(
+      'B16 · Caro Kann Defense Bronstein Larsen Variation 6.c3 Bf5',
+    );
     expect(readOpening({ ECO: 'C20' })).toBe('C20');
     expect(readOpening({})).toBeNull();
   });
@@ -49,7 +51,9 @@ describe('read-pgn', () => {
 
 describe('openings and move numbers, edge cases', () => {
   it('reads a broken opening link as no name', () => {
-    expect(readOpening({ ECO: 'B16', ECOUrl: 'https://www.chess.com/openings/%E0%A4%A' })).toBe('B16');
+    expect(readOpening({ ECO: 'B16', ECOUrl: 'https://www.chess.com/openings/%E0%A4%A' })).toBe(
+      'B16',
+    );
     expect(readOpening({ ECO: '?' })).toBeNull();
   });
 
