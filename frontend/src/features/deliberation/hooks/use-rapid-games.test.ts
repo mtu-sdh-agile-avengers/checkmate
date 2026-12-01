@@ -6,7 +6,9 @@ import { useRapidGames } from './use-rapid-games';
 const PLY = 300;
 
 describe('rapid games hook', () => {
-  beforeEach(() => vi.useFakeTimers());
+  beforeEach(() => {
+    vi.useFakeTimers(); // a block: a value returned from beforeEach would be taken as its teardown
+  });
   afterEach(() => vi.useRealTimers());
 
   it("plays a move every ply, holds the game's end, then sends the pieces home for the next game", () => {

@@ -57,4 +57,5 @@ backend/app/htmlcov/
 frontend/playwright-report/
 frontend/test-results/
 frontend/.vitest-reports/
+frontend/.vitest/
 frontend/reports/

@@ -2,7 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { AppRouter } from '@/app/router';
 import { createQueryClient } from '@/lib/query-client';
 import { stubMotion } from '@/testing/motion';
@@ -23,10 +23,20 @@ function renderStage(route = '/') {
 async function leaveInGameChess() {
   const user = userEvent.setup();
   const { container } = renderStage('/play');
-  // Wait with a cheap text query, not a role query: with motion allowed the stage behind keeps
-  // changing (its televisions flicker), every change re-runs the query, and a role query over
-  // the whole scene each time can starve the test long enough for the view never to arrive.
-  await user.click(await screen.findByText('Back', { selector: 'button' }, { timeout: 40_000 }));
+  // Wait with a plain selector, not a Testing Library query: with motion allowed the stage
+  // behind keeps changing (its televisions flicker), every change re-runs the wait, and a query
+  // reading the whole scene each time can starve the test long enough for the view never to
+  // arrive (more so since Vitest 5 runs more test files at once). The panel's buttons only.
+  const back = await waitFor(
+    () => {
+      const buttons = container.querySelectorAll<HTMLButtonElement>('.topdown-view .panel-actions button');
+      const button = Array.from(buttons).find((candidate) => candidate.textContent?.trim() === 'Back');
+      if (!button) throw new Error('The In-Game Chess panel has not arrived yet.');
+      return button;
+    },
+    { timeout: 40_000 },
+  );
+  await user.click(back);
   const stage = container.querySelector('.stage-screen');
   if (!stage) throw new Error('no stage');
   return { container, stage };
@@ -89,6 +99,16 @@ describe('the way back to the menu', () => {
 });
 
 describe('stage layout outside tests', () => {
+  // The views these tests have the stage load in the background must have arrived before the
+  // file ends: an import still on its way at teardown is an error since Vitest 5.
+  afterAll(async () => {
+    await Promise.all([
+      import('@/app/player-view'),
+      import('@/features/play-computer/components/play-computer-view'),
+      import('@/app/deliberation-screen'),
+    ]);
+  }, 60_000);
+
   it('loads the other views while the browser is idle', async () => {
     vi.stubEnv('MODE', 'production');
     const idle = vi.fn((warm: () => void) => {
