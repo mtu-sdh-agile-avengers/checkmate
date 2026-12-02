@@ -201,10 +201,10 @@
   stroke-linejoin: round;
 }
 
-/* A player has been found: the heading pans out of frame with the table, the search and the
-   menu are put away, and a guest flickers into the seat as the camera arrives, like a set
-   finding its channel. */
-.search-page[data-away] :is(.search-form, .main-menu) {
+/* A player has been found: the heading pans out of frame with the table, the search is put
+   away, and a guest flickers into the seat as the camera arrives, like a set finding its
+   channel. */
+.search-page[data-away] .search-form {
   visibility: hidden;
 }
 .search-page[data-away] .seat-tag {

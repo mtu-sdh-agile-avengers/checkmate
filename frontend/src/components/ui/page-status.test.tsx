@@ -15,6 +15,9 @@ function renderError(error: unknown, props: { onRetry?: () => void; subject?: Er
     return {
         kind: scene.getAttribute('data-kind'),
         speaker: scene.querySelector('.page-error__speaker')?.textContent,
+        // The television's screen, and the symbol on its corner (error-kinds.ts).
+        screen: scene.querySelector('.tv-icon')?.getAttribute('data-screen'),
+        symbol: scene.querySelector('.tv-icon__badge')?.getAttribute('data-symbol'),
         retryButton: () => screen.queryByRole('button', { name: /^Try (again|now)$/ }),
     };
 }
@@ -24,22 +27,39 @@ describe('page error', () => {
         vi.useRealTimers();
     });
 
-    // What the status of a failed request means, and who speaks for it: the pawn for Chess.com,
-    // the knight for our own server.
+    // What the status of a failed request means, whose side it is on (Chess.com, or our own
+    // server), and the symbol on the television's corner.
     it.each([
-        [404, 'not-found', 'CHESS.COM'],
-        [429, 'busy', 'CHESS.COM'],
-        [502, 'upstream', 'CHESS.COM'],
-        [503, 'upstream', 'CHESS.COM'],
-        [504, 'upstream', 'CHESS.COM'],
-        [0, 'offline', 'CHECKMATE'],
-        [422, 'invalid', 'CHECKMATE'],
-        [500, 'unknown', 'CHECKMATE'],
-    ])('a %i is "%s", told by %s', (status, kind, speaker) => {
+        [404, 'not-found', 'CHESS.COM', 'x'],
+        [401, 'forbidden', 'CHESS.COM', 'lock'],
+        [403, 'forbidden', 'CHESS.COM', 'lock'],
+        [429, 'busy', 'CHESS.COM', 'hourglass'],
+        [502, 'upstream', 'CHESS.COM', 'cloud-off'],
+        [503, 'upstream', 'CHESS.COM', 'cloud-off'],
+        [504, 'upstream', 'CHESS.COM', 'cloud-off'],
+        [0, 'offline', 'CHECKMATE', 'warning'],
+        [422, 'invalid', 'CHECKMATE', 'ban'],
+        [500, 'unknown', 'CHECKMATE', 'zap'],
+    ])('a %i is "%s", told by %s, with the %s symbol', (status, kind, speaker, symbol) => {
         const scene = renderError(new ApiError('failed', status));
 
         expect(scene.kind).toBe(kind);
         expect(scene.speaker).toBe(speaker);
+        expect(scene.screen).toBe('question');
+        expect(scene.symbol).toBe(symbol);
+    });
+
+    it('shows a television with a question mark in place of the mascot, hidden from screen readers', () => {
+        const { container } = render(
+            <MemoryRouter>
+                <PageError error={new ApiError('gone', 404)} />
+            </MemoryRouter>,
+        );
+        const tv = container.querySelector('.page-error .tv-icon');
+        expect(tv).toHaveAttribute('data-screen', 'question');
+        expect(tv).toHaveAttribute('aria-hidden', 'true');
+        // The alert says it in words.
+        expect(screen.getByRole('alert')).toHaveTextContent("I can't find that on Chess.com");
     });
 
     it('treats anything that is not an ApiError as unknown, and shows no message for it', () => {
@@ -70,6 +90,7 @@ describe('page error', () => {
         [404, { kind: 'data' }, true],
         [404, { kind: 'player', name: 'ghost' }, false],
         [404, { kind: 'game' }, false],
+        [403, undefined, false],
         [422, undefined, false],
     ])('a %i (subject %o) offers a retry: %s', (status, subject, offered) => {
         const onRetry = vi.fn();
@@ -154,6 +175,10 @@ describe('page empty', () => {
 
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('No games in November 2026.');
+        // The television with nothing on: a flat line, no symbol.
+        const tv = document.querySelector('.page-error .tv-icon');
+        expect(tv).toHaveAttribute('data-screen', 'blank');
+        expect(tv?.querySelector('.tv-icon__badge')).toBeNull();
         fireEvent.click(screen.getByRole('button', { name: 'Earlier month' }));
         expect(earlier).toHaveBeenCalledOnce();
     });
@@ -168,5 +193,17 @@ describe('page loading', () => {
     it('announces what is loading', () => {
         render(<PageLoading label="Loading games…" />);
         expect(screen.getByRole('status')).toHaveTextContent('Loading games…');
+    });
+
+    it('shows a television with a spinner, the label under it with its dots drawn apart', () => {
+        const { container } = render(<PageLoading label="Loading profile..." />);
+        const tv = container.querySelector('.page-loading .tv-icon');
+        expect(tv).toHaveAttribute('data-screen', 'spinner');
+        expect(tv?.querySelector('.tv-icon__arc')).not.toBeNull();
+        // The label's own dots ("..." or "…") are replaced by the three bouncing ones.
+        expect(container.querySelector('.page-loading__label')).toHaveTextContent(
+            /^Loading profile\.\.\.$/,
+        );
+        expect(container.querySelectorAll('.page-loading__dots i')).toHaveLength(3);
     });
 });

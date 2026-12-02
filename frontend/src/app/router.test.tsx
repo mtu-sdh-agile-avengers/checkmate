@@ -81,10 +81,14 @@ describe('app router', () => {
       );
       expect(screen.queryByRole('heading', { name: 'Summary statistics' })).not.toBeInTheDocument();
 
-      // The top bar holds nothing but Search; Back returns to the search view.
+      // The top bar holds the three modes; under the stage, no bar, only the name.
       expect(
-        within(screen.getByRole('navigation', { name: 'Main navigation' })).getAllByRole('link'),
-      ).toHaveLength(1);
+        within(screen.getByRole('navigation', { name: 'Main navigation' }))
+          .getAllByRole('link')
+          .map((link) => link.getAttribute('aria-label')),
+      ).toEqual(['Player lookup', 'In-Game Chess', 'Deliberation']);
+      expect(screen.getByRole('contentinfo')).toHaveTextContent(/^Checkmate$/);
+      // Back returns to the search view.
       await user.click(screen.getByRole('link', { name: /back to search/i }));
       expect(
         screen.queryByRole('group', { name: 'Statistics on the television' }),
@@ -163,17 +167,17 @@ describe('app router', () => {
   );
 
   it(
-    'opens In-Game Chess from the main menu, starts a game and comes back',
+    'opens In-Game Chess from the top bar, starts a game and comes back',
     async () => {
       const user = userEvent.setup();
       renderApp('/');
 
-      const menu = await screen.findByRole('navigation', { name: 'Main menu' }, SLOW);
-      expect(within(menu).getByRole('link', { name: '01 / Player lookup' })).toHaveAttribute(
+      const menu = await screen.findByRole('navigation', { name: 'Main navigation' }, SLOW);
+      expect(within(menu).getByRole('link', { name: 'Player lookup' })).toHaveAttribute(
         'aria-current',
         'page',
       );
-      await user.click(within(menu).getByRole('link', { name: '02 / In-Game Chess' }));
+      await user.click(within(menu).getByRole('link', { name: 'In-Game Chess' }));
 
       // The camera is over the board: the board in its start position and the difficulty panel.
       expect(
@@ -195,11 +199,12 @@ describe('app router', () => {
         await screen.findByText(/Playing needs the backend/, undefined, SLOW),
       ).toBeInTheDocument();
 
+      // The way out went with the view: focus lands on the mode's button in the top bar.
       await user.click(screen.getByRole('button', { name: 'Back to menu' }));
       expect(await screen.findByRole('combobox', undefined, SLOW)).toBeInTheDocument();
       expect(screen.queryByRole('heading', { name: 'Your game' })).not.toBeInTheDocument();
       await waitFor(() =>
-        expect(screen.getByRole('link', { name: '02 / In-Game Chess' })).toHaveFocus(),
+        expect(screen.getByRole('link', { name: 'In-Game Chess' })).toHaveFocus(),
       );
     },
     JOURNEY_TIMEOUT,

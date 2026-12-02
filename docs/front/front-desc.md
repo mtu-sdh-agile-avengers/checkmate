@@ -29,11 +29,31 @@ Every screen is a view of one chess stage (`src/app/stage-layout.tsx`); moving b
 
 | Feature | Route | Behaviour |
 |---|---|---|
-| `player-search` | `/` | Validates usernames and Chess.com member URLs; the main menu sits right under the search. While typing, a dropdown suggests accounts (see "Search suggestions" below) |
+| `player-search` | `/` | Validates usernames and Chess.com member URLs. While typing, a dropdown suggests accounts (see "Search suggestions" below). The pinned players open from a button in the top-left corner (see "Top bar, pinned players and page states" below) |
 | `player-profile` + statistics + games | `/players/:username` (`?stats=overall`, `?stats=games`) | The camera pans to the television: profile beside the Recent (`summary-statistics`), Overall (`overall-statistics`) or Games (`game-history`) channel. Games lists a month of games, newest first; choosing one flickers to it (`game-details`: players, outcome, final position, moves), and `&game=<id>&month=YYYY-MM` links straight to it |
 | `play-computer` | `/play` | In-Game Chess against Stockfish (on the backend): the camera looks straight down at the board on the table; pick a difficulty and Start game, and the two players walk in from either side and sit down (about 2.6 s, a click or key skips it). You play White: drag a piece to its square (mouse, pen or touch), or click it and then one of its highlighted squares (also by keyboard); the backend checks the move and answers. Every move slides (0.3 s), the computer's too, captures shrink away and castling brings the rook across. The move list in the panel follows the game in pairs (1. e4 e5), and the statistics television left of the board (under it on narrow screens) shows move and half-move count, time, last move, the material balance, and each side's pieces left and taken. A refused move says why in a notification ("Your king would be in check."), and so does a king coming into check, its square red while it lasts. Checkmate, stalemate and draws (50-move rule, insufficient material, threefold repetition, the last detected on the page) bring down the game-over set: You Win, You Lose or Draw and why, with Review Game, Play Again and Main menu; the finished game stays on the board, with Review game in the panel. Every move clicks (the Sound switch above the move list mutes it). An engine or network error takes the move back, with Try again (see "In-Game Chess" below) |
 | `play-computer` (review) | `/play/review` | The review of the last finished game, on the same table: step through it (first, previous, next, last, or ← → Home End; any move in the list opens its position), with a vertical evaluation bar on the board's left edge (more white, White is better; "+1.3", "M2" written on it) and the engine's evaluation on the television (in pawns and words, and a graph of the whole game), blunders (??), mistakes (?) and inaccuracies (?!) flagged in the list and on the board with the engine's better move drawn as an arrow, and the turning points explained ("Move 2 g4 allowed a forced mate in 1; best was Nc3"). The game and its analysis are kept in the browser, so the review survives a reload |
 | `deliberation` (+ `player-comparison`) | `/deliberation` | Who would win? The VS television drops in to take both players (looked up on Chess.com) and a time class. On Confirm it rises; the board tips towards the viewer and the two play quick games at the table while the comparison runs (its steps and progress beside the table); then a beat, the camera drops to table level and the scene becomes a photograph of the table under one spotlight, the likely winner rising in it and the loser's king toppling, and the verdict television drops with the expected scores, the reasons and every statistic compared. "New comparison" starts again (see "Deliberation scene" below) |
+
+### Top bar, pinned players and page states
+
+- **Top bar** (`src/components/ui/app-header.tsx`): Player lookup, In-Game Chess and Deliberation, top right on every view, the current one filled in. Any view opens straight from any other. Below 900 px wide the buttons show their icons only, and each keeps its name for screen readers (`aria-label`).
+- **Pinned players** (`src/features/pinned-players`): a button of the same design, top left on the search, with the number of players pinned. It opens them as a dropdown over the stage. ↓ on the button opens it at the first player, ↑ ↓ Home End move between players, and Escape closes it and returns focus to the button. A click outside, tabbing out or opening a player closes it too.
+- **Loading** (`src/components/ui/page-status.tsx`): a television with a spinner on its screen (a turn every 1.2 s, the beat of the label's dots), its scan lines crawling. With reduced motion it stands still; the label says it is loading.
+- **Errors**: the television shows a question mark, with a round badge on its corner for the kind of error. One lookup object, `ERROR_SYMBOLS` in `src/components/ui/error-kinds.ts`, maps each kind to its symbol (lucide icons), with `DEFAULT_ERROR_SYMBOL` for any other:
+
+  | Kind | Status | Symbol |
+  |---|---|---|
+  | Not found | 404 | X |
+  | No connection | no answer | Warning triangle |
+  | Private | 401, 403 | Lock |
+  | Too many requests | 429 | Hourglass |
+  | Chess.com not answering | 502, 503, 504 | Cloud crossed out |
+  | Invalid request | 422 | Ban |
+  | Anything else | any other | Bolt (the fallback) |
+
+  An empty page (no games in a month, for example) shows the television switched off: a flat line, no badge.
+- **Signature**: no bar at the foot of the page. "Checkmate" fades in at the bottom centre (0.8 s, after 0.4 s), holds (2.4 s), then settles to a softer tone (0.8 s), once. It lies over the stage's floor and takes no clicks.
 
 ### Deliberation scene
 
@@ -75,7 +95,7 @@ Leaving In-Game Chess or Deliberation for the menu is one camera move on one eas
 | 0–0.45 s | The panel and the televisions fade and shrink away | `side-panel.css`, `game-tv.css`, `vs-tv.css`, `verdict-tv.css` |
 | 0–0.8 s | The table tilts away the way it came, faded by 0.68 s; Deliberation's photograph pulls back and fades with it | `tabletop.css`, `photo-scene.css` |
 | 0.15–1.05 s | The stage settles back down into place, fading in as the table fades out (a cross-fade, never a drop to black) | `stage-layout.css` |
-| 0.25–1.15 s | The table set rises back into place and fades in, and the menu item that opened the view takes focus | `stage-layout.css`, `search-page.tsx` |
+| 0.25–1.15 s | The table set rises back into place and fades in, and the top bar's button for the view takes focus | `stage-layout.css`, `search-page.tsx` |
 
 On narrow screens the view is a column the page scrolls, so the stage keeps that layout while the view leaves (nothing reflows under it) and comes back once it has gone. With reduced motion it is a simple fade: the view fades out and the stage fades in (0.3 s each), at the same time on wide screens and one after the other on narrow ones.
 
@@ -135,7 +155,7 @@ In mock mode, `src/lib/mock-api.ts` adds an artificial delay to demonstrate load
 - Search/landing, Summary, Overall and Profile are the four screens retained from the latest Scholar designs; no login or publications were specified.
 - In-Game Chess plays Stockfish on the backend, which needs a running backend with Stockfish installed (`docs/how-to-run.md`); in mock mode the panel says so, and so does the review. During a game the statistics television has no evaluation (the engine only plays); the review evaluates every position once the game is over. In dev mode without Stockfish, the review's figures come from a small built-in evaluator and are rough (the television says so). The games played at the Deliberation table while players are compared are a demonstration (scripted miniatures). The top-down boards draw FEN placements in the stage's cut-out style. Charts and controls are real HTML/SVG components.
 - No avatar, unavailable title/FIDE/streamer data, etc., use explicit fallbacks.
-- Ratings, win/loss counts, account data and date labels are clearly identified as illustrative examples; user input changes the demo profile handle, not live data.
+- In mock mode, ratings, win/loss counts, account data and dates are illustrative; the search's help line says so ("No live account lookup is performed"), and user input changes the demo profile handle, not live data.
 - The UI is keyboard navigable, uses accessible labels and focus states, respects reduced motion and provides error/loading feedback. A production integration should validate live API response schemas and add end-to-end tests.
 
 ## Folders

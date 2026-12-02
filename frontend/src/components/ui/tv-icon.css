@@ -1,0 +1,137 @@
+/* The television icon (tv-icon.tsx): ink lines on a paper cabinet with the stone offset shadow
+   of the app's stickers and buttons, and a dark glass. The place that uses it sets its width. */
+.tv-icon {
+  --tv-ink: #1b1c1d;
+  --tv-paper: #fffefa;
+  --tv-stone: #8a867d;
+  position: relative;
+  display: block;
+  aspect-ratio: 120 / 112;
+}
+.tv-icon > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tv-icon__ink {
+  fill: var(--tv-ink);
+}
+.tv-icon__line {
+  fill: none;
+  stroke: var(--tv-ink);
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.tv-icon__line--fine {
+  stroke-width: 2.5;
+}
+.tv-icon__shadow {
+  fill: var(--tv-stone);
+}
+.tv-icon__cabinet {
+  fill: var(--tv-paper);
+  stroke: var(--tv-ink);
+  stroke-width: 4;
+}
+.tv-icon__dial {
+  fill: var(--tv-paper);
+  stroke: var(--tv-ink);
+  stroke-width: 3;
+}
+.tv-icon__glass {
+  fill: var(--tv-ink);
+}
+.tv-icon__scan path {
+  stroke: var(--tv-paper);
+  stroke-opacity: 0.08;
+  stroke-width: 1.4;
+}
+.tv-icon__glint {
+  fill: none;
+  stroke: var(--tv-paper);
+  stroke-opacity: 0.4;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+}
+
+/* The pictures, in paper on the glass. */
+.tv-icon__question path {
+  fill: none;
+  stroke: var(--tv-paper);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.tv-icon__question circle {
+  fill: var(--tv-paper);
+}
+.tv-icon__spinner circle {
+  fill: none;
+  stroke: var(--tv-paper);
+  stroke-width: 4.5;
+  stroke-linecap: round;
+}
+.tv-icon__track {
+  stroke-opacity: 0.2;
+}
+.tv-icon__flat {
+  fill: none;
+  stroke: var(--tv-paper);
+  stroke-opacity: 0.8;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+/* Loading, on the beats the pawn's scene had: the spinner turns once per bounce of the label's
+   dots (1.2s, page-status.css) and the scan lines crawl up at the pace the lines on her scroll
+   did (2.4s). Both linear, so neither ever jolts. */
+.tv-icon__arc {
+  stroke-dasharray: 28 72;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tv-icon-spin 1.2s linear infinite;
+}
+.tv-icon[data-screen='spinner'] .tv-icon__scan {
+  animation: tv-icon-scan 2.4s linear infinite;
+}
+@keyframes tv-icon-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes tv-icon-scan {
+  to {
+    transform: translateY(-8px);
+  }
+}
+
+/* The badge: a round ink sticker with a paper rim on the cabinet's lower right corner, the
+   symbol in paper, a little crooked like the other stickers on the set. */
+.tv-icon__badge {
+  position: absolute;
+  right: -6%;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44%;
+  aspect-ratio: 1;
+  border: 3px solid var(--tv-paper);
+  border-radius: 50%;
+  background: var(--tv-ink);
+  color: var(--tv-paper);
+  box-shadow: 3px 3px 0 var(--tv-stone);
+  transform: rotate(-8deg);
+}
+.tv-icon__badge > svg {
+  width: 60%;
+  height: 60%;
+}
+
+/* Reduced motion: a still spinner (styles.css stops every animation); the label says it is loading. */
+@media (prefers-reduced-motion: reduce) {
+  .tv-icon__arc,
+  .tv-icon[data-screen='spinner'] .tv-icon__scan {
+    animation: none;
+  }
+}

@@ -62,12 +62,12 @@ describe('the way back to the menu', () => {
     expect(container.querySelector('.topdown-view')).toHaveAttribute('data-leaving', 'true');
     expect(container.querySelector('.search-page')).toHaveAttribute('inert');
 
-    // Gone (0.8s): the stage settles back, and the menu item that opened the view has focus.
+    // Gone (0.8s): the stage settles back, and the top bar's button for the view has focus.
     await waitFor(() => expect(stage).toHaveAttribute('data-return', 'settling'), {
       timeout: 10_000,
     });
     expect(container.querySelector('.topdown-view')).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: '02 / In-Game Chess' })).toHaveFocus();
+    expect(screen.getByRole('link', { name: 'In-Game Chess' })).toHaveFocus();
 
     // Settled (2s): nothing left running.
     await waitFor(() => expect(stage).not.toHaveAttribute('data-return'), { timeout: 10_000 });
@@ -80,6 +80,38 @@ describe('the way back to the menu', () => {
     expect(await screen.findByText('Game review', { selector: 'h1' }, { timeout: 40_000 })).toBeInTheDocument();
     await waitFor(() => expect(container.querySelector('.stage-screen')).toHaveAttribute('data-view', 'computer'));
     expect(container.querySelector('.topdown-view')).toBeInTheDocument();
+  }, 60_000);
+
+  it('goes straight from a player to In-Game Chess from the top bar, and stays there', async () => {
+    stubMotion(false);
+    // Open In-Game Chess once first, so its view has loaded, as it has in the browser (loaded
+    // while idle): the table arrives at once, while the player view is still on its way out.
+    const first = renderStage('/play');
+    await waitFor(
+      () => {
+        if (!first.container.querySelector('.topdown-view')) throw new Error('No table yet.');
+      },
+      { timeout: 40_000 },
+    );
+    first.unmount();
+
+    const user = userEvent.setup();
+    const { container } = renderStage('/players/hikaru');
+    const stage = container.querySelector('.stage-screen');
+    if (!stage) throw new Error('no stage');
+    await waitFor(() => expect(stage).toHaveAttribute('data-view', 'player'), { timeout: 40_000 });
+
+    await user.click(container.querySelector<HTMLElement>('.primary-nav [data-mode="computer"]')!);
+    await waitFor(() => expect(stage).toHaveAttribute('data-view', 'computer'), {
+      timeout: 40_000,
+    });
+    // The player view leaves after the table has arrived (0.7s); its going must not take the
+    // camera back to the search.
+    expect(container.querySelector('.player-view')).toHaveAttribute('data-leaving', 'true');
+    await waitFor(() => expect(container.querySelector('.player-view')).not.toBeInTheDocument(), {
+      timeout: 10_000,
+    });
+    expect(stage).toHaveAttribute('data-view', 'computer');
   }, 60_000);
 
   it('is a short fade with reduced motion', async () => {
