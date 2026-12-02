@@ -64,6 +64,22 @@ The position is all the server knows about a game, so threefold repetition is no
 | `dev` / `prod` | yes | Stockfish at the strength of `level` |
 | `prod` | no | `503` |
 
+## Levels
+
+Each level aims at a human rating (Chess.com / FIDE-like); the settings are in
+`backend/app/stockfish.toml`. The ratings are estimates, not measured against people.
+
+| `level` | Aimed at | How |
+|---------|----------|-----|
+| `beginner` | ~300 | 70% random legal moves, otherwise weakest Stockfish (Skill Level 0, depth 1) |
+| `intermediate` | ~1000 | 15% random legal moves, otherwise weakest Stockfish (Skill Level 0, depth 2) |
+| `advanced` | ~1800 | Stockfish limited to `UCI_Elo` 1800, 1 s per move |
+| `expert` | ~2400 | Stockfish limited to `UCI_Elo` 2400, 1 s per move |
+
+Stockfish cannot limit itself below Elo 1320, so the two weakest levels mix in random moves
+(played without starting the engine). `UCI_Elo` is Stockfish's own calibration (against
+engines); here it is taken as the human rating.
+
 Stockfish is a program installed on each machine, never committed: see `docs/how-to-run.md`.
 
 ## Frontend

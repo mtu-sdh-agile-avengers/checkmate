@@ -20,6 +20,7 @@ from src.analysis import stockfish
 from src.analysis.stockfish import (
     CategoryThresholds,
     EngineSettings,
+    PlayLevelSettings,
     PositionAnalysis,
     StockfishConfig,
     StockfishEngine,
@@ -78,10 +79,23 @@ def test_load_stockfish_config_from_repo_file():
     assert config.engine.threads == 1
     assert config.engine.hash_mb == 128
     assert config.categories == THRESHOLDS
-    # one strength per level of the In-Game Chess page, weakest first
-    skills = [config.play[level].skill_level for level in ComputerLevel]
-    assert skills == sorted(skills)
-    assert skills[0] == 0 and skills[-1] == 20
+    # one strength per level of the In-Game Chess page, aimed at a human rating
+    play = config.play
+    # ~300 and ~1000: below Stockfish's minimum Elo, so weakest Stockfish + random moves
+    assert play[ComputerLevel.BEGINNER].uci_elo is None
+    assert play[ComputerLevel.BEGINNER].skill_level == 0
+    assert play[ComputerLevel.INTERMEDIATE].uci_elo is None
+    assert play[ComputerLevel.INTERMEDIATE].skill_level == 0
+    assert (
+        play[ComputerLevel.BEGINNER].random_move_percent
+        > play[ComputerLevel.INTERMEDIATE].random_move_percent
+        > 0
+    )
+    # ~1800 and ~2400: Stockfish's own Elo limit, no random moves
+    assert play[ComputerLevel.ADVANCED].uci_elo == 1800
+    assert play[ComputerLevel.EXPERT].uci_elo == 2400
+    assert play[ComputerLevel.ADVANCED].random_move_percent == 0
+    assert play[ComputerLevel.EXPERT].random_move_percent == 0
 
 
 def test_load_stockfish_config_rejects_unknown_keys(tmp_path):
@@ -169,6 +183,54 @@ async def test_engine_failures_are_engine_errors(error):
         await engine.analyse(chess.Board())
     with pytest.raises(ChessEngineUnavailableError, match="Stockfish failed"):
         await engine.play(chess.Board(), level)
+
+
+def test_uci_elo_must_be_within_stockfish_range():
+    with pytest.raises(ValidationError):  # Stockfish cannot play below 1320
+        PlayLevelSettings(uci_elo=1000, movetime_ms=100)
+    with pytest.raises(ValidationError):
+        PlayLevelSettings(random_move_percent=101, movetime_ms=100)
+
+
+class RecordingProtocol(BrokenProtocol):
+    """A working engine that records its options and search limit."""
+
+    def __init__(self) -> None:
+        super().__init__(move=chess.Move.from_uci("e2e4"))
+        self.options: dict = {}
+        self.limit = None
+
+    async def configure(self, options: dict) -> None:
+        self.options.update(options)
+
+    async def play(self, board, limit):
+        self.limit = limit
+        return await super().play(board, limit)
+
+
+@pytest.mark.anyio
+async def test_elo_levels_limit_stockfish_strength():
+    protocol = RecordingProtocol()
+
+    await engine_with(protocol).play(chess.Board(), CONFIG.play[ComputerLevel.EXPERT])
+
+    assert protocol.options["UCI_LimitStrength"] is True
+    assert protocol.options["UCI_Elo"] == 2400
+    # thinking time only, as Stockfish calibrated it
+    assert protocol.limit.depth is None
+    assert protocol.limit.time == 1.0
+
+
+@pytest.mark.anyio
+async def test_skill_levels_do_not_limit_by_elo():
+    protocol = RecordingProtocol()
+
+    await engine_with(protocol).play(chess.Board(), CONFIG.play[ComputerLevel.BEGINNER])
+
+    assert protocol.options["UCI_LimitStrength"] is False
+    assert "UCI_Elo" not in protocol.options
+    assert protocol.options["Skill Level"] == 0
+    assert protocol.limit.depth == 1
 
 
 @pytest.mark.anyio
