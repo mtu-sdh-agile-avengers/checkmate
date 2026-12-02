@@ -14,7 +14,8 @@ function renderError(error: unknown, props: { onRetry?: () => void; subject?: Er
     const scene = view.container.querySelector('.page-error')!;
     return {
         kind: scene.getAttribute('data-kind'),
-        speaker: scene.querySelector('.page-error__speaker')?.textContent,
+        type: scene.querySelector('.page-error__type')?.textContent,
+        tag: scene.querySelector('.page-error__tag')?.textContent ?? null,
         // The television's screen, and the symbol on its corner (error-kinds.ts).
         screen: scene.querySelector('.tv-icon')?.getAttribute('data-screen'),
         symbol: scene.querySelector('.tv-icon__badge')?.getAttribute('data-symbol'),
@@ -27,26 +28,42 @@ describe('page error', () => {
         vi.useRealTimers();
     });
 
-    // What the status of a failed request means, whose side it is on (Chess.com, or our own
-    // server), and the symbol on the television's corner.
+    // What the status of a failed request means, the type of error on the box's tab, the status
+    // in its corner (none without one: no connection), and the symbol on the television's corner.
     it.each([
-        [404, 'not-found', 'CHESS.COM', 'x'],
-        [401, 'forbidden', 'CHESS.COM', 'lock'],
-        [403, 'forbidden', 'CHESS.COM', 'lock'],
-        [429, 'busy', 'CHESS.COM', 'hourglass'],
-        [502, 'upstream', 'CHESS.COM', 'cloud-off'],
-        [503, 'upstream', 'CHESS.COM', 'cloud-off'],
-        [504, 'upstream', 'CHESS.COM', 'cloud-off'],
-        [0, 'offline', 'CHECKMATE', 'warning'],
-        [422, 'invalid', 'CHECKMATE', 'ban'],
-        [500, 'unknown', 'CHECKMATE', 'zap'],
-    ])('a %i is "%s", told by %s, with the %s symbol', (status, kind, speaker, symbol) => {
+        [404, 'not-found', 'Not found', '404', 'x'],
+        [401, 'forbidden', 'Private', '401', 'lock'],
+        [403, 'forbidden', 'Private', '403', 'lock'],
+        [429, 'busy', 'Too many requests', '429', 'hourglass'],
+        [502, 'upstream', 'Unavailable', '502', 'cloud-off'],
+        [503, 'upstream', 'Unavailable', '503', 'cloud-off'],
+        [504, 'upstream', 'Unavailable', '504', 'cloud-off'],
+        [0, 'offline', 'No connection', null, 'warning'],
+        [422, 'invalid', 'Invalid request', '422', 'ban'],
+        [500, 'unknown', 'Unexpected error', '500', 'zap'],
+    ])('a %i is "%s", typed "%s", marked %s, with the %s symbol', (status, kind, type, tag, symbol) => {
         const scene = renderError(new ApiError('failed', status));
 
         expect(scene.kind).toBe(kind);
-        expect(scene.speaker).toBe(speaker);
+        expect(scene.type).toBe(type);
+        expect(scene.tag).toBe(tag);
         expect(scene.screen).toBe('question');
         expect(scene.symbol).toBe(symbol);
+    });
+
+    it('says the type of error, what went wrong and what to do about it', () => {
+        const { container } = render(
+            <MemoryRouter>
+                <PageError error={new ApiError('failed', 404)} subject={{ kind: 'player', name: 'ghost' }} />
+            </MemoryRouter>,
+        );
+
+        const alert = screen.getByRole('alert');
+        expect(alert).toHaveTextContent('Not found');
+        expect(alert).toHaveTextContent("There's no Chess.com player called ghost.");
+        expect(alert).toHaveTextContent('Check the spelling: Chess.com usernames have no spaces.');
+        // On screen, the fix under the box.
+        expect(container.querySelector('.page-error__hint')).toHaveTextContent('Check the spelling');
     });
 
     it('shows a television with a question mark in place of the mascot, hidden from screen readers', () => {
@@ -59,13 +76,15 @@ describe('page error', () => {
         expect(tv).toHaveAttribute('data-screen', 'question');
         expect(tv).toHaveAttribute('aria-hidden', 'true');
         // The alert says it in words.
-        expect(screen.getByRole('alert')).toHaveTextContent("I can't find that on Chess.com");
+        expect(screen.getByRole('alert')).toHaveTextContent('Not found on Chess.com.');
     });
 
-    it('treats anything that is not an ApiError as unknown, and shows no message for it', () => {
+    it('treats anything that is not an ApiError as unknown, and shows no message or status for it', () => {
         const scene = renderError('just a string');
 
         expect(scene.kind).toBe('unknown');
+        expect(scene.type).toBe('Unexpected error');
+        expect(scene.tag).toBeNull();
         expect(screen.queryByText('just a string')).not.toBeInTheDocument();
     });
 
@@ -175,6 +194,7 @@ describe('page empty', () => {
 
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         expect(screen.getByRole('status')).toHaveTextContent('No games in November 2026.');
+        expect(document.querySelector('.page-error__type')).toHaveTextContent('No results');
         // The television with nothing on: a flat line, no symbol.
         const tv = document.querySelector('.page-error .tv-icon');
         expect(tv).toHaveAttribute('data-screen', 'blank');

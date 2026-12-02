@@ -41,81 +41,80 @@ export type ErrorSubject = { kind: 'player'; name: string } | { kind: 'game' } |
 /** Seconds before a "too many requests" screen tries again by itself. */
 const BUSY_RETRY_SECONDS = 5;
 
-/** Who it is about (Chess.com, or our own server), and what is said. */
-type Scene = { speaker: 'chess.com' | 'checkmate'; line: string; hint: string };
+/** The error in plain words: its type (on the box's tab), what went wrong (in the box), and
+ *  what to do about it (under the box). */
+type Scene = { type: string; line: string; hint: string };
 
 function sceneOf(kind: ErrorKind, subject: ErrorSubject | undefined, counting: boolean): Scene {
     switch (kind) {
         case 'not-found':
             if (subject?.kind === 'data')
                 return {
-                    speaker: 'chess.com',
-                    line: "They're here, but I've got nothing for that period. Sorry!",
+                    type: 'No data',
+                    line: 'Chess.com has no data for this period.',
                     hint: 'Try another time frame or time class.',
                 };
             if (subject?.kind === 'game')
                 return {
-                    speaker: 'chess.com',
-                    line: "That game? It's not in the archive any more.",
-                    hint: 'It may have been removed, or the link points to a different game.',
+                    type: 'Not found',
+                    line: "This game isn't in the Chess.com archive.",
+                    hint: 'Check the link, or open another game from the list.',
                 };
             return {
-                speaker: 'chess.com',
+                type: 'Not found',
                 line:
                     subject?.kind === 'player'
-                        ? `Eh? There's no one here called ${subject.name}...`
-                        : "Eh? I can't find that on Chess.com...",
+                        ? `There's no Chess.com player called ${subject.name}.`
+                        : 'Not found on Chess.com.',
                 hint: 'Check the spelling: Chess.com usernames have no spaces.',
             };
         case 'forbidden':
             return {
-                speaker: 'chess.com',
-                line: "Sorry, that one's private. I'm not allowed to show it.",
-                hint: 'Chess.com keeps some accounts and records closed to the public.',
+                type: 'Private',
+                line: 'This account or record is private on Chess.com.',
+                hint: 'Only public data can be shown: try another player.',
             };
         case 'busy':
             return {
-                speaker: 'chess.com',
+                type: 'Too many requests',
                 line: counting
-                    ? 'W-wait, one at a time! Next try in'
-                    : 'W-wait, one at a time! Give it a moment.',
-                hint: 'Chess.com limits how fast its data can be read.',
+                    ? 'Chess.com is limiting requests. Retrying in'
+                    : 'Chess.com is limiting requests.',
+                hint: counting ? 'Wait a moment, or press Try now.' : 'Wait a few seconds, then try again.',
             };
         case 'upstream':
             return {
-                speaker: 'chess.com',
-                line: 'Zzz... (no answer)',
-                hint: 'Its public API is slow right now. This usually passes within a few minutes.',
+                type: 'Unavailable',
+                line: "Chess.com isn't responding.",
+                hint: 'Its public API is often slow for a few minutes: try again shortly.',
             };
         case 'offline':
             return {
-                speaker: 'checkmate',
-                line: "Tch... it's not like I'm worried! The server just isn't answering.",
-                hint: 'Your connection may be down, or the server is restarting.',
+                type: 'No connection',
+                line: "Can't reach the Checkmate server.",
+                hint: 'Check your internet connection, then try again.',
             };
         case 'invalid':
             return {
-                speaker: 'checkmate',
-                line: "Hmm~? That's not a username I can search, you know.",
+                type: 'Invalid request',
+                line: "That isn't a valid username or filter.",
                 hint: 'Check the username and the filters, then search again.',
             };
         default:
             return {
-                speaker: 'checkmate',
-                line: 'Ugh... something broke. Give it another go!',
-                hint: 'If it keeps happening, the details below help us find it.',
+                type: 'Unexpected error',
+                line: 'Something went wrong.',
+                hint: 'Try again in a moment.',
             };
     }
 }
 
-const SPEAKER = { 'chess.com': 'CHESS.COM', checkmate: 'CHECKMATE' } as const;
-
 /**
  * A failed load as a scene in a game: a black slash wipes across, a television with a question
  * mark on its screen cuts in, a badge on its corner for the kind of error (error-kinds.ts), the
- * line slams in word by word in a slanted box tagged with whose side failed (Chess.com or our
- * own server), then the hint slides in, the buttons rise and the server's own message appears
- * at the foot. Screen readers get the whole line at once.
+ * error slams in word by word in a slanted box tabbed with its type and marked with its status,
+ * then the suggested fix slides in, the buttons rise and the server's own message appears at
+ * the foot. Screen readers get it all at once.
  */
 export function PageError({
                               error,
@@ -135,7 +134,8 @@ export function PageError({
     const status = error instanceof ApiError ? error.status : null;
     const message = error instanceof Error ? error.message : null;
     const scene = sceneOf(kind, subject, counting);
-    const tag = status ? String(status) : kind === 'offline' ? 'NO CONNECTION' : 'ERROR';
+    // The status in the box's corner; none without one (no connection: the tab says so).
+    const tag = status ? String(status) : null;
 
     // Retrying cannot help a request that is wrong or not allowed, or a player or game that
     // does not exist; it can when the player exists but their data did not come.
@@ -155,9 +155,9 @@ export function PageError({
         </Link>
     );
     const tail = counting ? (
-        // The countdown's number, re-keyed each second so it jumps.
+        // The countdown's seconds, re-keyed each second so the number jumps.
         <b key={left} className="page-error__tick">
-            {left}
+            {left}s
         </b>
     ) : undefined;
 
@@ -167,14 +167,16 @@ export function PageError({
             <div className="page-error__talk">
                 <TvIcon className="page-error__tv" screen="question" badge={errorSymbolOf(kind)} />
                 <div className="page-error__line" role="alert">
-                    <span className="page-error__speaker">{SPEAKER[scene.speaker]}</span>
+                    <span className="page-error__type">{scene.type}</span>
                     <p className="sr-only">
                         {counting ? `${scene.line} a few seconds.` : scene.line} {scene.hint}
                     </p>
                     <SlamLine text={scene.line} tail={tail} />
-                    <span className="page-error__tag" aria-hidden="true">
-                        {tag}
-                    </span>
+                    {tag && (
+                        <span className="page-error__tag" aria-hidden="true">
+                            {tag}
+                        </span>
+                    )}
                 </div>
             </div>
             <p className="page-error__hint" aria-hidden="true">
@@ -220,7 +222,7 @@ export function PageEmpty({
             <div className="page-error__talk">
                 <TvIcon className="page-error__tv" screen="blank" />
                 <div className="page-error__line" role="status">
-                    <span className="page-error__speaker">CHESS.COM</span>
+                    <span className="page-error__type">No results</span>
                     {/* The line in its own element: it can be found (and tested) as it is. */}
                     <p className="sr-only">
                         <span>{line}</span> {hint}

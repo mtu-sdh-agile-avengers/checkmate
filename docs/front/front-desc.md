@@ -40,19 +40,19 @@ Every screen is a view of one chess stage (`src/app/stage-layout.tsx`); moving b
 - **Top bar** (`src/components/ui/app-header.tsx`): Player lookup, In-Game Chess and Deliberation, top right on every view, the current one filled in. Any view opens straight from any other. Below 900 px wide the buttons show their icons only, and each keeps its name for screen readers (`aria-label`).
 - **Pinned players** (`src/features/pinned-players`): a button of the same design, top left on the search, with the number of players pinned. It opens them as a dropdown over the stage. ↓ on the button opens it at the first player, ↑ ↓ Home End move between players, and Escape closes it and returns focus to the button. A click outside, tabbing out or opening a player closes it too.
 - **Loading** (`src/components/ui/page-status.tsx`): a television with a spinner on its screen (a turn every 1.2 s, the beat of the label's dots), its scan lines crawling. With reduced motion it stands still; the label says it is loading.
-- **Errors**: the television shows a question mark, with a round badge on its corner for the kind of error. One lookup object, `ERROR_SYMBOLS` in `src/components/ui/error-kinds.ts`, maps each kind to its symbol (lucide icons), with `DEFAULT_ERROR_SYMBOL` for any other:
+- **Errors**: the television shows a question mark, with a round badge on its corner for the kind of error. One lookup object, `ERROR_SYMBOLS` in `src/components/ui/error-kinds.ts`, maps each kind to its symbol (lucide icons), with `DEFAULT_ERROR_SYMBOL` for any other. Beside it the box says the error plainly (`sceneOf` in `page-status.tsx`): its type on the tab, what went wrong inside, the status code in the corner, and a suggested fix under the box. The server's own message is at the foot.
 
-  | Kind | Status | Symbol |
-  |---|---|---|
-  | Not found | 404 | X |
-  | No connection | no answer | Warning triangle |
-  | Private | 401, 403 | Lock |
-  | Too many requests | 429 | Hourglass |
-  | Chess.com not answering | 502, 503, 504 | Cloud crossed out |
-  | Invalid request | 422 | Ban |
-  | Anything else | any other | Bolt (the fallback) |
+  | Kind | Status | Tab | Symbol |
+  |---|---|---|---|
+  | Not found | 404 | Not found (No data on a player's channel) | X |
+  | No connection | no answer | No connection | Warning triangle |
+  | Private | 401, 403 | Private | Lock |
+  | Too many requests | 429 | Too many requests (retries by itself after 5 s) | Hourglass |
+  | Chess.com not answering | 502, 503, 504 | Unavailable | Cloud crossed out |
+  | Invalid request | 422 | Invalid request | Ban |
+  | Anything else | any other | Unexpected error | Bolt (the fallback) |
 
-  An empty page (no games in a month, for example) shows the television switched off: a flat line, no badge.
+  An empty page (no games in a month, for example) shows the television switched off: a flat line, no badge, "No results" on the tab.
 - **Signature**: no bar at the foot of the page. "Checkmate" fades in at the bottom centre (0.8 s, after 0.4 s), holds (2.4 s), then settles to a softer tone (0.8 s), once. It lies over the stage's floor and takes no clicks.
 
 ### Deliberation scene
