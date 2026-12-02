@@ -4,29 +4,67 @@ The `GamesService` protocol it implements lives in `src/services/protocols.py`;
 the DEV-mode mock lives in `src/services/mocks/games.py`.
 """
 
+from collections.abc import Awaitable, Callable
+
+from src.analysis.stockfish import (
+    EngineSettings,
+    StockfishConfig,
+    StockfishEngine,
+    evaluate_moves,
+    load_stockfish_config,
+    run_with_engine,
+)
 from src.chesscom.client.client import ExternalChessComAPIClient
 from src.chesscom.client.exceptions import (
     ChessAPIParseError,
     ChessComGameNotFoundError,
 )
 from src.chesscom.parser.models import STANDARD_START_FEN, ArchiveMonth, ChessComGame
-from src.chesscom.parser.parser import parse_games_archives, parse_monthly_games
+from src.chesscom.parser.parser import (
+    parse_games_archives,
+    parse_monthly_games,
+    parse_pgn_moves,
+)
+from src.config import get_config
 from src.schemas.games import (
     GameAnalysisResponse,
     GameBoardDetailsResponse,
     GameMemberResponse,
     GameResponse,
+    MoveEvaluationResponse,
     PaginatedGameListResponse,
     PlayerGameHistoryListQuery,
     PlayerGameSearchQuery,
 )
+from src.services.exceptions import (
+    ChessEngineUnavailableError,
+    GameAnalysisUnavailableError,
+)
 from src.services.processing.pagination import build_game_list
 from src.services.protocols import GamesService
 
+# What the engine returns for one game: the engine's name and every move's evaluation
+type EngineResult = tuple[str, list[MoveEvaluationResponse]]
+type AnalysisTask = Callable[[StockfishEngine], Awaitable[EngineResult]]
+# Starts the engine, runs the task with it and stops it again (a fake in tests)
+type EngineRunner = Callable[[EngineSettings, AnalysisTask], Awaitable[EngineResult]]
+
+
+async def run_stockfish(settings: EngineSettings, task: AnalysisTask) -> EngineResult:
+    """The default EngineRunner: Stockfish at STOCKFISH_PATH (from .env)."""
+    return await run_with_engine(get_config().stockfish_path, settings, task)
+
 
 class ChessComGamesService(GamesService):
-    def __init__(self, chess_client: ExternalChessComAPIClient) -> None:
+    def __init__(
+        self,
+        chess_client: ExternalChessComAPIClient,
+        run_engine: EngineRunner = run_stockfish,
+        stockfish_config: StockfishConfig | None = None,
+    ) -> None:
         self._client = chess_client
+        self._run_engine = run_engine
+        self._stockfish_config = stockfish_config
 
     async def get_game_history_list(
         self, username: str, query: PlayerGameHistoryListQuery
@@ -48,7 +86,34 @@ class ChessComGamesService(GamesService):
     async def analyze_game_board(
         self, username: str, query: PlayerGameSearchQuery
     ) -> GameAnalysisResponse:
-        raise NotImplementedError("Game analysis is not implemented yet")
+        """Every move of the game evaluated by Stockfish (CMG4-88, contract: CMG4-73).
+
+        Raises ChessComGameNotFoundError (404) before the engine is started, and
+        GameAnalysisUnavailableError (503) when the engine cannot be used.
+        """
+        game = await self._find_game(username, query)
+        if not game.pgn:
+            raise ChessAPIParseError("monthly games", f"game {game.url} has no PGN")
+        game_moves = parse_pgn_moves(game.pgn)
+        config = self._stockfish_config or load_stockfish_config()
+
+        async def analyse(engine: StockfishEngine) -> EngineResult:
+            return engine.name, await evaluate_moves(game_moves, engine, config)
+
+        try:
+            engine_name, evaluations = await self._run_engine(config.engine, analyse)
+        except ChessEngineUnavailableError as e:
+            # the engine's own error has the In-Game Chess message; use the replay page's
+            raise GameAnalysisUnavailableError(str(e)) from e
+
+        return GameAnalysisResponse(
+            game_id=game.game_id,
+            game_url=game.url,
+            engine=engine_name,
+            depth=config.engine.depth,
+            initial_fen=game_moves.initial_fen,
+            moves=evaluations,
+        )
 
     # Helper functions (call client & parser directly) ----------------------------------------------
 

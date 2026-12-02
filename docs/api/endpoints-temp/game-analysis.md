@@ -75,27 +75,26 @@ All errors (except `422`) have the body `{"detail": "<message for the end-user>"
 | `503` | The chess engine is unavailable (not installed, crashed) | `Error during loading a game. Please try again` (CMG4-18: show it with a "Retry" button) |
 | `503` | Chess.com is down or rate-limits us | `Chess.com is not available right now, try again later` |
 
-## Implementation notes (CMG4-88)
+## Implementation (CMG4-88)
 
-The engine part is already in `src/analysis/stockfish.py` (CMG4-70 / CMG4-72):
-`evaluate_moves` fills `ply`, `fen` and `mate_in` for every move, and every engine failure
-(no `STOCKFISH_PATH`, Stockfish not starting, crashing) raises `ChessEngineUnavailableError`
-(`src/services/exceptions.py`). The engine is shared with the In-Game Chess page, so the
-analysis endpoint catches it and raises `GameAnalysisUnavailableError` (its subclass) to get
-the `503` message above.
+`ChessComGamesService.analyze_game_board` (`src/services/games.py`, `RUN_MODE=prod`):
 
-What CMG4-88 still has to do in `ChessComGamesService.analyze_game_board`:
+1. Finds the game like `get_game_board_details` (`_find_game`): `404` before Stockfish is
+   started if the player or the game does not exist.
+2. Parses the PGN into moves and positions (`parse_pgn_moves`, CMG4-72).
+3. Starts Stockfish with `run_with_engine` (also works on the Windows dev server), evaluates
+   every move with `evaluate_moves` (CMG4-70) at the depth in `stockfish.toml`, and stops it.
+4. Returns `GameAnalysisResponse` with the engine name Stockfish reports (e.g.
+   `Stockfish 17`).
 
-1. Find the game like `get_game_board_details` (`_find_game`).
-2. `moves = parse_pgn_moves(game.pgn)` and `config = load_stockfish_config()`; run the
-   engine with `run_with_engine(get_config().stockfish_path, config.engine, analyse)`, where
-   `async def analyse(engine)` returns `engine.name` and
-   `await evaluate_moves(moves, engine, config)`. Use `run_with_engine`, not
-   `async with StockfishEngine(...)` directly: on Windows the dev server's event loop cannot
-   start processes, and `run_with_engine` handles that.
-3. Return `GameAnalysisResponse(game_id=..., game_url=game.url, engine=<engine name>,
-   depth=config.engine.depth, initial_fen=moves.initial_fen, moves=evaluations)`.
-4. Wrap 2-3 in `except ChessEngineUnavailableError as e: raise GameAnalysisUnavailableError(str(e)) from e`.
+Every engine failure (no `STOCKFISH_PATH`, Stockfish not starting, crashing) raises
+`ChessEngineUnavailableError`. The engine is shared with the In-Game Chess page, so the
+service turns it into `GameAnalysisUnavailableError` (its subclass), which gives the `503`
+message above.
+
+The engine is injectable (`ChessComGamesService(client, run_engine=..., stockfish_config=...)`),
+so the tests in `tests/unit/services/test_games_service.py` use a fake engine; one test runs
+real Stockfish and is skipped without `STOCKFISH_PATH`. A long game takes ~10-15 s at depth 15.
 
 Stockfish is installed per machine: download it from https://stockfishchess.org/download/
 and set `STOCKFISH_PATH` in `backend/app/.env` to the executable.
