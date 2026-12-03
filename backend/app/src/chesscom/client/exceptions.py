@@ -50,14 +50,29 @@ class ChessComPlayersNotFoundError(ChessAPINotFoundError):
 
 
 class ChessAPIRateLimitError(ChessAPIError):
-    """Raised when a Chess.com rate limit is exceeded."""
+    """Raised when a Chess.com rate limit is exceeded.
 
-    def __init__(self, path: str) -> None:
-        super().__init__(f"Rate limit exceeded at path: {path}")
+    `retry_after` is the pause (seconds) asked by the `Retry-After` header, or None if it was not sent.
+    """
+
+    def __init__(self, path: str, retry_after: float | None = None) -> None:
+        self.retry_after = retry_after
+        message = f"Rate limit exceeded at path: {path}"
+        if retry_after is not None:
+            message = f"{message} (Retry-After: {retry_after:g}s)"
+
+        super().__init__(message)
 
 
 class ChessAPIUnavailableError(ChessAPIError):
-    """Raised when external chess API is down or encounters server errors (5xx)."""
+    """Raised when external chess API is down or encounters server errors (5xx).
+
+    `retryable` is False for errors a repeated request is unlikely to fix (e.g. `500`, `501`).
+    """
+
+    def __init__(self, message: str = "", *, retryable: bool = True) -> None:
+        self.retryable = retryable
+        super().__init__(message)
 
 
 class ChessAPIParseError(ChessAPIError):

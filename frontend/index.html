@@ -1,14 +1,146 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#191919" />
-    <meta name="description" content="CHECKMATE Scholar — a thoughtfully designed chess performance dashboard." />
-    <title>CHECKMATE · Scholar</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#191919" />
+  <meta
+          name="description"
+          content="CHECKMATE — a thoughtfully designed chess performance dashboard."
+  />
+  <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+  <title>CHECKMATE • Open-source chess tracker</title>
+  <!--
+    Boot screen (components/ui/boot-screen.tsx): a knight's tour on a small board while the
+    app loads. Its styles are here, not in the app's stylesheets, because it is on screen
+    before those have arrived; the dark background stops the white flash of an empty page.
+  -->
+  <style>
+    html,
+    body {
+      margin: 0;
+      background: #0b0b0c;
+    }
+    .boot-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 26px;
+      background: #0b0b0c;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    /* Read out to screen readers, not shown. */
+    .boot-screen__sr {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+    }
+    /* The board: 5 x 5 squares, dark and darker. */
+    .boot-screen__board {
+      display: grid;
+      grid-template-columns: repeat(5, 22px);
+      gap: 2px;
+    }
+    /*
+      Every square plays the same 6.5 s loop (25 squares x 0.26 s), started at its turn in the
+      tour (--i, set in the markup): the knight's square lights up, then fades back to the
+      board through three greys, so the last few hops stay visible as a trail.
+    */
+    .boot-screen__board i {
+      --square: #2a2a2c;
+      width: 22px;
+      height: 22px;
+      background: var(--square);
+      animation: boot-knight 6.5s linear infinite;
+      animation-delay: calc(var(--i) * 0.26s - 6.5s);
+    }
+    .boot-screen__board i[data-dark] {
+      --square: #1f1f21;
+    }
+    .boot-screen__label {
+      margin: 0;
+      color: #a7a5a0;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2.4px;
+    }
+    @keyframes boot-knight {
+      0%,
+      3.9% {
+        background: #f7f6f3;
+        box-shadow:
+                inset 0 0 0 4px #1b1c1d,
+                0 0 0 1.5px #f7f6f3;
+      }
+      4% {
+        background: #8a8781;
+        box-shadow: none;
+      }
+      8% {
+        background: #5a5855;
+      }
+      12% {
+        background: #3f3e3c;
+      }
+      16%,
+      100% {
+        background: var(--square);
+      }
+    }
+    /* Without motion: a still board, the knight's first square lit. */
+    @media (prefers-reduced-motion: reduce) {
+      .boot-screen__board i {
+        animation: none;
+      }
+      .boot-screen__board i[data-first] {
+        background: #f7f6f3;
+        box-shadow: inset 0 0 0 4px #1b1c1d;
+      }
+    }
+  </style>
+</head>
+<body>
+<div id="root">
+  <!-- Shown until React draws the app (it replaces everything inside #root). -->
+  <!-- prettier-ignore -->
+  <div class="boot-screen" role="status">
+    <span class="boot-screen__sr">Loading…</span>
+    <div class="boot-screen__board" aria-hidden="true">
+      <i data-first="true" style="--i:0"></i>
+      <i data-dark="true" style="--i:11"></i>
+      <i style="--i:24"></i>
+      <i data-dark="true" style="--i:17"></i>
+      <i style="--i:2"></i>
+      <i data-dark="true" style="--i:21"></i>
+      <i style="--i:16"></i>
+      <i data-dark="true" style="--i:1"></i>
+      <i style="--i:12"></i>
+      <i data-dark="true" style="--i:23"></i>
+      <i style="--i:10"></i>
+      <i data-dark="true" style="--i:7"></i>
+      <i style="--i:22"></i>
+      <i data-dark="true" style="--i:3"></i>
+      <i style="--i:18"></i>
+      <i data-dark="true" style="--i:15"></i>
+      <i style="--i:20"></i>
+      <i data-dark="true" style="--i:5"></i>
+      <i style="--i:8"></i>
+      <i data-dark="true" style="--i:13"></i>
+      <i style="--i:6"></i>
+      <i data-dark="true" style="--i:9"></i>
+      <i style="--i:14"></i>
+      <i data-dark="true" style="--i:19"></i>
+      <i style="--i:4"></i>
+    </div>
+    <p class="boot-screen__label" aria-hidden="true">CHECKMATE™</p>
+  </div>
+</div>
+<script type="module" src="/src/main.tsx"></script>
+</body>
 </html>

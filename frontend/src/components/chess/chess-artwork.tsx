@@ -19,7 +19,13 @@ const assets: Record<ChessArtworkVariant, { src: string; alt: string }> = {
   },
 };
 
-export function ChessArtwork({ variant, className = '' }: { variant: ChessArtworkVariant; className?: string }) {
+export function ChessArtwork({
+  variant,
+  className = '',
+}: {
+  variant: ChessArtworkVariant;
+  className?: string;
+}) {
   const asset = assets[variant];
   return (
     <div className={`chess-art chess-art-${variant} ${className}`.trim()}>

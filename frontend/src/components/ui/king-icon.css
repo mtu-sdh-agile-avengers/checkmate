@@ -1,0 +1,12 @@
+/* A king of one side (king-icon.tsx): lucide draws the outline in `color`; the closed crown and
+   base take `fill`, so white is paper inside and black is solid ink. The cross is open lines:
+   it stays an outline on both. */
+.king-icon {
+    flex: 0 0 auto;
+    display: block;
+    color: #1b1c1d;
+    fill: #fffefa;
+}
+.king-icon[data-color='black'] {
+    fill: #1b1c1d;
+}

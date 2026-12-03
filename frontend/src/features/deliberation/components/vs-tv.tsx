@@ -40,7 +40,18 @@ function nameIn(slot: Slot): string | null {
  * `onConfirm`. Cancel (or Escape) goes back. With `onTimeClassChange`, the cabinet also has a
  * picker for the time class the players are compared in.
  */
-export function VsTv({ findPlayer, initial = null, dropAt, introDone, leaving = false, timeClass, onTimeClassChange, onCancel, onConfirm, onSeatsChange }: {
+export function VsTv({
+  findPlayer,
+  initial = null,
+  dropAt,
+  introDone,
+  leaving = false,
+  timeClass,
+  onTimeClassChange,
+  onCancel,
+  onConfirm,
+  onSeatsChange,
+}: {
   findPlayer: FindPlayer;
   /** Players to start with, already found (coming back to change them). */
   initial?: PlayerPair | null;
@@ -90,7 +101,9 @@ export function VsTv({ findPlayer, initial = null, dropAt, introDone, leaving = 
     if (!introDone) return;
     const timer = setTimeout(() => {
       if (tv.current?.contains(document.activeElement)) return;
-      (inputs.current[0] ?? inputs.current[1] ?? confirmButton.current)?.focus({ preventScroll: true });
+      (inputs.current[0] ?? inputs.current[1] ?? confirmButton.current)?.focus({
+        preventScroll: true,
+      });
     }, afterMotion(focusDelay));
     return () => clearTimeout(timer);
   }, [introDone, focusDelay]);
@@ -131,7 +144,9 @@ export function VsTv({ findPlayer, initial = null, dropAt, introDone, leaving = 
   // After an answer, focus moves on only if the visitor has not gone somewhere else meanwhile.
   function focusIsOn(index: SlotIndex) {
     const active = document.activeElement;
-    return !active || active === document.body || Boolean(sections.current[index]?.contains(active));
+    return (
+      !active || active === document.body || Boolean(sections.current[index]?.contains(active))
+    );
   }
 
   function lookUp(index: SlotIndex, username: string) {
@@ -148,13 +163,17 @@ export function VsTv({ findPlayer, initial = null, dropAt, introDone, leaving = 
             rival && rival.username === player.username
               ? { ...current[index], checking: false, error: sameAsMessage(index) }
               : { input: player.username, player, checking: false, error: null };
-          if (moveOn) pendingFocus.current = next[index].error ? index : rival ? 'confirm' : other(index);
+          if (moveOn)
+            pendingFocus.current = next[index].error ? index : rival ? 'confirm' : other(index);
           return next;
         });
       },
       (error: unknown) => {
         if (requests.current[index] !== request) return;
-        update(index, { checking: false, error: error instanceof Error ? error.message : 'Could not look this player up.' });
+        update(index, {
+          checking: false,
+          error: error instanceof Error ? error.message : 'Could not look this player up.',
+        });
         setConfirming(false);
         if (focusIsOn(index)) pendingFocus.current = index;
       },
@@ -212,12 +231,20 @@ export function VsTv({ findPlayer, initial = null, dropAt, introDone, leaving = 
       data-leaving={leaving || undefined}
       style={dropAt ? ({ '--drop-at': dropAt } as CSSProperties) : undefined}
     >
-      <div className="vs-tv" ref={tv} role="group" aria-labelledby={`${ids}-title`} onKeyDown={onKeyDown}>
+      <div
+        className="vs-tv"
+        ref={tv}
+        role="group"
+        aria-labelledby={`${ids}-title`}
+        onKeyDown={onKeyDown}
+      >
         <div className="vs-tv__cabinet">
           <div className="vs-tv__screen">
             <header className="vs-tv__head vs-tune">
               <span className="vs-tv__eyebrow">03 / Deliberation</span>
-              <h1 id={`${ids}-title`} className="vs-tv__title">Who&apos;s at the table?</h1>
+              <h1 id={`${ids}-title`} className="vs-tv__title">
+                Who&apos;s at the table?
+              </h1>
             </header>
             {([0, 1] as const).map((index) => (
               <PlayerSlot
@@ -240,25 +267,52 @@ export function VsTv({ findPlayer, initial = null, dropAt, introDone, leaving = 
                 }}
               />
             ))}
-            <div className="vs-tv__vs vs-tune" data-state={badge === 'VS' ? 'waiting' : 'ready'} aria-hidden="true">
+            <div
+              className="vs-tv__vs vs-tune"
+              data-state={badge === 'VS' ? 'waiting' : 'ready'}
+              aria-hidden="true"
+            >
               <span>{badge}</span>
             </div>
             <i className="vs-tv__glass" aria-hidden="true" />
           </div>
           <div className="vs-tv__controls">
             <span className="vs-tv__grille" aria-hidden="true" />
-            <p className="vs-tv__hint" role="status">{hint(slots, phase)}</p>
+            <p className="vs-tv__hint" role="status">
+              {hint(slots, phase)}
+            </p>
             {timeClass && onTimeClassChange && (
               <label className="vs-tv__class">
                 <span>Compare in</span>
-                <select value={timeClass} onChange={(event) => onTimeClassChange(event.target.value as TimeClass)} disabled={phase !== 'choosing'}>
-                  {TIME_CLASSES.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                <select
+                  value={timeClass}
+                  onChange={(event) => onTimeClassChange(event.target.value as TimeClass)}
+                  disabled={phase !== 'choosing'}
+                >
+                  {TIME_CLASSES.map(({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
                 </select>
               </label>
             )}
             <div className="vs-tv__keys">
-              <button type="button" className="tv-key" onClick={onCancel} disabled={phase !== 'choosing'}>Cancel</button>
-              <button type="button" className="tv-key tv-key--primary" ref={confirmButton} onClick={confirm} disabled={!canConfirm}>
+              <button
+                type="button"
+                className="tv-key"
+                onClick={onCancel}
+                disabled={phase !== 'choosing'}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="tv-key tv-key--primary"
+                ref={confirmButton}
+                onClick={confirm}
+                disabled={!canConfirm}
+              >
                 Confirm
               </button>
             </div>
@@ -269,7 +323,8 @@ export function VsTv({ findPlayer, initial = null, dropAt, introDone, leaving = 
   );
 }
 
-const sameAsMessage = (index: SlotIndex) => `Player ${index + 1} can't be the same as Player ${index === 0 ? 2 : 1}.`;
+const sameAsMessage = (index: SlotIndex) =>
+  `Player ${index + 1} can't be the same as Player ${index === 0 ? 2 : 1}.`;
 
 /** One line on the cabinet saying what is happening or still needed. */
 function hint(slots: readonly [Slot, Slot], phase: Phase): string {
@@ -282,10 +337,22 @@ function hint(slots: readonly [Slot, Slot], phase: Phase): string {
   if (!first && !second) return 'Enter both players to continue.';
   if (!first) return 'Waiting for Player 1.';
   if (!second) return 'Waiting for Player 2.';
-  return slots.every((slot) => slot.player) ? 'Both players are in. Confirm to compare them.' : 'Press Confirm to look both players up.';
+  return slots.every((slot) => slot.player)
+    ? 'Both players are in. Confirm to compare them.'
+    : 'Press Confirm to look both players up.';
 }
 
-function PlayerSlot({ index, slot, disabled, sectionRef, inputRef, onInput, onBlur, onLock, onUnlock }: {
+function PlayerSlot({
+  index,
+  slot,
+  disabled,
+  sectionRef,
+  inputRef,
+  onInput,
+  onBlur,
+  onLock,
+  onUnlock,
+}: {
   index: SlotIndex;
   slot: Slot;
   disabled: boolean;
@@ -299,7 +366,15 @@ function PlayerSlot({ index, slot, disabled, sectionRef, inputRef, onInput, onBl
   const ids = useId();
   const number = index + 1;
   const { player } = slot;
-  const state = player ? 'locked' : slot.checking ? 'checking' : slot.error ? 'error' : slot.input.trim() ? 'typing' : 'empty';
+  const state = player
+    ? 'locked'
+    : slot.checking
+      ? 'checking'
+      : slot.error
+        ? 'error'
+        : slot.input.trim()
+          ? 'typing'
+          : 'empty';
   return (
     <section
       ref={sectionRef}
@@ -321,7 +396,13 @@ function PlayerSlot({ index, slot, disabled, sectionRef, inputRef, onInput, onBl
             {player.title && <span className="vs-slot__title">{player.title}</span>}
           </strong>
           <span className="vs-slot__link">{player.url.replace(/^https?:\/\/(www\.)?/, '')}</span>
-          <button type="button" className="vs-slot__change" onClick={onUnlock} disabled={disabled} aria-label={`Change Player ${number}`}>
+          <button
+            type="button"
+            className="vs-slot__change"
+            onClick={onUnlock}
+            disabled={disabled}
+            aria-label={`Change Player ${number}`}
+          >
             Change
           </button>
         </div>
@@ -334,7 +415,9 @@ function PlayerSlot({ index, slot, disabled, sectionRef, inputRef, onInput, onBl
             onLock();
           }}
         >
-          <label className="sr-only" htmlFor={`${ids}-input`}>Player {number}: Chess.com username or profile link</label>
+          <label className="sr-only" htmlFor={`${ids}-input`}>
+            Player {number}: Chess.com username or profile link
+          </label>
           <input
             id={`${ids}-input`}
             ref={inputRef}
@@ -357,7 +440,12 @@ function PlayerSlot({ index, slot, disabled, sectionRef, inputRef, onInput, onBl
           </button>
         </form>
       )}
-      <p id={`${ids}-message`} className="vs-slot__message" data-error={slot.error ? true : undefined} role={slot.error ? 'alert' : undefined}>
+      <p
+        id={`${ids}-message`}
+        className="vs-slot__message"
+        data-error={slot.error ? true : undefined}
+        role={slot.error ? 'alert' : undefined}
+      >
         {slot.error ? (
           <>
             <CircleAlert size={15} strokeWidth={2.5} aria-hidden="true" />

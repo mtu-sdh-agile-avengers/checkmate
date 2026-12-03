@@ -1,13 +1,22 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import './move-list.css';
 
 /**
  * The moves so far in standard algebraic notation, numbered in pairs as a score sheet writes
  * them (1. e4 e5 2. Nf3 Nc6). It scrolls by itself to the newest move whenever one is added,
  * and with the keyboard (it takes focus when there is more than fits). `pending` marks the last
- * move as still waiting for the server, which confirms it with the computer's reply.
+ * move as still waiting for the server, which confirms it with the computer's reply. `tools`
+ * go beside the heading (the sound switch).
  */
-export function MoveList({ moves, pending = false }: { moves: readonly string[]; pending?: boolean }) {
+export function MoveList({
+  moves,
+  pending = false,
+  tools,
+}: {
+  moves: readonly string[];
+  pending?: boolean;
+  tools?: ReactNode;
+}) {
   const titleId = useId();
   const list = useRef<HTMLOListElement>(null);
 
@@ -18,12 +27,18 @@ export function MoveList({ moves, pending = false }: { moves: readonly string[];
   }, [moves.length]);
 
   const pairs: [string, string | undefined][] = [];
-  for (let index = 0; index < moves.length; index += 2) pairs.push([moves[index] ?? '', moves[index + 1]]);
+  for (let index = 0; index < moves.length; index += 2)
+    pairs.push([moves[index] ?? '', moves[index + 1]]);
   const last = moves.length - 1;
 
   return (
     <section className="score-sheet" aria-labelledby={titleId}>
-      <h2 id={titleId} className="score-sheet__title">Moves</h2>
+      <div className="score-sheet__head">
+        <h2 id={titleId} className="score-sheet__title">
+          Moves
+        </h2>
+        {tools}
+      </div>
       {moves.length === 0 ? (
         <p className="score-sheet__empty">No moves yet. You play White: your move first.</p>
       ) : (
@@ -33,7 +48,13 @@ export function MoveList({ moves, pending = false }: { moves: readonly string[];
             <li key={pair} className="score-sheet__pair">
               <span className="score-sheet__number">{pair + 1}.</span>
               <Move san={white} latest={pair * 2 === last} pending={pending && pair * 2 === last} />
-              {black !== undefined && <Move san={black} latest={pair * 2 + 1 === last} pending={pending && pair * 2 + 1 === last} />}
+              {black !== undefined && (
+                <Move
+                  san={black}
+                  latest={pair * 2 + 1 === last}
+                  pending={pending && pair * 2 + 1 === last}
+                />
+              )}
             </li>
           ))}
         </ol>
@@ -44,7 +65,12 @@ export function MoveList({ moves, pending = false }: { moves: readonly string[];
 
 function Move({ san, latest, pending }: { san: string; latest: boolean; pending: boolean }) {
   return (
-    <span className="score-sheet__move" data-latest={latest || undefined} data-pending={pending || undefined} aria-current={latest ? 'step' : undefined}>
+    <span
+      className="score-sheet__move"
+      data-latest={latest || undefined}
+      data-pending={pending || undefined}
+      aria-current={latest ? 'step' : undefined}
+    >
       {san}
     </span>
   );

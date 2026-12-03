@@ -26,7 +26,9 @@ describe('toasts', () => {
     expect(result.current.toasts[1]?.closing).toBe(false);
 
     act(() => vi.advanceTimersByTime(200)); // 3s: gone
-    expect(result.current.toasts.map((toast) => toast.message)).toEqual(['Check! Your king is in check.']);
+    expect(result.current.toasts.map((toast) => toast.message)).toEqual([
+      'Check! Your king is in check.',
+    ]);
     act(() => vi.advanceTimersByTime(1000));
     expect(result.current.toasts).toEqual([]);
   });
@@ -36,7 +38,12 @@ describe('toasts', () => {
     act(() => {
       for (const message of ['one', 'two', 'three', 'four', 'five']) result.current.show(message);
     });
-    expect(result.current.toasts.map((toast) => toast.message)).toEqual(['two', 'three', 'four', 'five']);
+    expect(result.current.toasts.map((toast) => toast.message)).toEqual([
+      'two',
+      'three',
+      'four',
+      'five',
+    ]);
 
     act(() => result.current.clear());
     expect(result.current.toasts).toEqual([]);

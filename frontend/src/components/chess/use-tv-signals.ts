@@ -9,10 +9,14 @@ export const STATIC_TICKS = [18, 42] as const;
 export const PICTURE_TICKS = [7, 13] as const;
 const CHANNELS = 9;
 
-const between = ([low, high]: readonly [number, number]) => low + Math.floor(Math.random() * (high - low + 1));
-const allStatic = (count: number): TvSignal[] => Array.from({ length: count }, (_, index) => ({
-  active: false, content: index % CHANNELS, revision: 0,
-}));
+const between = ([low, high]: readonly [number, number]) =>
+  low + Math.floor(Math.random() * (high - low + 1));
+const allStatic = (count: number): TvSignal[] =>
+  Array.from({ length: count }, (_, index) => ({
+    active: false,
+    content: index % CHANNELS,
+    revision: 0,
+  }));
 
 /** Every set runs its own static -> picture -> static loop, so the stage flickers
  * irregularly: about a quarter of the screens carry a picture at any moment.
@@ -67,7 +71,9 @@ export function useTvSignals(paused: boolean, count: number): TvSignal[] {
       if (paused || document.hidden || count === 0) return;
       if (remaining.current.length !== count) {
         // Spread the first reveals out so the sets never change in unison.
-        remaining.current = current.current.map(signal => signal.active ? between(PICTURE_TICKS) : 2 + Math.floor(Math.random() * 29));
+        remaining.current = current.current.map((signal) =>
+          signal.active ? between(PICTURE_TICKS) : 2 + Math.floor(Math.random() * 29),
+        );
       }
       timer = setInterval(tick, TICK_MS);
     }

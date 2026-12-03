@@ -1,0 +1,431 @@
+/* Overall channel: a verdict, the career in four figures, the table of time classes with the
+   puzzles under it, and the rating by month. Same ink and paper as the other channels; px sizes
+   are the narrow set, container units (cqh) the wide one, as in stats-tv.css. */
+
+/* --- Verdict: an ink chip, as on the Recent channel, and a note under it ---------------- */
+.career-verdict {
+    display: grid;
+    gap: 4px;
+}
+.career-verdict p {
+    margin: 0;
+}
+.career-verdict__chip {
+    font-size: 13px;
+    line-height: 1.75; /* room for the chip's padding between wrapped lines */
+}
+.career-verdict__chip mark {
+    padding: 2px 7px;
+    border-radius: 3px;
+    background: #1b1c1d;
+    color: #f7f6f3;
+    font-style: italic;
+    font-weight: 700;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+.career-verdict__note {
+    font-size: 12px;
+    color: var(--tv-soft, #55514a);
+}
+
+/* --- Career in four figures: the same paper cards as the opponents panel ----------------- */
+.career-figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+.career-figures > div {
+    padding: 7px 10px 8px;
+    border-radius: 6px;
+    background: #f1eee7;
+}
+.career-figures dt {
+    font-size: 11px;
+    color: var(--tv-label, #45423c);
+}
+.career-figures dd {
+    display: grid;
+    margin: 2px 0 0;
+}
+.career-figures b {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    font-variant-numeric: tabular-nums;
+}
+.career-figures small {
+    font-size: 11px;
+    color: var(--tv-soft, #55514a);
+}
+
+/* --- Career table: one row per time class --------------------------------------------- */
+.stats-tv .career-panel {
+    flex: 0 0 auto;
+    padding: 4px 14px 8px;
+}
+.career-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+}
+.career-table th,
+.career-table td {
+    padding: 8px 14px 8px 0;
+    text-align: left;
+    vertical-align: middle;
+}
+.career-table thead th {
+    font-size: 11.5px;
+    font-weight: 760;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--tv-label, #45423c);
+}
+/* Column widths: the rating (with its bar) and the results take the room. */
+.career-table thead th:nth-child(1) { width: 15%; }
+.career-table thead th:nth-child(2) { width: 27%; }
+.career-table thead th:nth-child(3) { width: 14%; }
+.career-table thead th:nth-child(5) { width: 24%; }
+.career-table__key {
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+}
+.career-table tbody tr {
+    border-top: 1px solid var(--tv-rule, #d4d0c7);
+}
+.career-table tbody th button {
+    margin-left: 10px;
+    padding: 2px 0;
+    border: 0;
+    border-bottom: 1.5px solid transparent;
+    background: none;
+    color: inherit;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
+.career-table tbody th button:hover {
+    border-bottom-color: currentColor;
+}
+.career-table tbody th button:focus-visible {
+    outline: 3px solid #80796d;
+    outline-offset: 2px;
+}
+/* A second line under a cell's main value, in small soft type. */
+.career-table__note {
+    display: block;
+    margin-top: 2px;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--tv-soft, #55514a);
+}
+.career-table tbody th .career-table__note {
+    margin-left: 10px;
+}
+.career-table__note b {
+    color: #1b1c1d;
+    font-weight: 700;
+}
+
+/* The rating, and its bar on the scale every row shares, with a tick at the peak. */
+.career-table__rating {
+    display: grid;
+    grid-template-columns: 3.6em minmax(0, 1fr);
+    align-items: center;
+    column-gap: 10px;
+}
+.career-table__rating > b {
+    font-size: 1.2em;
+    font-weight: 830;
+}
+.career-table__rating .career-table__note {
+    grid-column: 1 / -1;
+}
+.rating-ladder {
+    position: relative;
+    height: 11px;
+}
+.rating-ladder::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    border-top: 1px solid #d4d0c7; /* a border: always one whole pixel (see the opponents axis) */
+}
+.rating-ladder__now {
+    position: absolute;
+    left: 0;
+    top: 3px;
+    height: 5px;
+    border-radius: 3px;
+    background: #1b1c1d;
+}
+/* A border, not a 2px background: a border's width is whole device pixels, so the tick is
+   equally thick in every row wherever its % position falls (see the line above). */
+.rating-ladder__peak {
+    position: absolute;
+    top: 0;
+    width: 0;
+    height: 11px;
+    margin-left: -1px;
+    border-left: 2px solid #77736b;
+}
+
+.career-table__peak {
+    display: grid;
+}
+.career-table__peak b {
+    font-weight: 700;
+}
+.career-table__peak a,
+.career-table__peak small {
+    font-size: 11px;
+    color: var(--tv-soft, #55514a);
+}
+.career-table__peak a {
+    text-underline-offset: 2px;
+}
+.career-table__peak a:hover {
+    color: #1b1c1d;
+}
+.career-table__results {
+    position: relative; /* the hover card is placed in it */
+    display: grid;
+}
+/* The day of the peak: the charts' ink card above "x years ago", on hover or keyboard focus. */
+.career-table__when {
+    position: relative;
+    justify-self: start;
+}
+.career-table__when .chart-tooltip {
+    visibility: hidden;
+}
+.career-table__when:hover .chart-tooltip,
+.career-table__when:focus-within .chart-tooltip {
+    visibility: visible;
+}
+
+/* Games: a bar against the most played time class. */
+.career-table__share {
+    position: relative;
+    display: block;
+    height: 6px;
+    border-radius: 3px;
+    background: #ebe8e1;
+}
+.career-table__share i {
+    position: absolute;
+    inset: 0 auto 0 0;
+    border-radius: 3px;
+    background: #9a9a98;
+}
+
+.career-table__results {
+    display: grid;
+}
+.career-table__results .outcome-bar {
+    height: 6px;
+}
+
+/* --- Career in four figures: white cards, like the panels under them ------------------- */
+.career-figures > div {
+    padding: 7px 10px 8px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface); /* #fffefa — was #f1eee7, grey on grey */
+}
+.career-figures dt {
+    font-size: 11px;
+    color: #3a3833; /* a step darker than --tv-label: 11px needs the contrast */
+}
+
+/* --- Rating by month ------------------------------------------------------------------------ */
+/* Never squeezed below a readable chart: the channel scrolls instead. */
+/* The heading row: title and what is shown on the left, the range switch, the latest rating. */
+.monthly-chart__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    /* The same room between the subtitle and the plot as on the Recent chart, whose heading is
+   taller by the change badge under its rating. */
+    margin-bottom: 26px;
+}
+.monthly-chart__head > div:first-child {
+    flex: 1;
+    min-width: 0;
+}
+.monthly-chart__head h3 {
+    margin: 0 0 2px;
+    font-size: 15px;
+}
+.monthly-chart__head p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--tv-soft, #55514a);
+}
+.monthly-chart__now {
+    font-size: 22px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+/* The figures under the chart: one line instead of a four-column block. */
+.year-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+}
+
+/* --- Puzzles: one line under the table ----------------------------------------------------- */
+.career-puzzles {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    margin: 0;
+    padding: 8px 0 0 10px;
+    border-top: 1px solid var(--tv-rule, #d4d0c7);
+    font-size: 12.5px;
+    color: var(--tv-soft, #55514a);
+}
+.career-puzzles__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11.5px;
+    font-weight: 760;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--tv-label, #45423c);
+}
+.career-puzzles__label svg {
+    align-self: center;
+}
+.career-puzzles b {
+    color: #1b1c1d;
+    font-size: 1.15em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* --- Rating by month --------------------------------------------------------------------- */
+/* Never squeezed below a readable chart: on a short set the channel scrolls instead. */
+.stats-tv .overall-chart {
+    min-height: 210px;
+}
+.monthly-chart {
+    position: relative;
+    transition: opacity 0.2s;
+}
+.monthly-chart[aria-busy='true'] {
+    opacity: 0.6;
+}
+/* The year shown, with arrows to step through: in the chart's heading row, left of the totals. */
+.monthly-chart__years {
+    position: absolute;
+    top: 0;
+    right: 110px; /* clear of the latest rating and the change badge on the right */
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--tv-soft, #55514a);
+}
+.monthly-chart__years .tv-button {
+    display: inline-grid;
+    place-items: center;
+    padding: 3px 6px;
+}
+
+/* The shown year in four figures, under the chart. */
+.year-figures {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin: 8px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--tv-rule, #d4d0c7);
+}
+.year-figures dt {
+    font-size: 11px;
+    color: var(--tv-label, #45423c);
+}
+.year-figures dd {
+    margin: 2px 0 0;
+}
+.year-figures b {
+    font-size: 15px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.year-figures small {
+    font-size: 11px;
+    color: var(--tv-soft, #55514a);
+}
+
+@media (max-width: 900px) {
+    .career-table thead th:nth-child(4),
+    .career-table tbody td:nth-child(4) {
+        display: none; /* the share of games: the first to go on a narrow set */
+    }
+    .monthly-chart__years {
+        position: static;
+        margin-bottom: 6px;
+    }
+    .year-figures {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 901px) {
+    .stats-tv .career-panel {
+        padding: 0.4cqh 1.9cqh 1cqh;
+    }
+    .career-table {
+        font-size: clamp(12px, 2.1cqh, 15px);
+    }
+    .career-table th,
+    .career-table td {
+        padding-block: 0.9cqh;
+    }
+    .career-table thead th {
+        font-size: clamp(11px, 1.8cqh, 13px);
+    }
+    .career-figures b {
+        font-size: clamp(17px, 3cqh, 22px);
+    }
+    /* The page is as tall as it needs: the chart keeps its own height (career-chart.css) and the
+         channel scrolls, instead of the chart being squeezed into what the table leaves. */
+    .stats-tv .statistics-page.overall-page {
+        height: auto;
+        /* room under the last panel, so it does not touch the bottom of the screen */
+        padding-bottom: 3cqh;
+    }
+    .stats-tv .overall-page .overall-chart {
+        flex: 0 0 auto;
+    }
+    .monthly-chart__head {
+        margin-bottom: 4cqh;
+    }
+    .monthly-chart__head h3 {
+        font-size: clamp(13.5px, 2.6cqh, 18px);
+    }
+    .monthly-chart__head p {
+        font-size: clamp(11.5px, 1.95cqh, 13.5px);
+    }
+    .monthly-chart__now {
+        font-size: clamp(17px, 3.3cqh, 25px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .monthly-chart {
+        transition: none;
+    }
+}

@@ -1,8 +1,19 @@
 import { useMutation } from '@tanstack/react-query';
 import { useMemo, useRef, useState } from 'react';
-import { playComputerMove, type ComputerGameState, type PlayMoveInput } from '@/features/play-computer/api/play-move';
+import {
+  playComputerMove,
+  type ComputerGameState,
+  type PlayMoveInput,
+} from '@/features/play-computer/api/play-move';
 import type { DifficultyId } from '@/features/play-computer/config/difficulty-levels';
-import { applyUci, inCheck, kingSquare, parseFen, sanFor, toFen } from '@/features/play-computer/utils/chess-rules';
+import {
+  applyUci,
+  inCheck,
+  kingSquare,
+  parseFen,
+  sanFor,
+  toFen,
+} from '@/features/play-computer/utils/chess-rules';
 import { readResult } from '@/features/play-computer/utils/game-result';
 import { positionKey } from '@/features/play-computer/utils/game-stats';
 import { afterMotion } from '@/utils/motion';
@@ -38,6 +49,7 @@ const pause = (ms: number) =>
  *   that brings a position back the third time, the game ends there, and the computer's reply
  *   (the server has played it already) is never shown;
  * - `result` says how the game ended (you win, you lose or a draw, and why), null until then;
+ * - `start(level?)` sets up a new game (at another level than the hook's, if given);
  * - `retry()` sends the last request again after it failed (the engine was busy or down, the
  *   server unreachable), whether that was starting the game or a move;
  * - `startedAt`, for the clock on the statistics TV.
@@ -111,13 +123,25 @@ export function useComputerGame(level: DifficultyId) {
 
   const position = useMemo(() => (game ? parseFen(game.fen) : null), [game]);
   // The position shown: the server's, or after the player's move while it is being answered.
-  const shown = useMemo(() => (position && pending ? applyUci(position, pending) : position), [position, pending]);
+  const shown = useMemo(
+    () => (position && pending ? applyUci(position, pending) : position),
+    [position, pending],
+  );
   const shownMoves = useMemo(() => (pending ? [...moves, pending] : moves), [moves, pending]);
   const shownHistory = useMemo(
-    () => (position && pending && game ? [...history, sanFor(position, pending, game.legalMoves)] : history),
+    () =>
+      position && pending && game
+        ? [...history, sanFor(position, pending, game.legalMoves)]
+        : history,
     [history, position, pending, game],
   );
-  const check = pending ? (shown && inCheck(shown, shown.turn) ? shown.turn : null) : game?.check ? game.turn : null;
+  const check = pending
+    ? shown && inCheck(shown, shown.turn)
+      ? shown.turn
+      : null
+    : game?.check
+      ? game.turn
+      : null;
   const repetition = repeated && game !== null && game.status === 'playing';
   // The same object for as long as the game stays over, so the view can tell when it ends.
   const result = useMemo(() => readResult(game, repetition), [game, repetition]);
@@ -140,7 +164,8 @@ export function useComputerGame(level: DifficultyId) {
     /** The game has ended: checkmate, stalemate, a draw, or a draw by repetition. */
     over: result !== null,
     startedAt,
-    start: () => {
+    /** A new game, at `at` when the level is changing in the same click (state not set yet). */
+    start: (at: DifficultyId = level) => {
       round.current += 1;
       setGame(null);
       setHistory([]);
@@ -150,7 +175,7 @@ export function useComputerGame(level: DifficultyId) {
       setRepeated(false);
       setStartedAt(Date.now());
       mutation.reset();
-      mutation.mutate({ level, round: round.current });
+      mutation.mutate({ level: at, round: round.current });
     },
     play: (move: string) => {
       if (!game || mutation.isPending || repetition) return;

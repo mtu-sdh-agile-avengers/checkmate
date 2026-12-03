@@ -19,7 +19,10 @@ export function checkPlayer(input: string, slot: SlotIndex, other: string | null
     return { ok: false, error: error instanceof Error ? error.message : 'Check the username.' };
   }
   if (other !== null && other === username) {
-    return { ok: false, error: `Player ${slot + 1} can't be the same as Player ${slot === 0 ? 2 : 1}.` };
+    return {
+      ok: false,
+      error: `Player ${slot + 1} can't be the same as Player ${slot === 0 ? 2 : 1}.`,
+    };
   }
   return { ok: true, username };
 }

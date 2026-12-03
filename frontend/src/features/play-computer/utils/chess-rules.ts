@@ -23,12 +23,54 @@ export type Position = {
 };
 
 const FILES = 'abcdefgh';
-const KINDS: Record<string, PieceKind> = { p: 'pawn', n: 'knight', b: 'bishop', r: 'rook', q: 'queen', k: 'king' };
-const LETTERS: Record<PieceKind, string> = { pawn: 'p', knight: 'n', bishop: 'b', rook: 'r', queen: 'q', king: 'k' };
-const KNIGHT_STEPS = [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]] as const;
-const KING_STEPS = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]] as const;
-const STRAIGHT = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
-const DIAGONAL = [[1, 1], [1, -1], [-1, 1], [-1, -1]] as const;
+const KINDS: Record<string, PieceKind> = {
+  p: 'pawn',
+  n: 'knight',
+  b: 'bishop',
+  r: 'rook',
+  q: 'queen',
+  k: 'king',
+};
+const LETTERS: Record<PieceKind, string> = {
+  pawn: 'p',
+  knight: 'n',
+  bishop: 'b',
+  rook: 'r',
+  queen: 'q',
+  king: 'k',
+};
+const KNIGHT_STEPS = [
+  [1, 2],
+  [2, 1],
+  [2, -1],
+  [1, -2],
+  [-1, -2],
+  [-2, -1],
+  [-2, 1],
+  [-1, 2],
+] as const;
+const KING_STEPS = [
+  [1, 0],
+  [1, 1],
+  [0, 1],
+  [-1, 1],
+  [-1, 0],
+  [-1, -1],
+  [0, -1],
+  [1, -1],
+] as const;
+const STRAIGHT = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+const DIAGONAL = [
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+] as const;
 
 const fileOf = (square: string) => FILES.indexOf(square.charAt(0));
 const rankOf = (square: string) => Number(square.charAt(1)) - 1;
@@ -39,14 +81,22 @@ export const opposite = (side: Side): Side => (side === 'white' ? 'black' : 'whi
 
 /** Reads a FEN, e.g. "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq e3 0 1". */
 export function parseFen(fen: string): Position {
-  const [placement = '', turn = 'w', castling = '-', enPassant = '-', halfmove = '0', fullmove = '1'] = fen.split(' ');
+  const [
+    placement = '',
+    turn = 'w',
+    castling = '-',
+    enPassant = '-',
+    halfmove = '0',
+    fullmove = '1',
+  ] = fen.split(' ');
   const board = new Map<string, Piece>();
   placement.split('/').forEach((row, index) => {
     let file = 0;
     for (const char of row) {
       const kind = KINDS[char.toLowerCase()];
       const square = squareAt(file, 7 - index);
-      if (kind && square) board.set(square, { kind, side: char === char.toUpperCase() ? 'white' : 'black' });
+      if (kind && square)
+        board.set(square, { kind, side: char === char.toUpperCase() ? 'white' : 'black' });
       file += kind ? 1 : Number(char) || 0;
     }
   });
@@ -88,7 +138,8 @@ export function isAttacked(board: ReadonlyMap<string, Piece>, square: string, by
   const file = fileOf(square);
   const rank = rankOf(square);
   const at = (df: number, dr: number) => board.get(squareAt(file + df, rank + dr) ?? '');
-  const is = (piece: Piece | undefined, ...kinds: PieceKind[]) => piece?.side === by && kinds.includes(piece.kind);
+  const is = (piece: Piece | undefined, ...kinds: PieceKind[]) =>
+    piece?.side === by && kinds.includes(piece.kind);
 
   // A pawn attacks diagonally forward: a white pawn from the rank below, a black one from above.
   const behind = by === 'white' ? -1 : 1;
@@ -110,7 +161,8 @@ export function isAttacked(board: ReadonlyMap<string, Piece>, square: string, by
 
 /** The square of `side`'s king (null if it is not on the board). */
 export function kingSquare(board: ReadonlyMap<string, Piece>, side: Side): string | null {
-  for (const [square, piece] of board) if (piece.kind === 'king' && piece.side === side) return square;
+  for (const [square, piece] of board)
+    if (piece.kind === 'king' && piece.side === side) return square;
   return null;
 }
 
@@ -138,7 +190,8 @@ export function applyUci(position: Position, uci: string): Position {
   if (enPassant) board.delete(`${to.charAt(0)}${from.charAt(1)}`);
   if (piece.kind === 'king' && Math.abs(fileOf(to) - fileOf(from)) === 2) {
     const rank = from.charAt(1);
-    const [rookFrom, rookTo] = to.charAt(0) === 'g' ? [`h${rank}`, `f${rank}`] : [`a${rank}`, `d${rank}`];
+    const [rookFrom, rookTo] =
+      to.charAt(0) === 'g' ? [`h${rank}`, `f${rank}`] : [`a${rank}`, `d${rank}`];
     const rook = board.get(rookFrom);
     if (rook) {
       board.delete(rookFrom);
@@ -187,12 +240,16 @@ export function sanFor(position: Position, uci: string, legalMoves: readonly str
     const promotion = KINDS[uci.charAt(4)];
     san = `${capture ? `${from.charAt(0)}x` : ''}${to}${promotion ? `=${LETTERS[promotion].toUpperCase()}` : ''}`;
   } else {
-    const rivals = [...new Set(legalMoves.filter((move) => move.slice(2, 4) === to).map((move) => move.slice(0, 2)))]
-      .filter((square) => square !== from && position.board.get(square)?.kind === piece.kind);
+    const rivals = [
+      ...new Set(
+        legalMoves.filter((move) => move.slice(2, 4) === to).map((move) => move.slice(0, 2)),
+      ),
+    ].filter((square) => square !== from && position.board.get(square)?.kind === piece.kind);
     let apart = '';
     if (rivals.length > 0) {
       if (!rivals.some((square) => square.charAt(0) === from.charAt(0))) apart = from.charAt(0);
-      else if (!rivals.some((square) => square.charAt(1) === from.charAt(1))) apart = from.charAt(1);
+      else if (!rivals.some((square) => square.charAt(1) === from.charAt(1)))
+        apart = from.charAt(1);
       else apart = from;
     }
     san = `${LETTERS[piece.kind].toUpperCase()}${apart}${position.board.has(to) ? 'x' : ''}${to}`;
@@ -243,12 +300,21 @@ export function explainIllegal(position: Position, from: string, to: string): st
   let castling = false;
   switch (piece.kind) {
     case 'knight':
-      if (!((Math.abs(df) === 1 && Math.abs(dr) === 2) || (Math.abs(df) === 2 && Math.abs(dr) === 1))) return HOW_IT_MOVES.knight;
+      if (!(
+        (Math.abs(df) === 1 && Math.abs(dr) === 2) ||
+        (Math.abs(df) === 2 && Math.abs(dr) === 1)
+      ))
+        return HOW_IT_MOVES.knight;
       break;
     case 'bishop':
     case 'rook':
     case 'queen': {
-      const fits = piece.kind === 'bishop' ? diagonal : piece.kind === 'rook' ? straight : diagonal || straight;
+      const fits =
+        piece.kind === 'bishop'
+          ? diagonal
+          : piece.kind === 'rook'
+            ? straight
+            : diagonal || straight;
       if (!fits) return HOW_IT_MOVES[piece.kind];
       if (!pathClear(position.board, from, to)) return blocked;
       break;
@@ -259,9 +325,11 @@ export function explainIllegal(position: Position, from: string, to: string): st
       if (df === 0 && dr === forward) {
         if (target) return 'A pawn can’t take straight ahead: it takes diagonally.';
       } else if (df === 0 && dr === 2 * forward && rankOf(from) === home) {
-        if (target || !pathClear(position.board, from, to)) return 'Something is in the pawn’s way.';
+        if (target || !pathClear(position.board, from, to))
+          return 'Something is in the pawn’s way.';
       } else if (Math.abs(df) === 1 && dr === forward) {
-        if (!target && to !== position.enPassant) return 'A pawn only moves diagonally to take a piece.';
+        if (!target && to !== position.enPassant)
+          return 'A pawn only moves diagonally to take a piece.';
       } else {
         return HOW_IT_MOVES.pawn;
       }
@@ -277,7 +345,11 @@ export function explainIllegal(position: Position, from: string, to: string): st
           return 'You can’t castle that way any more: your king or that rook has moved.';
         }
         const rank = from.charAt(1);
-        if ((kingside ? ['f', 'g'] : ['b', 'c', 'd']).some((file) => position.board.has(`${file}${rank}`))) {
+        if (
+          (kingside ? ['f', 'g'] : ['b', 'c', 'd']).some((file) =>
+            position.board.has(`${file}${rank}`),
+          )
+        ) {
           return 'To castle, the squares between your king and the rook must be empty.';
         }
       }
@@ -291,10 +363,14 @@ export function explainIllegal(position: Position, from: string, to: string): st
     if (inCheck(position, piece.side)) return 'You can’t castle out of check.';
     return 'Your king can’t castle through or into check.';
   }
-  const after = applyUci(position, `${from}${to}${piece.kind === 'pawn' && (to.charAt(1) === '8' || to.charAt(1) === '1') ? 'q' : ''}`);
+  const after = applyUci(
+    position,
+    `${from}${to}${piece.kind === 'pawn' && (to.charAt(1) === '8' || to.charAt(1) === '1') ? 'q' : ''}`,
+  );
   const king = kingSquare(after.board, piece.side);
   if (king !== null && isAttacked(after.board, king, enemy)) {
-    if (inCheck(position, piece.side)) return 'Your king is in check, and that move doesn’t get it out.';
+    if (inCheck(position, piece.side))
+      return 'Your king is in check, and that move doesn’t get it out.';
     if (piece.kind === 'king') return 'Your king would be in check.';
     return `Your king would be in check: that ${piece.kind} is pinned.`;
   }

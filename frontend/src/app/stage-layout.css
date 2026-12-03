@@ -12,71 +12,187 @@
      props whip out past the left edge.
    - To the top-down views (In-Game Chess at /play, Deliberation), the camera cranes up and
      tips down onto the table, the stage fading as it goes: see the end of this file. */
-.main-content:has(> .stage-screen) { display: flex; flex-direction: column; width: 100%; max-width: none; padding: 0; }
+.main-content:has(> .stage-screen) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+}
 .stage-screen {
-  --cam-time: .7s; --cam-ease: cubic-bezier(.65, 0, .35, 1);
-  --table-w: min(720px, 100cqw - 340px); --seat-x: clamp(120px, 11cqw, 190px);
-  --cam-shift: 0px; --cam-yaw: 0deg;
+  --cam-time: 0.7s;
+  --cam-ease: cubic-bezier(0.65, 0, 0.35, 1);
+  --table-w: min(720px, 100cqw - 340px);
+  --seat-x: clamp(120px, 11cqw, 190px);
+  --cam-shift: 0px;
+  --cam-yaw: 0deg;
   /* clip, not hidden: the camera moves push layers past the edges, and a hidden overflow
      could still be scrolled (a focus change did it); clip can never scroll. */
-  position: relative; isolation: isolate; overflow: clip; flex: 1; container-type: inline-size;
-  display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  flex: 1;
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
   min-height: max(600px, calc(100svh - 53px));
   padding: clamp(16px, 3vh, 40px) 0 clamp(40px, 8.5vh, 84px);
-  background: #0b0b0c; color: var(--paper);
+  background: #0b0b0c;
+  color: var(--paper);
 }
 /* 51px: from the table's right edge to the middle of the chair. */
-.stage-screen[data-view='player'] { --cam-shift: calc(var(--seat-x) - 50cqw - var(--table-w) / 2 - 51px); --cam-yaw: 3deg; }
+.stage-screen[data-view='player'] {
+  --cam-shift: calc(var(--seat-x) - 50cqw - var(--table-w) / 2 - 51px);
+  --cam-yaw: 3deg;
+}
 
 /* --- Player view --------------------------------------------------------- */
 .stage-back {
-  position: absolute; z-index: 7; top: 14px; left: clamp(14px, 2.2vw, 30px);
-  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px 10px 12px;
-  border: 1px solid rgb(247 246 243 / .4); border-radius: 11px; background: rgb(12 12 13 / .7); color: #f1eee7;
-  font-weight: 640; text-decoration: none; transition: background .16s, color .16s;
+  position: absolute;
+  z-index: 7;
+  top: 14px;
+  left: clamp(14px, 2.2vw, 30px);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px 10px 12px;
+  border: 1px solid rgb(247 246 243 / 0.4);
+  border-radius: 11px;
+  background: rgb(12 12 13 / 0.7);
+  color: #f1eee7;
+  font-weight: 640;
+  text-decoration: none;
+  transition:
+    background 0.16s,
+    color 0.16s;
   /* On-screen control, not part of the set: it drops in from above the frame. */
-  animation: stage-back-in .45s var(--cam-ease) .25s both;
+  animation: stage-back-in 0.45s var(--cam-ease) 0.25s both;
 }
-.stage-back:hover { background: var(--surface); color: var(--ink); }
-.stage-back:focus-visible { outline: 3px solid #f7f6f3; outline-offset: 3px; }
+.stage-back:hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+.stage-back:focus-visible {
+  outline: 3px solid #f7f6f3;
+  outline-offset: 3px;
+}
 /* The television stands on the floor line of the table set, to the right of the seat. It is
    further along the stage, beyond the right edge, and the pan brings it into frame. */
 .player-set {
-  position: absolute; z-index: 3; top: 70px; bottom: clamp(40px, 8.5vh, 84px);
-  left: calc(var(--seat-x) + 108px); right: clamp(14px, 2.2vw, 30px);
-  display: flex; flex-direction: column; justify-content: flex-end; min-height: 0;
+  position: absolute;
+  z-index: 3;
+  top: 70px;
+  bottom: clamp(40px, 8.5vh, 84px);
+  left: calc(var(--seat-x) + 108px);
+  right: clamp(14px, 2.2vw, 30px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 0;
   animation: player-set-in var(--cam-time) var(--cam-ease) both;
 }
-.player-set .stats-tv { max-width: 1240px; max-height: 820px; }
+.player-set .stats-tv {
+  max-width: 1240px;
+  max-height: 820px;
+}
 /* Going back, the pan reverses: the set slides out past the right edge and the button lifts away. */
-.player-view[data-leaving] .player-set { animation-name: player-set-out; }
-.player-view[data-leaving] .stage-back { animation: stage-back-out .3s var(--cam-ease) both; }
-.player-set h1:focus { outline: none; }
-@keyframes player-set-in { from { transform: translateX(100cqw); } to { transform: none; } }
-@keyframes player-set-out { from { transform: none; } to { transform: translateX(100cqw); } }
-@keyframes stage-back-in { from { transform: translateY(calc(-100% - 20px)); } to { transform: none; } }
-@keyframes stage-back-out { from { transform: none; } to { transform: translateY(calc(-100% - 20px)); } }
+.player-view[data-leaving] .player-set {
+  animation-name: player-set-out;
+}
+.player-view[data-leaving] .stage-back {
+  animation: stage-back-out 0.3s var(--cam-ease) both;
+}
+.player-set h1:focus {
+  outline: none;
+}
+@keyframes player-set-in {
+  from {
+    transform: translateX(100cqw);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes player-set-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateX(100cqw);
+  }
+}
+@keyframes stage-back-in {
+  from {
+    transform: translateY(calc(-100% - 20px));
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes stage-back-out {
+  from {
+    transform: none;
+  }
+  to {
+    transform: translateY(calc(-100% - 20px));
+  }
+}
 
 /* Narrow screens: no room for a tracking shot beside the table. The table set steps aside and
    the television takes the stage as one scrolling column, still panning in from the right. */
 @media (max-width: 900px) {
-  .stage-screen { --table-w: min(620px, 100cqw - 28px); }
-  .stage-screen[data-view='player'] { --cam-shift: -30cqw; justify-content: flex-start; padding: 70px 0 104px; }
-  .stage-screen[data-view='player'] > .table-set { display: none; }
-  .player-set { position: relative; z-index: 3; inset: auto; width: min(680px, 100% - 28px); }
-  .player-view[data-leaving] .player-set { position: absolute; top: 70px; left: 14px; }
-  .player-set .stats-tv { max-height: none; }
+  .stage-screen {
+    --table-w: min(620px, 100cqw - 28px);
+  }
+  .stage-screen[data-view='player'] {
+    --cam-shift: -30cqw;
+    justify-content: flex-start;
+    padding: 70px 0 104px;
+  }
+  .stage-screen[data-view='player'] > .table-set {
+    display: none;
+  }
+  .player-set {
+    position: relative;
+    z-index: 3;
+    inset: auto;
+    width: min(680px, 100% - 28px);
+  }
+  /* Leaving, it is out of the flow, held where it was on screen as it pans away, however the
+     page's scroll changes (player-view.tsx sets the place it had in the column). */
+  .player-view[data-leaving] .player-set {
+    position: absolute;
+    top: var(--leave-top, 70px);
+    left: var(--leave-left, 14px);
+    width: var(--leave-width, min(680px, 100% - 28px));
+  }
+  .player-set .stats-tv {
+    max-height: none;
+  }
 }
 @media (max-width: 700px) {
-  .stage-screen { min-height: max(520px, calc(100svh - 86px)); justify-content: flex-start; padding: 64px 0 104px; }
+  .stage-screen {
+    min-height: max(520px, calc(100svh - 86px));
+    justify-content: flex-start;
+    padding: 64px 0 104px;
+  }
 }
 
 /* --- Camera transitions of the 3D stage layers ------------------------------------
    Each layer moves by its own translate and keeps its own z-index, so the table set still
    sits between them throughout. Player view: the footlight props are nearest the lens, so
    in the pan they whip past it and out of frame (they would cross the television). */
-.stage-screen .chess-stage__art > div { transition: translate var(--cam-time) var(--cam-ease), visibility 0s; }
-.stage-screen[data-view='player'] .chess-stage__art > .stage-view--front { translate: -72cqw 0; }
+.stage-screen .chess-stage__art > div {
+  transition:
+    translate var(--cam-time) var(--cam-ease),
+    visibility 0s;
+}
+.stage-screen[data-view='player'] .chess-stage__art > .stage-view--front {
+  translate: -72cqw 0;
+}
 
 /* --- Top-down views: In-Game Chess and Deliberation ---------------------------
    The camera cranes up and tips down. Everything in the side view rises out of frame and
@@ -98,21 +214,47 @@
    Every one of these transitions hangs off data-return, which outlasts them all, so none is
    cut short (a cut transition jumps to its end: a pop at the end of the move). Narrow
    screens and reduced motion: see below. */
-.stage-screen { --topdown-ease: cubic-bezier(.65, 0, .2, 1); }
-.stage-screen:is([data-view='computer'], [data-view='deliberation']) .chess-stage__art > div {
-  opacity: 0; translate: 0 -14%; scale: 1.2; visibility: hidden;
-  transition: opacity .55s var(--topdown-ease), translate 1s var(--topdown-ease), scale 1s var(--topdown-ease), visibility 0s 1s;
+.stage-screen {
+  --topdown-ease: cubic-bezier(0.65, 0, 0.2, 1);
 }
-.stage-screen:is([data-view='computer'], [data-view='deliberation']) .chess-stage figcaption { visibility: hidden; }
+.stage-screen:is([data-view='computer'], [data-view='deliberation']) .chess-stage__art > div {
+  opacity: 0;
+  translate: 0 -14%;
+  scale: 1.2;
+  visibility: hidden;
+  transition:
+    opacity 0.55s var(--topdown-ease),
+    translate 1s var(--topdown-ease),
+    scale 1s var(--topdown-ease),
+    visibility 0s 1s;
+}
+.stage-screen:is([data-view='computer'], [data-view='deliberation']) .chess-stage figcaption {
+  visibility: hidden;
+}
 .stage-screen:is([data-view='computer'], [data-view='deliberation']) > .table-set {
-  opacity: 0; translate: 0 18%; scale: 1.25; visibility: hidden;
-  transition: translate .9s var(--topdown-ease), scale .9s var(--topdown-ease), opacity .45s ease-in, visibility 0s .9s;
+  opacity: 0;
+  translate: 0 18%;
+  scale: 1.25;
+  visibility: hidden;
+  transition:
+    translate 0.9s var(--topdown-ease),
+    scale 0.9s var(--topdown-ease),
+    opacity 0.45s ease-in,
+    visibility 0s 0.9s;
 }
 .stage-screen[data-return] .chess-stage__art > div {
-  transition: opacity .6s var(--topdown-ease) .15s, translate .9s var(--topdown-ease) .15s, scale .9s var(--topdown-ease) .15s, visibility 0s;
+  transition:
+    opacity 0.6s var(--topdown-ease) 0.15s,
+    translate 0.9s var(--topdown-ease) 0.15s,
+    scale 0.9s var(--topdown-ease) 0.15s,
+    visibility 0s;
 }
 .stage-screen[data-return] > .table-set {
-  transition: translate .9s var(--topdown-ease) .25s, scale .9s var(--topdown-ease) .25s, opacity .5s var(--topdown-ease) .35s, visibility 0s;
+  transition:
+    translate 0.9s var(--topdown-ease) 0.25s,
+    scale 0.9s var(--topdown-ease) 0.25s,
+    opacity 0.5s var(--topdown-ease) 0.35s,
+    visibility 0s;
 }
 /* Narrow screens: the top-down view is a column the page scrolls, with the table set taken
    out of it. On the way back the stage keeps that layout while the view leaves ("leaving"),
@@ -120,27 +262,70 @@
    than being laid out over the whole column. Once the view has gone ("settling") the page is
    the menu again: the stage settles in and the table set rises into place, on the same ease. */
 @media (max-width: 1099px) {
-  .stage-screen:is([data-view='computer'], [data-view='deliberation'], [data-return='leaving']) { justify-content: flex-start; padding: 64px 0 28px; }
-  .stage-screen:is([data-view='computer'], [data-view='deliberation'], [data-return='leaving']) > .table-set { display: none; }
-  .stage-screen[data-return='leaving'] .chess-stage__art > div { opacity: 0; translate: 0 -14%; scale: 1.2; visibility: hidden; }
-  .stage-screen[data-return='leaving'] .chess-stage figcaption { visibility: hidden; }
-  .stage-screen[data-return='settling'] .chess-stage__art > div {
-    transition: opacity .5s var(--topdown-ease), translate .8s var(--topdown-ease), scale .8s var(--topdown-ease), visibility 0s;
+  .stage-screen:is([data-view='computer'], [data-view='deliberation'], [data-return='leaving']) {
+    justify-content: flex-start;
+    padding: 64px 0 28px;
   }
-  .stage-screen[data-return='settling'] > .table-set { animation: table-set-return .8s var(--topdown-ease) .1s both; }
+  .stage-screen:is([data-view='computer'], [data-view='deliberation'], [data-return='leaving'])
+    > .table-set {
+    display: none;
+  }
+  .stage-screen[data-return='leaving'] .chess-stage__art > div {
+    opacity: 0;
+    translate: 0 -14%;
+    scale: 1.2;
+    visibility: hidden;
+  }
+  .stage-screen[data-return='leaving'] .chess-stage figcaption {
+    visibility: hidden;
+  }
+  .stage-screen[data-return='settling'] .chess-stage__art > div {
+    transition:
+      opacity 0.5s var(--topdown-ease),
+      translate 0.8s var(--topdown-ease),
+      scale 0.8s var(--topdown-ease),
+      visibility 0s;
+  }
+  .stage-screen[data-return='settling'] > .table-set {
+    animation: table-set-return 0.8s var(--topdown-ease) 0.1s both;
+  }
 }
-@keyframes table-set-return { from { opacity: 0; translate: 0 18%; scale: 1.25; } }
+@keyframes table-set-return {
+  from {
+    opacity: 0;
+    translate: 0 18%;
+    scale: 1.25;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .stage-back, .player-set, .player-view[data-leaving] :is(.stage-back, .player-set) { animation: none; }
-  .stage-screen .chess-stage__art > div, .stage-screen > .table-set { transition: none !important; }
+  .stage-back,
+  .player-set,
+  .player-view[data-leaving] :is(.stage-back, .player-set) {
+    animation: none;
+  }
+  .stage-screen .chess-stage__art > div,
+  .stage-screen > .table-set {
+    transition: none !important;
+  }
   /* The way back to the menu is a simple fade, and nothing moves: the stage and the table set
      fade in (0.3s, RETURN_FADE_MS in stage-layout.tsx) as the top-down view fades out
      (tabletop.css); on narrow screens once it has gone. Important, over the switch-off of all
      motion in styles.css. */
-  .stage-screen[data-return] .chess-stage__art > div, .stage-screen[data-return] > .table-set { transition: opacity .3s ease-out, visibility 0s !important; }
+  .stage-screen[data-return] .chess-stage__art > div,
+  .stage-screen[data-return] > .table-set {
+    transition:
+      opacity 0.3s ease-out,
+      visibility 0s !important;
+  }
 }
 @media (prefers-reduced-motion: reduce) and (max-width: 1099px) {
-  .stage-screen[data-return='settling'] > .table-set { animation: table-set-fade-in .3s ease-out both !important; }
+  .stage-screen[data-return='settling'] > .table-set {
+    animation: table-set-fade-in 0.3s ease-out both !important;
+  }
 }
-@keyframes table-set-fade-in { from { opacity: 0; } }
+@keyframes table-set-fade-in {
+  from {
+    opacity: 0;
+  }
+}

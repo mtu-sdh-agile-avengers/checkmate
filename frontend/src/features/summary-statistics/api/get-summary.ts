@@ -1,7 +1,14 @@
 import { getApiMode } from '@/config/api';
 import { apiGet } from '@/lib/api-client';
 import { mockGetSummary } from '@/lib/mock-api';
-import type { SummaryStats, TimeClass, TimeFrame } from '@/types/chess';
+import type {
+  GameResult,
+  ResultCounts,
+  SummaryInsights,
+  SummaryStats,
+  TimeClass,
+  TimeFrame,
+} from '@/types/chess';
 import { formatDay } from '@/utils/format';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -21,10 +28,41 @@ export type PlayerSummaryDto = {
     change: number | null;
     difference: number | null;
   };
-  ratingHistory: { date: string; rating: number }[]; // date: ISO date-time of the game's end (UTC)
+  // date: ISO date-time of the game's end (UTC); result: the player's result in that game
+  ratingHistory: { date: string; rating: number; result?: GameResult | null }[];
+  insights?: InsightsDto | null; // null for period=all or without games
   totalGamesPlayed: number;
   winRate: number; // 0..1
 };
+
+type ResultCountsDto = ResultCounts & { games: number };
+
+/** Breakdowns of the period (backend: PeriodInsightsResponse). */
+export type InsightsDto = {
+  byColor: { white: ResultCountsDto; black: ResultCountsDto };
+  endings: SummaryInsights['endings'];
+  opponents: {
+    averageRating: number;
+    performanceRating: number;
+    buckets: SummaryInsights['opponentBuckets'];
+  };
+};
+
+const counts = ({ wins, draws, losses }: ResultCountsDto): ResultCounts => ({
+  wins,
+  draws,
+  losses,
+});
+
+function toInsights(dto: InsightsDto): SummaryInsights {
+  return {
+    byColor: { white: counts(dto.byColor.white), black: counts(dto.byColor.black) },
+    endings: dto.endings,
+    averageOpponent: dto.opponents.averageRating,
+    performanceRating: dto.opponents.performanceRating,
+    opponentBuckets: dto.opponents.buckets,
+  };
+}
 
 export async function getSummary(
   username: string,
@@ -65,8 +103,10 @@ export function toSummaryStats(
     difference: dto.rating.difference,
     lastChange: dto.rating.change,
     ratingHistory: dto.ratingHistory.map((point) => ({
-      date: point.date.slice(0, 10), // chart works with calendar days
+      date: point.date, // full date-time: a short history is shown with times of day
       rating: point.rating,
+      ...(point.result ? { result: point.result } : {}),
     })),
+    insights: dto.insights ? toInsights(dto.insights) : null,
   };
 }

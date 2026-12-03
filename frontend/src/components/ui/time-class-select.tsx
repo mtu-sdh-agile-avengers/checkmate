@@ -18,12 +18,18 @@ export function TimeClassSelect<T extends TimeClass | 'all' = TimeClass>({
   const id = useId();
   return (
     <div className="filter-unit">
-      <label className="filter-label" htmlFor={id}>Time class</label>
+      <label className="filter-label" htmlFor={id}>
+        Time class
+      </label>
       <div className="select-wrap">
         <Clock3 size={18} aria-hidden="true" />
         <select id={id} value={value} onChange={(event) => onChange(event.target.value as T)}>
           {allLabel && <option value="all">{allLabel}</option>}
-          {TIME_CLASSES.map(({ value: option, label }) => <option value={option} key={option}>{label}</option>)}
+          {TIME_CLASSES.map(({ value: option, label }) => (
+            <option value={option} key={option}>
+              {label}
+            </option>
+          ))}
         </select>
       </div>
     </div>

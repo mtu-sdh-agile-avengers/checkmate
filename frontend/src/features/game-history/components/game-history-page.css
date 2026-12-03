@@ -2,80 +2,499 @@
    Same ivory screen and ink/stone palette as the other channels. The result chips use the
    three shades of the win-rate bar: wins in ink, draws in grey, losses in paper. The px sizes
    are the narrow, scrolling set; above 900px they scale with the set (container units). */
-.game-history-page .page-title-row h2:focus { outline: none; }
+.game-history-page .page-title-row h2:focus {
+  outline: none;
+}
 
 /* Month stepper, beside the time class picker. */
-.month-stepper { display: flex; align-items: center; gap: 2px; min-height: 38px; padding: 2px; border: 1px solid #d9d7d1; border-radius: 12px; background: #f8f8f6; }
-.month-stepper button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 9px; background: transparent; color: #2a2926; }
-.month-stepper button:hover:not(:disabled) { background: #e9e8e3; }
-.month-stepper button:disabled { opacity: .35; cursor: default; }
-.month-stepper button:focus-visible { outline: 2px solid #80796d; outline-offset: 1px; }
-.month-stepper span { min-width: 8.6em; text-align: center; font-size: 13px; font-weight: 720; color: #2a2926; }
+.month-stepper {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 38px;
+  padding: 2px;
+  border: 1px solid #d9d7d1;
+  border-radius: 12px;
+  background: #f8f8f6;
+}
+.month-stepper button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: #2a2926;
+}
+.month-stepper button:hover:not(:disabled) {
+  background: #e9e8e3;
+}
+.month-stepper button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.month-stepper button:focus-visible {
+  outline: 2px solid #80796d;
+  outline-offset: 1px;
+}
+.month-stepper span {
+  min-width: 8.6em;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 720;
+  color: #2a2926;
+}
 
 /* The list. Header and rows share one grid; --game-cols is set per layout below. */
-.game-list-panel { display: flex; flex-direction: column; min-height: 0; overflow: hidden; transition: opacity .2s; }
-.game-list-panel[aria-busy='true'] { opacity: .6; }
-.game-list-head, .game-row { display: grid; grid-template-columns: var(--game-cols); align-items: center; gap: 12px; padding-inline: 14px; }
-.game-list-head { padding-block: 9px 7px; border-bottom: 1px solid var(--tv-rule, #d4d0c7); color: var(--tv-label, #45423c); font-size: 11.5px; font-weight: 760; letter-spacing: .6px; text-transform: uppercase; }
-.game-list { margin: 0; padding: 0; list-style: none; }
-.game-list > li + li { border-top: 1px solid var(--tv-rule, #d4d0c7); }
+.game-list-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  transition: opacity 0.2s;
+}
+.game-list-panel[aria-busy='true'] {
+  opacity: 0.6;
+}
+.game-list-head,
 .game-row {
-  width: 100%; min-height: 44px; padding-block: 7px; border: 0; background: transparent; color: var(--ink, #1b1c1d);
-  font: inherit; text-align: left; cursor: pointer; transition: background .12s;
+  display: grid;
+  grid-template-columns: var(--game-cols);
+  align-items: center;
+  gap: 12px;
+  padding-inline: 14px;
 }
-.game-row:hover { background: #f1eee7; }
-.game-row:focus-visible { outline: 3px solid #80796d; outline-offset: -3px; }
+.game-list-head {
+  padding-block: 9px 7px;
+  border-bottom: 1px solid var(--tv-rule, #d4d0c7);
+  color: var(--tv-label, #45423c);
+  font-size: 11.5px;
+  font-weight: 760;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+}
+.game-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.game-list > li + li {
+  border-top: 1px solid var(--tv-rule, #d4d0c7);
+}
+.game-row {
+  width: 100%;
+  min-height: 44px;
+  padding-block: 7px;
+  border: 0;
+  background: transparent;
+  color: var(--ink, #1b1c1d);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.game-row:hover {
+  background: #f1eee7;
+}
+.game-row:focus-visible {
+  outline: 3px solid #80796d;
+  outline-offset: -3px;
+}
 .game-result {
-  display: inline-grid; place-items: center; padding: 4px 0 3px; border: 1.5px solid #1b1c1d; border-radius: 4px;
-  font-size: 11.5px; font-weight: 850; letter-spacing: 1.1px; text-transform: uppercase;
+  display: inline-grid;
+  place-items: center;
+  padding: 4px 0 3px;
+  border: 1.5px solid #1b1c1d;
+  border-radius: 4px;
+  font-size: 11.5px;
+  font-weight: 850;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
 }
-.game-result[data-result='win'] { background: #292929; color: #f7f6f3; }
-.game-result[data-result='draw'] { background: #b9b7b2; color: #1b1c1d; }
-.game-result[data-result='loss'] { background: #fffefa; color: #1b1c1d; }
-.game-row__opponent { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
-.game-row__opponent b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 780; }
-.game-row__opponent span, .game-row__side, .game-row__format, .game-row__date { color: var(--tv-soft, #55514a); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.game-row__side { display: inline-flex; align-items: center; gap: 6px; }
-.game-row__format, .game-row__date { overflow: hidden; text-overflow: ellipsis; }
-.game-row__go { color: var(--tv-soft, #55514a); }
+.game-result[data-result='win'] {
+  background: #292929;
+  color: #f7f6f3;
+}
+.game-result[data-result='draw'] {
+  background: #b9b7b2;
+  color: #1b1c1d;
+}
+.game-result[data-result='loss'] {
+  background: #fffefa;
+  color: #1b1c1d;
+}
+.game-row__opponent {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+.game-row__opponent b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  font-weight: 780;
+}
+.game-row__opponent span,
+.game-row__side,
+.game-row__format,
+.game-row__date {
+  color: var(--tv-soft, #55514a);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.game-row__side {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.game-row__format,
+.game-row__date {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.game-row__go {
+  color: var(--tv-soft, #55514a);
+}
 
 .game-pager {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding: 8px 10px;
-  border-top: 1px solid var(--tv-rule, #d4d0c7); color: var(--tv-soft, #55514a); font-size: 12.5px; font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding: 8px 10px;
+  border-top: 1px solid var(--tv-rule, #d4d0c7);
+  color: var(--tv-soft, #55514a);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-history-page .summary-filters .sort-filter {
+  justify-self: end;
+}
+
+/* Filters in two rows: month and time class on top, opponent search and sort order under them.
+   The narrow first column is only for the search, so it alone sticks out on the left. */
+.game-history-page .summary-filters {
+  display: grid;
+  grid-template-columns: 2em auto auto;
+  justify-content: start;
+  align-items: end;
+}
+.game-history-page .summary-filters > :first-child {
+  grid-column: 2; /* month picker starts after the search's extra width */
+}
+.game-history-page .summary-filters .opponent-filter {
+  grid-column: 1 / 3;
+}
+
+/* Opponent search: looks like the selects beside it (select-wrap), with a text field. */
+.opponent-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: #1b1c1d;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  outline: none;
+}
+.opponent-search input::placeholder {
+  color: #9a968e;
+  font-weight: 600;
+}
+.opponent-search input::-webkit-search-cancel-button {
+  display: none; /* our own × button */
+}
+/* Clear button: the size of the search icon, so it never makes the field taller. */
+.opponent-search__clear {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #5d5a54;
+  cursor: pointer;
+}
+.opponent-search__clear:hover {
+  background: #e9e8e3;
+}
+.opponent-search__clear:disabled {
+  visibility: hidden;
+}
+/* The title keeps to the top left, however tall the filters beside it grow. */
+.stats-tv .game-history-page .page-title-row {
+  align-items: flex-start;
+}
+/* Wide screens: the title and the filters always share one row. Instead of the filters
+   jumping under the title, the subtitle gives up width and ends in "…". */
+@media (min-width: 901px) {
+  .stats-tv .game-history-page .page-title-row {
+    flex-wrap: nowrap;
+  }
+  .game-history-page .page-title-row > :first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .game-history-page .page-title-row h2 {
+    white-space: nowrap;
+  }
+  .game-history-page .page-title-row p {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .game-history-page .summary-filters {
+    flex: 0 0 auto;
+  }
+}
+
+/* Phones: one filter per row. */
+@media (max-width: 480px) {
+  .game-history-page .summary-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .game-history-page .summary-filters > :first-child,
+  .game-history-page .summary-filters .opponent-filter {
+    grid-column: auto;
+  }
+}
+
+/* "Show 30 per page", pushed to the right (beside "Older" when there are pages). */
+.game-pager__size {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+.game-pager__size select {
+  appearance: none;
+  padding: 3px 20px 3px 8px;
+  border: 1px solid #d4d0c7;
+  border-radius: 7px;
+  background: #fbfaf7
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232a2926' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+  no-repeat right 6px center / 9px;
+  color: #2a2926;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.game-pager__size select:focus-visible {
+  outline: 2px solid #80796d;
+  outline-offset: 1px;
 }
 
 /* Rows tune in one after another, like the cards of the other channels. */
-.stats-tv .game-list > li { animation: tv-tune-in .45s ease-out calc(var(--tv-wake, 0s) + var(--i, 0) * 40ms) both; }
+.stats-tv .game-list > li {
+  animation: tv-tune-in 0.45s ease-out calc(var(--tv-wake, 0s) + var(--i, 0) * 40ms) both;
+}
+
+/* Paging controls tune in like the rows when they are needed (and the page label afresh on
+   each new page), and switch off with a flicker when they are not: the page size changed and
+   everything now fits one page. "still" is off from the start, with nothing to see go. */
+.stats-tv .game-pager > .tv-button,
+.stats-tv .game-pager__page {
+  animation: tv-tune-in 0.45s ease-out both;
+}
+.stats-tv .game-pager > [data-off='flicker'] {
+  animation: tv-switch-off 0.35s steps(1, end) forwards;
+}
+.game-pager > [data-off='still'] {
+  visibility: hidden;
+}
+@keyframes tv-switch-off {
+  0% {
+    opacity: 1;
+  }
+  20% {
+    opacity: 0;
+  }
+  40% {
+    opacity: 0.7;
+  }
+  60% {
+    opacity: 0;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
 
 /* Wide sets: one line a game, sized to the screen; the list scrolls if a short set needs it. */
 @media (min-width: 901px) {
-  .game-history-page { --game-cols: 4.8em minmax(0, 1.3fr) 6.2em minmax(0, 1.05fr) minmax(0, 1.2fr) 18px; }
-  .game-list-panel { flex: 1 1 0; }
-  .game-list { flex: 1 1 0; min-height: 0; overflow: auto; scrollbar-width: thin; scrollbar-color: #a7a5a0 transparent; }
-  .game-list-head, .game-row { gap: 1.7cqh; padding-inline: 1.9cqh; }
-  .game-list-head { padding-block: 1.2cqh 1cqh; font-size: clamp(11px, 1.85cqh, 12.5px); }
-  .game-row { min-height: 0; padding-block: .95cqh; }
-  .game-result { padding: .55cqh 0 .45cqh; font-size: clamp(11px, 1.85cqh, 13px); }
-  .game-row__opponent b { font-size: clamp(13px, 2.35cqh, 16.5px); }
-  .game-row__opponent span, .game-row__side, .game-row__format, .game-row__date { font-size: clamp(12px, 2.05cqh, 14px); }
-  .game-pager { padding: 1cqh 1.6cqh; font-size: clamp(12px, 2.05cqh, 14px); }
-  .game-history-page .month-stepper { min-height: 0; padding: .4cqh; }
-  .game-history-page .month-stepper button { width: clamp(28px, 4.6cqh, 36px); height: clamp(28px, 4.6cqh, 36px); }
-  .game-history-page .month-stepper span { font-size: clamp(12.5px, 2.15cqh, 14.5px); }
+  .game-history-page {
+    /* rem, not em: the header's letters are smaller than the rows', and an em column would
+       come out narrower there, pulling every header to the left of its column. */
+    --game-cols: 4.8rem minmax(0, 1.3fr) 6.2rem minmax(0, 1.05fr) minmax(0, 1.2fr) 18px;
+  }
+  .game-list-panel {
+    flex: 1 1 0;
+  }
+  .game-list {
+    flex: 1 1 0;
+    min-height: 0;
+    /* Scrolls down only: a row never makes the list scroll sideways (long names are cut). */
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #a7a5a0 transparent;
+
+    /* The scrollbar's room is kept even when the page fits, so the columns never shift. */
+    scrollbar-gutter: stable;
+  }
+  /* The header keeps the same room on its right, so its columns line up with the rows'.
+     scrollbar-gutter works on boxes that clip their overflow, so the header clips (it never
+     overflows) and asks for a thin scrollbar like the list's. */
+  .game-list-head {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+  .game-list-head,
+  .game-row {
+    gap: 1.7cqh;
+    padding-inline: 1.9cqh;
+  }
+  .game-list-head {
+    padding-block: 1.2cqh 1cqh;
+    font-size: clamp(11px, 1.85cqh, 12.5px);
+  }
+  .game-row {
+    min-height: 0;
+    padding-block: 0.95cqh;
+  }
+  .game-result {
+    padding: 0.55cqh 0 0.45cqh;
+    font-size: clamp(11px, 1.85cqh, 13px);
+  }
+  .game-row__opponent b {
+    font-size: clamp(13px, 2.35cqh, 16.5px);
+  }
+  .game-row__opponent span,
+  .game-row__side,
+  .game-row__format,
+  .game-row__date {
+    font-size: clamp(12px, 2.05cqh, 14px);
+  }
+  .game-pager {
+    padding: 1cqh 1.6cqh;
+    font-size: clamp(12px, 2.05cqh, 14px);
+  }
+  .game-history-page .month-stepper {
+    min-height: 0;
+    padding: 0.4cqh;
+  }
+  .game-history-page .month-stepper button {
+    width: clamp(28px, 4.6cqh, 36px);
+    height: clamp(28px, 4.6cqh, 36px);
+  }
+  .game-history-page .month-stepper span {
+    font-size: clamp(12.5px, 2.15cqh, 14.5px);
+  }
+  /* Month and year pickers between the arrows: they read as the bold label they replace, with
+   a small chevron, and light up on hover like the arrows. */
+  .month-stepper__picks {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+  .month-stepper select {
+    appearance: none;
+    padding: 4px 18px 4px 6px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232a2926' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+    no-repeat right 5px center / 9px;
+    color: #2a2926;
+    font: inherit;
+    font-weight: 720;
+    cursor: pointer;
+  }
+  .month-stepper select:hover {
+    background-color: #e9e8e3;
+  }
+  .month-stepper select:focus-visible {
+    outline: 2px solid #80796d;
+    outline-offset: 1px;
+  }
+  /* tv-tune-in holds opacity: 1 (fill-mode both), which hides the :disabled opacity —
+     dim through filter instead, which the animation does not touch. */
+  .stats-tv .game-pager > .tv-button:disabled {
+    filter: opacity(0.4);
+    border-style: dashed;
+    cursor: not-allowed;
+  }
+  /* "Latest": a word, not an icon, after the arrows; set off from them by a thin rule. */
+  .month-stepper button.month-stepper__latest {
+    width: auto;
+    margin-left: 2px;
+    padding: 0 9px;
+    border-left: 1px solid #d9d7d1;
+    border-radius: 0 9px 9px 0;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 0.2px;
+  }
 }
 /* Narrow sets: two lines a game (opponent and side, then time control and date). */
 @media (max-width: 900px) {
-  .game-list-head { display: none; }
-  .game-row { grid-template-columns: 4.6em minmax(0, 1fr) auto 16px; grid-template-areas: 'result opponent side go' 'result format date go'; row-gap: 3px; }
-  .game-result { grid-area: result; }
-  .game-row__opponent { grid-area: opponent; }
-  .game-row__side { grid-area: side; justify-self: end; }
-  .game-row__format { grid-area: format; }
-  .game-row__date { grid-area: date; justify-self: end; }
-  .game-row__go { grid-area: go; }
+  .game-list-head {
+    display: none;
+  }
+  .game-row {
+    grid-template-columns: 4.6em minmax(0, 1fr) auto 16px;
+    grid-template-areas: 'result opponent side go' 'result format date go';
+    row-gap: 3px;
+  }
+  .game-result {
+    grid-area: result;
+  }
+  .game-row__opponent {
+    grid-area: opponent;
+  }
+  .game-row__side {
+    grid-area: side;
+    justify-self: end;
+  }
+  .game-row__format {
+    grid-area: format;
+  }
+  .game-row__date {
+    grid-area: date;
+    justify-self: end;
+  }
+  .game-row__go {
+    grid-area: go;
+  }
 }
 /* Phones: three lines (opponent; side and time control; date). */
 @media (max-width: 480px) {
-  .game-row { grid-template-columns: 4.4em auto minmax(0, 1fr) 16px; grid-template-areas: 'result opponent opponent go' 'result side format go' 'result date date go'; }
-  .game-row__side, .game-row__format, .game-row__date { justify-self: start; max-width: 100%; }
+  .game-row {
+    grid-template-columns: 4.4em auto minmax(0, 1fr) 16px;
+    grid-template-areas: 'result opponent opponent go' 'result side format go' 'result date date go';
+  }
+  .game-row__side,
+  .game-row__format,
+  .game-row__date {
+    justify-self: start;
+    max-width: 100%;
+  }
 }

@@ -38,13 +38,18 @@ export function useStageParallax(ref: RefObject<HTMLElement | null>, paused: boo
       const y = pointer ? clamp(((pointer.y - box.top) / box.height) * 2 - 1, -1, 1) : 0;
       write([x.toFixed(3), y.toFixed(3), clamp(-box.top / box.height, 0, 1).toFixed(3)]);
     }
-    function queue() { if (!frame) frame = requestAnimationFrame(apply); }
+    function queue() {
+      if (!frame) frame = requestAnimationFrame(apply);
+    }
     function onMove(event: PointerEvent) {
       if (event.pointerType !== 'mouse') return;
       pointer = { x: event.clientX, y: event.clientY };
       queue();
     }
-    function onLeave() { pointer = null; queue(); }
+    function onLeave() {
+      pointer = null;
+      queue();
+    }
     function stop() {
       cancelAnimationFrame(frame);
       frame = 0;
@@ -64,6 +69,9 @@ export function useStageParallax(ref: RefObject<HTMLElement | null>, paused: boo
     }
     sync();
     reduced.addEventListener('change', sync);
-    return () => { stop(); reduced.removeEventListener('change', sync); };
+    return () => {
+      stop();
+      reduced.removeEventListener('change', sync);
+    };
   }, [ref, paused]);
 }

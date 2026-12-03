@@ -37,7 +37,10 @@ describe('the way back to the menu', () => {
   // them first here as well, so opening /play never waits on their first, cold load, which
   // under coverage, with the stage flickering behind, now and then took past the time limit.
   beforeAll(async () => {
-    await Promise.all([import('@/components/chess/chess-stage'), import('@/features/play-computer/components/play-computer-view')]);
+    await Promise.all([
+      import('@/components/chess/chess-stage'),
+      import('@/features/play-computer/components/play-computer-view'),
+    ]);
   }, 60_000);
 
   it('keeps the stage returning while the table view leaves, then until it has settled', async () => {
@@ -50,12 +53,23 @@ describe('the way back to the menu', () => {
     expect(container.querySelector('.search-page')).toHaveAttribute('inert');
 
     // Gone (0.8s): the stage settles back, and the menu item that opened the view has focus.
-    await waitFor(() => expect(stage).toHaveAttribute('data-return', 'settling'), { timeout: 10_000 });
+    await waitFor(() => expect(stage).toHaveAttribute('data-return', 'settling'), {
+      timeout: 10_000,
+    });
     expect(container.querySelector('.topdown-view')).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: '02 / In-Game Chess' })).toHaveFocus();
 
     // Settled (2s): nothing left running.
     await waitFor(() => expect(stage).not.toHaveAttribute('data-return'), { timeout: 10_000 });
+  }, 60_000);
+
+  it('opens the review of the last game on the same table as In-Game Chess', async () => {
+    stubMotion(false);
+    const { container } = renderStage('/play/review');
+
+    expect(await screen.findByText('Game review', { selector: 'h1' }, { timeout: 40_000 })).toBeInTheDocument();
+    await waitFor(() => expect(container.querySelector('.stage-screen')).toHaveAttribute('data-view', 'computer'));
+    expect(container.querySelector('.topdown-view')).toBeInTheDocument();
   }, 60_000);
 
   it('is a short fade with reduced motion', async () => {
@@ -86,7 +100,7 @@ describe('stage layout outside tests', () => {
     vi.stubGlobal('cancelIdleCallback', cancel);
 
     const { unmount } = renderStage();
-    await screen.findByRole('searchbox', undefined, { timeout: 15_000 });
+    await screen.findByRole('combobox', undefined, { timeout: 15_000 });
     unmount();
 
     expect(idle).toHaveBeenCalledWith(expect.any(Function), { timeout: 4000 });
@@ -100,7 +114,7 @@ describe('stage layout outside tests', () => {
     const clearTimer = vi.spyOn(window, 'clearTimeout');
 
     const { unmount } = renderStage();
-    await screen.findByRole('searchbox', undefined, { timeout: 15_000 });
+    await screen.findByRole('combobox', undefined, { timeout: 15_000 });
     unmount();
 
     expect(setTimer).toHaveBeenCalledWith(expect.any(Function), 1500);

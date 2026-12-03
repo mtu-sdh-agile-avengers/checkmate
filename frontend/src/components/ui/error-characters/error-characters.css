@@ -1,0 +1,132 @@
+/* The error characters (pawn-character.tsx, knight-character.tsx): small, looping motions,
+   each on its own part. The whole body moves by mood (data-motion); the eyes blink; hair,
+   bow, ears and headband tails sway; manga marks pulse, drip, spin and twinkle. */
+.error-character {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+.error-character * {
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* The whole character, from its base. */
+.ec-body {
+    transform-box: view-box;
+    transform-origin: 50% 100%;
+}
+.ec-body[data-motion='tilt'] { animation: ec-tilt 3s ease-in-out infinite; }
+.ec-body[data-motion='bow'] { animation: ec-bow-down 2.8s ease-in-out infinite; }
+.ec-body[data-motion='bob'] { animation: ec-bob 2.4s ease-in-out infinite; }
+.ec-body[data-motion='shake'] { animation: ec-shake 0.3s steps(2) infinite; }
+.ec-body[data-motion='sleep'] { animation: ec-sleep 3.4s ease-in-out infinite; }
+.ec-body[data-motion='sway'] { animation: ec-sway 1.8s ease-in-out infinite; }
+.ec-body[data-motion='nod'] { animation: ec-nod 2.4s ease-in-out infinite; }
+@keyframes ec-nod { 0%, 70%, 100% { transform: rotate(0); } 80% { transform: rotate(-4deg) translateY(1px); } 90% { transform: rotate(0); } }
+@keyframes ec-tilt { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-6deg); } }
+@keyframes ec-bow-down { 0%, 100% { transform: rotate(0); } 40%, 60% { transform: rotate(-8deg) translateY(3px); } }
+@keyframes ec-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(2px); } }
+@keyframes ec-shake { 50% { transform: translate(1.4px, -1px); } }
+@keyframes ec-sleep { 0%, 100% { transform: rotate(6deg) translateY(2px); } 50% { transform: rotate(1deg); } }
+@keyframes ec-sway { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+
+/* Parts that move on their own. */
+.ec-blink {
+    transform-box: fill-box;
+    transform-origin: 50% 30%;
+    animation: ec-blink 3.8s infinite;
+}
+@keyframes ec-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+.ec-ahoge {
+    transform-box: fill-box;
+    transform-origin: 30% 100%;
+    animation: ec-ahoge 2s ease-in-out infinite;
+}
+@keyframes ec-ahoge { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(12deg); } }
+
+.ec-bow {
+    transform-box: fill-box;
+    transform-origin: 50% 50%;
+    animation: ec-bow-sway 3s ease-in-out infinite;
+}
+@keyframes ec-bow-sway { 0%, 100% { transform: rotate(12deg); } 50% { transform: rotate(20deg); } }
+
+.ec-perk {
+    transform-box: fill-box;
+    transform-origin: 70% 100%;
+    animation: ec-perk 3.4s ease-in-out infinite;
+}
+@keyframes ec-perk { 0%, 84%, 100% { transform: rotate(0); } 90% { transform: rotate(-12deg); } }
+
+.ec-flop {
+    transform-box: fill-box;
+    transform-origin: 10% 90%;
+    animation: ec-flop 2.6s ease-in-out infinite;
+}
+@keyframes ec-flop { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(9deg); } }
+
+.ec-tails {
+    transform-box: fill-box;
+    transform-origin: 0% 50%;
+    animation: ec-tails 1.1s ease-in-out infinite alternate;
+}
+@keyframes ec-tails { to { transform: rotate(-12deg) scaleX(1.06); } }
+
+/* Manga marks. */
+.ec-sweat {
+    transform-box: fill-box;
+    animation: ec-sweat 2.4s ease-in infinite;
+}
+@keyframes ec-sweat { 0%, 40% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(7px); opacity: 0; } }
+
+.ec-bubble {
+    transform-box: view-box;
+    animation: ec-bubble 2.6s ease-in-out infinite;
+}
+@keyframes ec-bubble { 0%, 100% { transform: scale(0.3); } 50% { transform: scale(1); } }
+
+.ec-spin {
+    transform-box: view-box;
+    animation: ec-spin 1.4s linear infinite;
+}
+@keyframes ec-spin { to { transform: rotate(360deg); } }
+
+.ec-twinkle,
+.ec-pop,
+.ec-vein,
+.ec-puff,
+.ec-wobble {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+.ec-twinkle { animation: ec-twinkle 1.5s ease-in-out infinite; }
+@keyframes ec-twinkle { 0%, 100% { transform: scale(0.3); opacity: 0.2; } 50% { transform: scale(1.1) rotate(20deg); opacity: 1; } }
+.ec-pop { animation: ec-pop 2.6s ease-in-out infinite; }
+@keyframes ec-pop { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2) rotate(10deg); } }
+.ec-vein { animation: ec-vein 0.9s ease-in-out infinite; }
+@keyframes ec-vein { 0%, 100% { transform: scale(0.85); } 50% { transform: scale(1.15); } }
+.ec-puff { animation: ec-puff 1.6s ease-in-out infinite; }
+@keyframes ec-puff { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+.ec-wobble { animation: ec-wobble 0.5s ease-in-out infinite alternate; }
+@keyframes ec-wobble { to { transform: scaleY(0.85) translateY(0.6px); } }
+
+.ec-zz {
+    opacity: 0;
+    animation: ec-zz 2.4s ease-out infinite;
+}
+@keyframes ec-zz {
+    0% { opacity: 0; transform: translate(0, 0) scale(0.6); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(8px, -14px) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .error-character * {
+        animation: none !important;
+    }
+    .ec-zz {
+        opacity: 1;
+    }
+}

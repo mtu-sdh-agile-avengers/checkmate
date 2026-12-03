@@ -3,38 +3,113 @@
    the ivory and the ebony cut-out pieces read on either. */
 .td-board {
   --sq: calc(var(--board, 480px) / 8);
-  display: grid; grid-template: repeat(8, var(--sq)) / repeat(8, var(--sq));
-  border: calc(var(--sq) * .16) solid #1b1c1d;
-  box-shadow: 0 0 0 2px #fffefa, 0 0 0 calc(2px + var(--sq) * .05) #1b1c1d;
+  display: grid;
+  grid-template: repeat(8, var(--sq)) / repeat(8, var(--sq));
+  border: calc(var(--sq) * 0.16) solid #1b1c1d;
+  box-shadow:
+    0 0 0 2px #fffefa,
+    0 0 0 calc(2px + var(--sq) * 0.05) #1b1c1d;
 }
-.td-board__square { position: relative; display: grid; place-items: center; background: #6b665d; }
-.td-board__square[data-light='true'] { background: #e6e2d9; }
-.td-board__file, .td-board__rank {
-  position: absolute; color: #e6e2d9; font-size: calc(var(--sq) * .17); font-weight: 800; line-height: 1; user-select: none;
+.td-board__square {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: #6b665d;
 }
-.td-board__square[data-light='true'] > :is(.td-board__file, .td-board__rank) { color: #6b665d; }
-.td-board__file { right: 7%; bottom: 6%; }
-.td-board__rank { left: 7%; top: 6%; }
-.td-board__piece { display: block; width: 74%; height: 88%; }
-.td-board__piece svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.td-board__square[data-light='true'] {
+  background: #e6e2d9;
+}
+.td-board__file,
+.td-board__rank {
+  position: absolute;
+  color: #e6e2d9;
+  font-size: calc(var(--sq) * 0.17);
+  font-weight: 800;
+  line-height: 1;
+  user-select: none;
+}
+.td-board__square[data-light='true'] > :is(.td-board__file, .td-board__rank) {
+  color: #6b665d;
+}
+.td-board__file {
+  right: 7%;
+  bottom: 6%;
+}
+.td-board__rank {
+  left: 7%;
+  top: 6%;
+}
+.td-board__piece {
+  display: block;
+  width: 74%;
+  height: 88%;
+}
+.td-board__piece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
 
 /* The pieces are set out one after another once the camera has settled (--pieces-at). */
-.td-board__piece { animation: td-piece-set .38s cubic-bezier(.2, 1.5, .4, 1) calc(var(--pieces-at, 1.25s) + var(--i, 0) * 22ms) both; }
-@keyframes td-piece-set { from { opacity: 0; transform: translateY(-34%) scale(.7); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .td-board__piece { animation: none; } }
+.td-board__piece {
+  animation: td-piece-set 0.38s cubic-bezier(0.2, 1.5, 0.4, 1)
+    calc(var(--pieces-at, 1.25s) + var(--i, 0) * 22ms) both;
+}
+@keyframes td-piece-set {
+  from {
+    opacity: 0;
+    transform: translateY(-34%) scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .td-board__piece {
+    animation: none;
+  }
+}
 
 /* Playable board (In-Game Chess): the squares are buttons. Pieces appear at once after a move. */
-.td-board[data-interactive] .td-board__piece { animation: none; }
-button.td-board__square { border: 0; padding: 0; margin: 0; font: inherit; color: inherit; cursor: pointer; }
-button.td-board__square:focus-visible { outline: 3px solid #d29a2a; outline-offset: -3px; z-index: 1; }
-.td-board__square[data-last] { background: #a99a66; }
-.td-board__square[data-light='true'][data-last] { background: #efe3b8; }
-.td-board__square[data-selected] { box-shadow: inset 0 0 0 calc(var(--sq) * .07) #1b1c1d; }
+.td-board[data-interactive] .td-board__piece {
+  animation: none;
+}
+button.td-board__square {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+button.td-board__square:focus-visible {
+  outline: 3px solid #d29a2a;
+  outline-offset: -3px;
+  z-index: 1;
+}
+.td-board__square[data-last] {
+  background: #a99a66;
+}
+.td-board__square[data-light='true'][data-last] {
+  background: #efe3b8;
+}
+.td-board__square[data-selected] {
+  box-shadow: inset 0 0 0 calc(var(--sq) * 0.07) #1b1c1d;
+}
 .td-board__square[data-target]::after {
-  content: ''; position: absolute; width: 26%; aspect-ratio: 1; border-radius: 50%;
-  background: rgb(27 28 29 / .38); pointer-events: none;
+  content: '';
+  position: absolute;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgb(27 28 29 / 0.38);
+  pointer-events: none;
 }
 /* a capture: a ring around the piece instead of a dot */
 .td-board__square[data-target]:has(.td-board__piece)::after {
-  width: 88%; background: none; box-shadow: inset 0 0 0 calc(var(--sq) * .06) rgb(27 28 29 / .5);
+  width: 88%;
+  background: none;
+  box-shadow: inset 0 0 0 calc(var(--sq) * 0.06) rgb(27 28 29 / 0.5);
 }

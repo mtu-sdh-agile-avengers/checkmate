@@ -44,6 +44,8 @@ export function toQueryParams(filters: GameHistoryFilters): Record<string, strin
     params.month = String(filters.archive.month);
   }
   if (filters.timeClass) params.timeClass = filters.timeClass;
+  const opponent = filters.opponent?.trim();
+  if (opponent) params.opponent = opponent;
   if (filters.sortBy) params.sortBy = filters.sortBy;
   if (filters.sortOrder) params.sortOrder = filters.sortOrder;
   if (filters.pageSize) params.pagingLimit = String(filters.pageSize);

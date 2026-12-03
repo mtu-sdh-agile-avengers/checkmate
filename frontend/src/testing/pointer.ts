@@ -29,7 +29,9 @@ export function pointer(
   }: { button?: number; pointerId?: number; buttons?: number } = {},
 ) {
   act(() => {
-    target.dispatchEvent(new TestPointerEvent(type, { clientX: x, clientY: y, button, buttons, pointerId }));
+    target.dispatchEvent(
+      new TestPointerEvent(type, { clientX: x, clientY: y, button, buttons, pointerId }),
+    );
   });
 }
 

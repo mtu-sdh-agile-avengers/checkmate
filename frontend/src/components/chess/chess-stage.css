@@ -12,24 +12,67 @@
    browser redraw the whole oversized plane every frame. */
 /* Parallax inputs (see use-stage-parallax.ts). Not inherited: they are set on the few
    layers that move, and changing them must not restyle everything inside those layers. */
-@property --px { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --py { syntax: '<number>'; inherits: false; initial-value: 0; }
-@property --ps { syntax: '<number>'; inherits: false; initial-value: 0; }
-.chess-stage { position: absolute; inset: 0; margin: 0; pointer-events: none; }
-.chess-stage__art > div { position: absolute; inset: 0; overflow: hidden; }
-.stage-backwall { z-index: 0; background: radial-gradient(ellipse 62% 48% at 50% 40%, #202023 0, #121214 52%, #09090a 100%); }
-.stage-view { container-type: size; }
-.stage-view--floor, .stage-view--back { z-index: 1; }
-.stage-haze { z-index: 2; }
-.stage-view--front { z-index: 4; }
-.stage-vignette { z-index: 5; background: radial-gradient(ellipse 82% 78% at 50% 58%, transparent 48%, rgb(4 4 5 / .8) 100%); }
+@property --px {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --py {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+@property --ps {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.chess-stage {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.chess-stage__art > div {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.stage-backwall {
+  z-index: 0;
+  background: radial-gradient(ellipse 62% 48% at 50% 40%, #202023 0, #121214 52%, #09090a 100%);
+}
+.stage-view {
+  container-type: size;
+}
+.stage-view--floor,
+.stage-view--back {
+  z-index: 1;
+}
+.stage-haze {
+  z-index: 2;
+}
+.stage-view--front {
+  z-index: 4;
+}
+.stage-vignette {
+  z-index: 5;
+  background: radial-gradient(ellipse 82% 78% at 50% 58%, transparent 48%, rgb(4 4 5 / 0.8) 100%);
+}
 
 /* --- Back wall ----------------------------------------------------------- */
-.stage-rig, .stage-beams {
-  position: absolute; left: -3%; top: 0; width: 106%; height: 100%;
+.stage-rig,
+.stage-beams {
+  position: absolute;
+  left: -3%;
+  top: 0;
+  width: 106%;
+  height: 100%;
   transform: translate3d(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 4px), 0);
-  translate: calc(var(--cam-shift, 0px) * .22) 0;
-  transition: transform .6s cubic-bezier(.2, .8, .2, 1), translate var(--cam-time, 1.1s) var(--cam-ease, cubic-bezier(.65, 0, .2, 1));
+  translate: calc(var(--cam-shift, 0px) * 0.22) 0;
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate var(--cam-time, 1.1s) var(--cam-ease, cubic-bezier(0.65, 0, 0.2, 1));
 }
 
 /* --- 3D world ------------------------------------------------------------
@@ -38,19 +81,33 @@
    centre of the hero, on the floor); the camera looks from 60% of the hero
    height above the floor, which puts the horizon at 40%. */
 .stage-camera {
-  position: absolute; inset: 0; --u: min(1cqh, .9cqw);
-  perspective: calc(110 * var(--u)); perspective-origin: 50% 40%;
+  position: absolute;
+  inset: 0;
+  --u: min(1cqh, 0.9cqw);
+  perspective: calc(110 * var(--u));
+  perspective-origin: 50% 40%;
 }
 .stage-world {
-  position: absolute; left: 50%; top: 100%; width: 0; height: 0; transform-style: preserve-3d;
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 0;
+  height: 0;
+  transform-style: preserve-3d;
   /* Parallax pivots about the table, so the floor under it stays put while near and far props swing. */
   transform-origin: 0 0 calc(-22 * var(--u));
-  transform: translate3d(calc(var(--px, 0) * -1.5 * var(--u)), calc(var(--ps, 0) * 5 * var(--u)), 0) rotateY(calc(var(--px, 0) * -1.8deg)) rotateX(calc(var(--py, 0) * .6deg));
+  transform: translate3d(calc(var(--px, 0) * -1.5 * var(--u)), calc(var(--ps, 0) * 5 * var(--u)), 0)
+    rotateY(calc(var(--px, 0) * -1.8deg)) rotateX(calc(var(--py, 0) * 0.6deg));
   /* The camera: --cam-shift is how far the table set slides on screen (set by the page);
      dividing by the table's perspective scale (110 / 132) moves the floor under it by the
      same amount, so feet stay planted while the shot tracks sideways. */
-  translate: calc(var(--cam-shift, 0px) / .833) 0; rotate: y var(--cam-yaw, 0deg);
-  transition: transform .6s cubic-bezier(.2, .8, .2, 1), translate var(--cam-time, 1.1s) var(--cam-ease, cubic-bezier(.65, 0, .2, 1)), rotate var(--cam-time, 1.1s) var(--cam-ease, cubic-bezier(.65, 0, .2, 1)); will-change: transform;
+  translate: calc(var(--cam-shift, 0px) / 0.833) 0;
+  rotate: y var(--cam-yaw, 0deg);
+  transition:
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate var(--cam-time, 1.1s) var(--cam-ease, cubic-bezier(0.65, 0, 0.2, 1)),
+    rotate var(--cam-time, 1.1s) var(--cam-ease, cubic-bezier(0.65, 0, 0.2, 1));
+  will-change: transform;
 }
 /* Floor: one flat, static plane laid back from the footlights. Its shadows and cables
    are ordinary children, painted once into the plane.
@@ -64,106 +121,278 @@
    takes the search page from about 48 to 58 frames a second. Everything inside the floor
    multiplies its own lengths by --floor-res to match. */
 .stage-floor {
-  --floor-res: .66;
-  --floor-left: calc(130 * var(--u)); --floor-w: calc(400 * var(--u)); --floor-d: calc(140 * var(--u)); --floor-front: calc(30 * var(--u));
-  position: absolute; left: calc(var(--floor-left) * var(--floor-res) * -1); top: calc(var(--floor-d) * var(--floor-res) * -1);
-  width: calc(var(--floor-w) * var(--floor-res)); height: calc(var(--floor-d) * var(--floor-res));
+  --floor-res: 0.66;
+  --floor-left: calc(130 * var(--u));
+  --floor-w: calc(400 * var(--u));
+  --floor-d: calc(140 * var(--u));
+  --floor-front: calc(30 * var(--u));
+  position: absolute;
+  left: calc(var(--floor-left) * var(--floor-res) * -1);
+  top: calc(var(--floor-d) * var(--floor-res) * -1);
+  width: calc(var(--floor-w) * var(--floor-res));
+  height: calc(var(--floor-d) * var(--floor-res));
   transform-origin: calc(var(--floor-left) * var(--floor-res)) 100%;
   transform: translateZ(var(--floor-front)) rotateX(90deg) scale(calc(1 / var(--floor-res)));
   background:
     linear-gradient(180deg, #09090a 0, transparent 34%),
     linear-gradient(90deg, #09090a 0, transparent 14%, transparent 86%, #09090a 100%),
-    repeating-conic-gradient(#dedbd3 0 25%, #1c1c1d 0 50%) calc(var(--floor-left) * var(--floor-res)) 100% / calc(32 * var(--u) * var(--floor-res)) calc(32 * var(--u) * var(--floor-res));
+    repeating-conic-gradient(#dedbd3 0 25%, #1c1c1d 0 50%)
+      calc(var(--floor-left) * var(--floor-res)) 100% / calc(32 * var(--u) * var(--floor-res))
+      calc(32 * var(--u) * var(--floor-res));
 }
 /* The stage unit grows with the window's height, so on tall screens the same share of the
    floor would be a much bigger texture. Lower the resolution to keep it at roughly the
    size it has on a 900px-tall window (about 5.5 to 6.5 pixels per unit): no visible
    difference, and it takes a 2560 x 1440 window from about 24 to 34 frames a second. */
-@media (min-height: 1000px) { .stage-floor { --floor-res: .55; } }
-@media (min-height: 1250px) { .stage-floor { --floor-res: .44; } }
-@media (min-height: 1550px) { .stage-floor { --floor-res: .34; } }
-@media (min-height: 2000px) { .stage-floor { --floor-res: .26; } }
+@media (min-height: 1000px) {
+  .stage-floor {
+    --floor-res: 0.55;
+  }
+}
+@media (min-height: 1250px) {
+  .stage-floor {
+    --floor-res: 0.44;
+  }
+}
+@media (min-height: 1550px) {
+  .stage-floor {
+    --floor-res: 0.34;
+  }
+}
+@media (min-height: 2000px) {
+  .stage-floor {
+    --floor-res: 0.26;
+  }
+}
 /* Key light: darkness everywhere the spotlight does not reach. It is a flat overlay on the
    floor's part of the screen (below the horizon), not part of the floor plane, so the pool
    of light stays in the middle of the shot for free while the camera tracks. */
 .stage-floor-light {
-  position: absolute; inset: 40% 0 0; --u: min(1cqh, .9cqw);
-  background: radial-gradient(ellipse calc(146 * var(--u)) calc(30 * var(--u)) at 50% 82%, rgb(8 8 9 / .26) 0, rgb(8 8 9 / .8) 52%, rgb(8 8 9 / .97) 100%);
+  position: absolute;
+  inset: 40% 0 0;
+  --u: min(1cqh, 0.9cqw);
+  background: radial-gradient(
+    ellipse calc(146 * var(--u)) calc(30 * var(--u)) at 50% 82%,
+    rgb(8 8 9 / 0.26) 0,
+    rgb(8 8 9 / 0.8) 52%,
+    rgb(8 8 9 / 0.97) 100%
+  );
 }
 /* Glow on the floor in front of a television pile: a small plane lying just above it. */
 .stage-glow {
-  position: absolute; left: calc(-60 * var(--u)); top: calc(-90 * var(--u)); width: calc(120 * var(--u)); height: calc(90 * var(--u));
-  transform-origin: 50% 100%; transform: translate3d(var(--x), calc(-.3 * var(--u)), calc(var(--z) + 45 * var(--u))) rotateX(90deg);
-  background: radial-gradient(closest-side, rgb(214 219 214 / .2), transparent);
+  position: absolute;
+  left: calc(-60 * var(--u));
+  top: calc(-90 * var(--u));
+  width: calc(120 * var(--u));
+  height: calc(90 * var(--u));
+  transform-origin: 50% 100%;
+  transform: translate3d(var(--x), calc(-0.3 * var(--u)), calc(var(--z) + 45 * var(--u)))
+    rotateX(90deg);
+  background: radial-gradient(closest-side, rgb(214 219 214 / 0.2), transparent);
 }
-.stage-cables { position: absolute; inset: 0; width: 100%; height: 100%; }
-.stage-cables path { fill: none; stroke: #070708; stroke-width: 1.7; stroke-linecap: round; }
+.stage-cables {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage-cables path {
+  fill: none;
+  stroke: #070708;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
 .stage-shadow {
-  position: absolute; left: calc((var(--floor-left) + var(--x) - var(--r)) * var(--floor-res)); bottom: calc((var(--floor-front) - var(--z) - var(--r) * .6) * var(--floor-res));
-  width: calc(var(--r) * 2 * var(--floor-res)); height: calc(var(--r) * 1.2 * var(--floor-res)); border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(0 0 0 / .82), rgb(0 0 0 / .45) 55%, transparent);
+  position: absolute;
+  left: calc((var(--floor-left) + var(--x) - var(--r)) * var(--floor-res));
+  bottom: calc((var(--floor-front) - var(--z) - var(--r) * 0.6) * var(--floor-res));
+  width: calc(var(--r) * 2 * var(--floor-res));
+  height: calc(var(--r) * 1.2 * var(--floor-res));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.82), rgb(0 0 0 / 0.45) 55%, transparent);
 }
-.stage-shadow--table { --x: 0px; --z: calc(-22 * var(--u)); --r: calc(84 * var(--u)); height: calc(34 * var(--u) * var(--floor-res)); bottom: calc((var(--floor-front) + 5 * var(--u)) * var(--floor-res)); }
+.stage-shadow--table {
+  --x: 0px;
+  --z: calc(-22 * var(--u));
+  --r: calc(84 * var(--u));
+  height: calc(34 * var(--u) * var(--floor-res));
+  bottom: calc((var(--floor-front) + 5 * var(--u)) * var(--floor-res));
+}
 
 /* One television: a real box. The front is the shared CRT face, pushed nowhere;
    the sides and top hinge back from its edges. */
 .stage-tv {
-  --w: calc(26 * var(--u)); --h: calc(20.8 * var(--u)); --d: calc(17 * var(--u));
-  position: absolute; left: calc(var(--w) / -2); top: calc(var(--h) * -1); width: var(--w); height: var(--h);
-  transform-style: preserve-3d; transform-origin: 50% 100%;
-  transform: translate3d(var(--x), calc(var(--y) * -1), var(--z)) rotateY(var(--turn)) rotateZ(var(--tilt));
+  --w: calc(26 * var(--u));
+  --h: calc(20.8 * var(--u));
+  --d: calc(17 * var(--u));
+  position: absolute;
+  left: calc(var(--w) / -2);
+  top: calc(var(--h) * -1);
+  width: var(--w);
+  height: var(--h);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  transform: translate3d(var(--x), calc(var(--y) * -1), var(--z)) rotateY(var(--turn))
+    rotateZ(var(--tilt));
 }
-.stage-tv__side { position: absolute; display: block; }
-.stage-tv__side--left, .stage-tv__side--right {
-  top: 0; width: var(--d); height: 100%; transform-origin: 0 50%; transform: rotateY(90deg);
+.stage-tv__side {
+  position: absolute;
+  display: block;
+}
+.stage-tv__side--left,
+.stage-tv__side--right {
+  top: 0;
+  width: var(--d);
+  height: 100%;
+  transform-origin: 0 50%;
+  transform: rotateY(90deg);
   background:
-    repeating-linear-gradient(180deg, transparent 0 calc(1.1 * var(--u)), rgb(0 0 0 / .34) calc(1.1 * var(--u)) calc(1.5 * var(--u))) 55% 50% / 46% 58% no-repeat,
+    repeating-linear-gradient(
+        180deg,
+        transparent 0 calc(1.1 * var(--u)),
+        rgb(0 0 0 / 0.34) calc(1.1 * var(--u)) calc(1.5 * var(--u))
+      )
+      55% 50% / 46% 58% no-repeat,
     linear-gradient(90deg, #3e3d3a, #141311);
 }
-.stage-tv__side--left { left: 0; }
-.stage-tv__side--right { left: 100%; }
-.stage-tv__side--top { left: 0; top: 0; width: 100%; height: var(--d); transform-origin: 50% 0; transform: rotateX(-90deg); background: linear-gradient(180deg, #5a5854, #1f1e1c); }
+.stage-tv__side--left {
+  left: 0;
+}
+.stage-tv__side--right {
+  left: 100%;
+}
+.stage-tv__side--top {
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: var(--d);
+  transform-origin: 50% 0;
+  transform: rotateX(-90deg);
+  background: linear-gradient(180deg, #5a5854, #1f1e1c);
+}
 
 /* A chess piece standee: a flat cut-out standing (or lying) on the floor. */
 .stage-piece {
-  position: absolute; left: calc(var(--h) * -.362); top: calc(var(--h) * -1); width: calc(var(--h) * .724); height: var(--h);
+  position: absolute;
+  left: calc(var(--h) * -0.362);
+  top: calc(var(--h) * -1);
+  width: calc(var(--h) * 0.724);
+  height: var(--h);
   transform-origin: 50% 100%;
-  transform: translate3d(var(--x), calc(var(--y) * -1), var(--z)) rotateY(var(--turn)) rotateZ(var(--tilt));
+  transform: translate3d(var(--x), calc(var(--y) * -1), var(--z)) rotateY(var(--turn))
+    rotateZ(var(--tilt));
 }
-.piece-art { display: block; width: 100%; height: 100%; overflow: visible; }
+.piece-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
 
 /* --- Haze ---------------------------------------------------------------- */
-.stage-beams { filter: blur(9px); }
-.stage-haze::before { content: ''; position: absolute; inset: 38% 0 auto; height: 28%; background: linear-gradient(180deg, transparent, rgb(12 12 13 / .5) 45%, transparent); }
+.stage-beams {
+  filter: blur(9px);
+}
+.stage-haze::before {
+  content: '';
+  position: absolute;
+  inset: 38% 0 auto;
+  height: 28%;
+  background: linear-gradient(180deg, transparent, rgb(12 12 13 / 0.5) 45%, transparent);
+}
 .stage-smoke {
-  position: absolute; width: 70%; height: 46%; border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(247 246 243 / .075), transparent);
+  position: absolute;
+  width: 70%;
+  height: 46%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(247 246 243 / 0.075), transparent);
   animation: stage-smoke 38s ease-in-out infinite alternate;
 }
-.stage-smoke--a { left: -12%; top: 28%; }
-.stage-smoke--b { right: -16%; top: 40%; animation-duration: 52s; animation-direction: alternate-reverse; }
-@keyframes stage-smoke { from { transform: translate3d(-6%, 0, 0) scale(1); } to { transform: translate3d(14%, -8%, 0) scale(1.2); } }
+.stage-smoke--a {
+  left: -12%;
+  top: 28%;
+}
+.stage-smoke--b {
+  right: -16%;
+  top: 40%;
+  animation-duration: 52s;
+  animation-direction: alternate-reverse;
+}
+@keyframes stage-smoke {
+  from {
+    transform: translate3d(-6%, 0, 0) scale(1);
+  }
+  to {
+    transform: translate3d(14%, -8%, 0) scale(1.2);
+  }
+}
 
 /* --- Pause control ------------------------------------------------------- */
-.chess-stage figcaption { position: absolute; z-index: 6; right: clamp(12px, 2vw, 32px); bottom: 12px; pointer-events: auto; }
-.chess-stage button {
-  border: 1px solid #77746e; border-radius: 0; background: rgb(12 12 13 / .86); color: #ece9e2;
-  padding: 8px 12px; min-height: 40px; font: 11px/1.3 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .5px; cursor: pointer;
+.chess-stage figcaption {
+  position: absolute;
+  z-index: 6;
+  right: clamp(12px, 2vw, 32px);
+  bottom: 12px;
+  pointer-events: auto;
 }
-.chess-stage button:hover { border-color: #f7f6f3; color: #fff; }
-.chess-stage button:focus-visible { outline: 3px solid #f7f6f3; outline-offset: 3px; }
-.chess-stage:is([data-paused='true'], [data-dormant='true']) * { animation-play-state: paused !important; }
+.chess-stage button {
+  border: 1px solid #77746e;
+  border-radius: 0;
+  background: rgb(12 12 13 / 0.86);
+  color: #ece9e2;
+  padding: 8px 12px;
+  min-height: 40px;
+  font:
+    11px/1.3 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+}
+.chess-stage figcaption svg {
+  vertical-align: -1px; /* the play / pause icon, on the label's line */
+}
+.chess-stage button:hover {
+  border-color: #f7f6f3;
+  color: #fff;
+}
+.chess-stage button:focus-visible {
+  outline: 3px solid #f7f6f3;
+  outline-offset: 3px;
+}
+.chess-stage:is([data-paused='true'], [data-dormant='true']) * {
+  animation-play-state: paused !important;
+}
 
 /* Small screens keep the floor, the lights and the two footlight sets; the piles go. */
 @media (max-width: 700px) {
-  .chess-stage [data-extra='true'] { display: none; }
+  .chess-stage [data-extra='true'] {
+    display: none;
+  }
   /* Icon-only pause button; its label stays available to assistive technology. */
-  .chess-stage button { min-width: 44px; min-height: 44px; font-size: 14px; }
-  .chess-stage__pause-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+  .chess-stage button {
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 14px;
+  }
+  .chess-stage__pause-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
 }
 /* Reduced motion: a still scene. No smoke drift, no parallax glide;
    the hooks also stop the television clock and ignore the pointer. */
 @media (prefers-reduced-motion: reduce) {
-  .chess-stage * { animation: none !important; transition: none !important; }
-  .chess-stage figcaption { display: none; }
+  .chess-stage * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .chess-stage figcaption {
+    display: none;
+  }
 }

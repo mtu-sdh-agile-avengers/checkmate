@@ -1,0 +1,470 @@
+/* Loading, errors and empty results (page-status.tsx), as game scenes. The block sizes itself
+   from its own width (a container): in the narrow profile column the portrait and the type get
+   smaller; inside a panel it is compact; on a channel it fills what the title leaves. */
+
+/* === Error and empty scene ================================================================ */
+.page-error {
+    /* When the words start (after the box has come in), and how many there are: every later
+       step (hint, buttons, detail, the "next" mark) waits for the last word. */
+    --start: 0.7s;
+    --word: 70ms;
+    --after: calc(var(--start) + var(--count, 6) * var(--word));
+    container-type: inline-size;
+    position: relative;
+    overflow: hidden;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 260px;
+    margin: 16px 0;
+    padding: 24px 16px;
+    text-align: center;
+    color: #1b1c1d;
+}
+.stats-tv .page-error {
+    min-height: clamp(260px, 62cqh, 640px);
+    margin: 0;
+}
+
+/* The slash: a black band sweeping left to right once, over everything. */
+.page-error__slash {
+    position: absolute;
+    inset: -20%;
+    z-index: 3;
+    background: #1b1c1d;
+    transform: translateX(-140%) skewX(-24deg);
+    animation: page-error-wipe 0.7s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+    pointer-events: none;
+}
+@keyframes page-error-wipe {
+    45% { transform: translateX(0) skewX(-24deg); }
+    100% { transform: translateX(140%) skewX(-24deg); }
+}
+
+/* The portrait beside the line, overlapping its left edge. */
+.page-error__talk {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    width: 100%;
+    max-width: 480px;
+}
+.page-error__portrait {
+    position: relative;
+    z-index: 2;
+    flex: none;
+    width: clamp(84px, 24cqi, 124px);
+    aspect-ratio: 92 / 104;
+    margin-right: -16px;
+    opacity: 0;
+    animation: page-error-cut 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.25s forwards;
+}
+@keyframes page-error-cut {
+    0% { opacity: 0; transform: translateX(-60px) rotate(-10deg); }
+    100% { opacity: 1; transform: rotate(-4deg); }
+}
+.page-error__portrait::after {
+    content: '';
+    position: absolute;
+    inset: 6px -6px -6px 6px;
+    z-index: -1;
+    background: #1b1c1d;
+    clip-path: polygon(10% 0, 100% 4%, 92% 100%, 0 94%);
+}
+.page-error__frame {
+    position: absolute;
+    inset: 0;
+    padding: 3px;
+    background: #1b1c1d;
+    clip-path: polygon(10% 0, 100% 4%, 92% 100%, 0 94%);
+}
+.page-error__frame > svg {
+    background: #fffefa;
+    clip-path: polygon(10% 0, 100% 4%, 92% 100%, 0 94%);
+}
+
+/* The line: a slanted ink box, the speaker's name on a paper tab. */
+.page-error__line {
+    position: relative;
+    width: min(260px, 70%);
+    padding: 12px 18px 16px 28px;
+    background: #1b1c1d;
+    color: #f7f6f3;
+    text-align: left;
+    clip-path: polygon(3% 0, 100% 6%, 96% 100%, 0 88%);
+    opacity: 0;
+    animation: page-error-line 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) 0.4s forwards;
+}
+@keyframes page-error-line {
+    0% { opacity: 0; transform: rotate(-8deg) scale(0.6); }
+    100% { opacity: 1; transform: rotate(-3deg) scale(1); }
+}
+.page-error__speaker {
+    display: inline-block;
+    margin-bottom: 6px;
+    padding: 1px 8px;
+    background: #f7f6f3;
+    color: #1b1c1d;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    transform: skewX(-14deg);
+    box-shadow: 3px 3px 0 #8a867d;
+}
+.page-error__say {
+    min-height: 2.7em;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.35;
+}
+/* Each word slams in: from big and turned, to its place. */
+.page-error__word {
+    display: inline-block;
+    white-space: pre;
+    opacity: 0;
+    animation: page-error-slam 0.32s cubic-bezier(0.2, 1.8, 0.4, 1) forwards;
+    animation-delay: calc(var(--start) + var(--i) * var(--word));
+}
+@keyframes page-error-slam {
+    0% { opacity: 0; transform: scale(2.2) rotate(-12deg); }
+    100% { opacity: 1; transform: none; }
+}
+/* The "next" mark once the last word is in, bobbing as in a game. */
+.page-error__say::after {
+    /* a small triangle pointing down, drawn with borders */
+    content: '';
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-left: 6px;
+    border: 4px solid transparent;
+    border-top: 6px solid currentColor;
+    border-bottom: 0;
+    opacity: 0;
+    animation:
+            page-error-fade 0.2s ease forwards,
+            page-error-next 0.6s ease-in-out infinite alternate;
+    animation-delay: calc(var(--after) + 0.2s), calc(var(--after) + 0.2s);
+}
+@keyframes page-error-next {
+    to { transform: translateY(3px); }
+}
+.page-error__tick {
+    display: inline-block;
+    animation: page-error-tick 0.3s cubic-bezier(0.2, 1.8, 0.4, 1);
+}
+@keyframes page-error-tick {
+    from { transform: scale(1.8); }
+}
+.page-error__tag {
+    position: absolute;
+    right: 14px;
+    bottom: 5px;
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    color: #9a978f;
+}
+
+/* After the line: the hint slides in at a slant, the buttons rise, the detail fades in. */
+.page-error__hint {
+    max-width: 44ch;
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--tv-soft, #55514a);
+    opacity: 0;
+    animation: page-error-slide 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+    animation-delay: calc(var(--after) + 0.1s);
+}
+@keyframes page-error-slide {
+    0% { opacity: 0; transform: translateX(-16px) skewX(-12deg); }
+    100% { opacity: 1; transform: none; }
+}
+.page-error__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    opacity: 0;
+    animation: page-error-rise 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+    animation-delay: calc(var(--after) + 0.25s);
+}
+@keyframes page-error-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+.page-error__detail {
+    margin: 0;
+    font-size: 11px;
+    color: #8a867d;
+    opacity: 0;
+    animation: page-error-slide 0.35s ease forwards;
+    animation-delay: calc(var(--after) + 0.4s);
+}
+@keyframes page-error-fade {
+    to { opacity: 1; }
+}
+
+/* Slanted buttons with a hard shadow; the text inside is set straight again. */
+.page-error__primary,
+.page-error__secondary {
+    display: inline-block;
+    padding: 7px 16px;
+    border: 0;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: none;
+    cursor: pointer;
+    transform: skewX(-14deg);
+    transition: transform 0.12s;
+}
+.page-error__primary > span,
+.page-error__secondary > span {
+    display: inline-block;
+    transform: skewX(14deg);
+}
+.page-error__primary {
+    background: #1b1c1d;
+    color: #f7f6f3;
+    box-shadow: 4px 4px 0 #8a867d;
+}
+.page-error__secondary {
+    background: transparent;
+    color: #1b1c1d;
+    box-shadow: inset 0 0 0 2px #1b1c1d;
+}
+.page-error__primary:hover,
+.page-error__secondary:hover {
+    transform: skewX(-14deg) translate(-1px, -1px);
+}
+.page-error__primary:focus-visible,
+.page-error__secondary:focus-visible {
+    outline: 3px solid #80796d;
+    outline-offset: 3px;
+}
+
+/* Empty result: the same scene, calm. No slash, the portrait rises in, all a little sooner. */
+.page-error[data-calm] {
+    --start: 0.5s;
+}
+.page-error[data-calm] .page-error__portrait {
+    animation-name: page-empty-rise;
+    animation-delay: 0.1s;
+}
+@keyframes page-empty-rise {
+    0% { opacity: 0; transform: translateY(20px) rotate(-6deg); }
+    100% { opacity: 1; transform: rotate(-4deg); }
+}
+.page-error[data-calm] .page-error__line {
+    animation-delay: 0.25s;
+}
+
+/* Narrow (the profile column): a smaller portrait, a wider box, smaller type. */
+@container (max-width: 380px) {
+    .page-error__portrait {
+        width: 70px;
+        margin-right: -12px;
+    }
+    .page-error__line {
+        width: auto;
+        flex: 1;
+        padding: 10px 12px 14px 20px;
+    }
+    .page-error__say {
+        font-size: 12.5px;
+    }
+}
+
+/* Inside a panel: the panel's size, not the channel's; compact. */
+.panel > .page-error,
+.stats-tv .panel > .page-error {
+    min-height: 0;
+    margin: 0;
+    padding: 12px 8px;
+    gap: 6px;
+}
+.panel > .page-error .page-error__portrait {
+    width: 80px;
+}
+.panel > .page-error .page-error__say {
+    min-height: 2.6em;
+    font-size: 13px;
+}
+.panel > .page-error .page-error__hint {
+    font-size: 12px;
+}
+
+/* The scene fills what its place leaves: the rest of the channel under its title, or the whole
+   panel, so the slash sweeps across all of it, not a box in the middle. */
+.stats-tv .statistics-page > .page-error,
+.stats-tv .profile-page > .page-error,
+.stats-tv .summary-overview > .page-error,
+.stats-tv .statistics-page > .page-loading,
+.stats-tv .profile-page > .page-loading,
+.stats-tv .summary-overview > .page-loading {
+    flex: 1 1 auto;
+}
+.stats-tv .chart-panel:has(> .page-error) {
+    flex: 1 0 auto; /* grows to the channel's rest, never below the scene */
+    padding: 0;
+    overflow: hidden;
+}
+.stats-tv .chart-panel > .page-error,
+.stats-tv .chart-panel > .page-loading {
+    flex: 1 1 auto;
+    align-self: stretch;
+    border-radius: inherit;
+}
+
+/* === Loading ============================================================================== */
+.page-loading {
+    container-type: inline-size;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 220px;
+    margin: 16px 0;
+    padding: 16px;
+}
+.stats-tv .page-loading {
+    min-height: clamp(220px, 50cqh, 520px);
+    margin: 0;
+}
+.panel > .page-loading,
+.stats-tv .panel > .page-loading {
+    min-height: 0;
+    margin: 0;
+    padding: 10px;
+}
+.page-loading__stage {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    width: clamp(84px, 22cqi, 128px);
+    aspect-ratio: 92 / 120;
+}
+.page-loading__pawn {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 92 / 102;
+}
+.page-loading[data-scene='hop'] .page-loading__pawn {
+    transform-origin: 50% 100%;
+    animation: page-loading-hop 0.9s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+}
+@keyframes page-loading-hop {
+    0%, 100% { transform: translateY(0) scale(1.08, 0.9); }
+    12% { transform: none; }
+    45% { transform: translateY(-22%) scale(0.95, 1.06); }
+    70% { transform: none; }
+    82% { transform: scale(1.1, 0.88); }
+}
+.page-loading__shadow {
+    position: absolute;
+    left: 26%;
+    right: 26%;
+    bottom: -2%;
+    height: 5%;
+    border-radius: 50%;
+    background: #1b1c1d;
+    opacity: 0.3;
+    animation: page-loading-shadow 0.9s cubic-bezier(0.3, 0, 0.4, 1) infinite;
+}
+@keyframes page-loading-shadow {
+    0%, 82%, 100% { transform: scale(1.1); opacity: 0.35; }
+    45% { transform: scale(0.55); opacity: 0.15; }
+}
+.page-loading__dust {
+    position: absolute;
+    bottom: 0;
+    width: 8%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #8f8b83;
+    opacity: 0;
+    animation: page-loading-dust 0.9s ease-out infinite;
+}
+.page-loading__dust[data-side='left'] { left: 20%; --dx: -130%; }
+.page-loading__dust[data-side='right'] { right: 20%; --dx: 130%; }
+@keyframes page-loading-dust {
+    0%, 78% { opacity: 0; transform: translateX(0) scale(0.4); }
+    86% { opacity: 0.8; }
+    100% { opacity: 0; transform: translateX(var(--dx)) scale(1.2); }
+}
+.page-loading__scroll {
+    position: absolute;
+    left: 23%;
+    top: 56%;
+    width: 54%;
+    height: 31%;
+    overflow: visible;
+}
+.page-loading__lines {
+    animation: page-loading-lines 2.4s linear infinite;
+}
+@keyframes page-loading-lines {
+    to { transform: translateY(-12px); }
+}
+.page-loading__label {
+    display: inline-block;
+    padding: 4px 12px;
+    background: #1b1c1d;
+    color: #f7f6f3;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    transform: skewX(-14deg);
+    box-shadow: 3px 3px 0 #8a867d;
+}
+.page-loading__label > span {
+    display: inline-block;
+    transform: skewX(14deg);
+}
+.page-loading__dots i {
+    display: inline-block;
+    font-style: normal;
+    animation: page-loading-dot 1.2s ease-in-out infinite;
+}
+.page-loading__dots i:nth-child(2) { animation-delay: 0.15s; }
+.page-loading__dots i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes page-loading-dot {
+    0%, 60%, 100% { transform: translateY(0); }
+    30% { transform: translateY(-4px); }
+}
+
+/* === Reduced motion: everything in place at once ========================================== */
+@media (prefers-reduced-motion: reduce) {
+    .page-error__slash {
+        display: none;
+    }
+    .page-error__portrait,
+    .page-error__line,
+    .page-error__word,
+    .page-error__hint,
+    .page-error__actions,
+    .page-error__detail,
+    .page-error__say::after,
+    .page-error__tick {
+        animation: none;
+        opacity: 1;
+    }
+    .page-error__portrait {
+        transform: rotate(-4deg);
+    }
+    .page-error__line {
+        transform: rotate(-3deg);
+    }
+    .page-loading__pawn,
+    .page-loading__shadow,
+    .page-loading__dust,
+    .page-loading__lines,
+    .page-loading__dots i {
+        animation: none;
+    }
+}

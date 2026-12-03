@@ -22,7 +22,15 @@ function setup(findPlayer = fakeSearch()) {
   const onConfirm = vi.fn();
   const onCancel = vi.fn();
   const onSeatsChange = vi.fn();
-  render(<VsTv findPlayer={findPlayer} introDone onConfirm={onConfirm} onCancel={onCancel} onSeatsChange={onSeatsChange} />);
+  render(
+    <VsTv
+      findPlayer={findPlayer}
+      introDone
+      onConfirm={onConfirm}
+      onCancel={onCancel}
+      onSeatsChange={onSeatsChange}
+    />,
+  );
   const field = (n: 1 | 2) => screen.getByRole('textbox', { name: new RegExp(`Player ${n}`) });
   const slot = (n: 1 | 2) => screen.getByRole('region', { name: new RegExp(`Player ${n}`) });
   return { user: userEvent.setup(), findPlayer, onConfirm, onCancel, onSeatsChange, field, slot };
@@ -56,7 +64,9 @@ describe('VS screen', () => {
     await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus());
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(screen.getByRole('status')).toHaveTextContent('Locked in.');
-    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith([found('hikaru', 'GM'), found('magnuscarlsen')]));
+    await waitFor(() =>
+      expect(onConfirm).toHaveBeenCalledWith([found('hikaru', 'GM'), found('magnuscarlsen')]),
+    );
   });
 
   it('shows the lookup in progress and the search message when a player does not exist', async () => {
@@ -76,7 +86,9 @@ describe('VS screen', () => {
     expect(await within(slot(1)).findByText('hikaru')).toBeInTheDocument();
 
     await user.type(field(2), 'ghost{Enter}');
-    expect(await within(slot(2)).findByRole('alert')).toHaveTextContent('No Chess.com player found for "ghost"');
+    expect(await within(slot(2)).findByRole('alert')).toHaveTextContent(
+      'No Chess.com player found for "ghost"',
+    );
     expect(field(2)).toHaveAttribute('aria-invalid', 'true');
   });
 
@@ -85,7 +97,9 @@ describe('VS screen', () => {
     await user.type(field(1), 'hikaru');
     await user.type(field(2), 'nakamura');
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
-    await waitFor(() => expect(onConfirm).toHaveBeenCalledWith([found('hikaru', 'GM'), found('nakamura')]));
+    await waitFor(() =>
+      expect(onConfirm).toHaveBeenCalledWith([found('hikaru', 'GM'), found('nakamura')]),
+    );
     expect(findPlayer).toHaveBeenCalledTimes(2);
   });
 
@@ -98,7 +112,9 @@ describe('VS screen', () => {
     await user.type(field(1), 'hikaru');
     await user.type(field(2), 'HIKARU');
     await user.click(screen.getByRole('button', { name: 'Confirm' }));
-    expect(within(slot(2)).getByRole('alert')).toHaveTextContent("Player 2 can't be the same as Player 1.");
+    expect(within(slot(2)).getByRole('alert')).toHaveTextContent(
+      "Player 2 can't be the same as Player 1.",
+    );
     await waitFor(() => expect(field(2)).toHaveFocus());
     expect(onConfirm).not.toHaveBeenCalled();
 

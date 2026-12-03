@@ -26,7 +26,14 @@ export type Verdict = {
 };
 
 /** The order reasons are given in: the ratings say most about who wins, the counts least. */
-const REASON_ORDER: ComparisonMetric['key'][] = ['currentRating', 'winRate', 'highestRating', 'wins', 'losses', 'games'];
+const REASON_ORDER: ComparisonMetric['key'][] = [
+  'currentRating',
+  'winRate',
+  'highestRating',
+  'wins',
+  'losses',
+  'games',
+];
 
 /**
  * Reads the verdict out of a comparison (GET /players/compare, see player-comparison). The
@@ -112,7 +119,10 @@ function reason(metric: ComparisonMetric, winner: number | null, loser: number |
 function noWinnerReasons({ metrics, player1, player2, timeClass }: PlayerComparison): string[] {
   const rating = metrics.find((metric) => metric.key === 'currentRating');
   if (!rating) return [];
-  const missing = [rating.player1 === null ? player1 : null, rating.player2 === null ? player2 : null].filter(Boolean);
+  const missing = [
+    rating.player1 === null ? player1 : null,
+    rating.player2 === null ? player2 : null,
+  ].filter(Boolean);
   if (missing.length > 0) return missing.map((name) => `${name} has no ${timeClass} rating yet`);
   return [`Both are rated ${formatNumber(rating.player1 ?? 0)}`];
 }

@@ -14,7 +14,7 @@ import { useRapidGames } from '@/features/deliberation/hooks/use-rapid-games';
 import { useSceneQuality } from '@/features/deliberation/hooks/use-scene-quality';
 import { useVerdictSequence } from '@/features/deliberation/hooks/use-verdict-sequence';
 import type { ComparisonState, FindPlayer, FoundPlayer } from '@/features/deliberation/types';
-import { oneAtATime } from '@/features/deliberation/utils/one-at-a-time';
+import { oneAtATime } from '@/utils/one-at-a-time';
 import type { PlayedMove, Side } from '@/components/chess/board-pieces';
 import { readVerdict } from '@/features/deliberation/utils/verdict';
 import { useIntro } from '@/hooks/use-intro';
@@ -32,9 +32,11 @@ const SEARCH_GAP_MS = 1100;
 const RAISE_MS = 450;
 const FILES = 'abcdefgh';
 
-const initial = (player: FoundPlayer | null | undefined) => (player ? player.username.charAt(0).toUpperCase() : '?');
+const initial = (player: FoundPlayer | null | undefined) =>
+  player ? player.username.charAt(0).toUpperCase() : '?';
 /** A side's pieces take the tone of the player playing it (config). */
-const pieceTone = (side: Side) => pieceToneOf(side === 'white' ? DELIBERATION_SCENE.players.a : DELIBERATION_SCENE.players.b);
+const pieceTone = (side: Side) =>
+  pieceToneOf(side === 'white' ? DELIBERATION_SCENE.players.a : DELIBERATION_SCENE.players.b);
 
 /**
  * Deliberation (player vs player), at /deliberation: who would win? The camera looks down at
@@ -54,7 +56,13 @@ const pieceTone = (side: Side) => pieceToneOf(side === 'white' ? DELIBERATION_SC
  * "New comparison" raises the set and drops the VS set again with the same players. How much
  * of it plays depends on the device (`useSceneQuality`). The comparison itself is the app's.
  */
-export function DeliberationView({ findPlayer, comparison, onCompare, onReset, leaving = false }: {
+export function DeliberationView({
+  findPlayer,
+  comparison,
+  onCompare,
+  onReset,
+  leaving = false,
+}: {
   findPlayer: FindPlayer;
   comparison: ComparisonState;
   onCompare: (player1: string, player2: string, timeClass: TimeClass) => void;
@@ -66,15 +74,25 @@ export function DeliberationView({ findPlayer, comparison, onCompare, onReset, l
   const intro = useIntro(root, INTRO_MS);
   const [players, setPlayers] = useState<PlayerPair | null>(null);
   const [lastPlayers, setLastPlayers] = useState<PlayerPair | null>(null);
-  const [seated, setSeated] = useState<readonly [FoundPlayer | null, FoundPlayer | null]>([null, null]);
+  const [seated, setSeated] = useState<readonly [FoundPlayer | null, FoundPlayer | null]>([
+    null,
+    null,
+  ]);
   const [round, setRound] = useState(0);
   const [timeClass, setTimeClass] = useState<TimeClass>('blitz');
   const [closing, setClosing] = useState(false);
   const { scene, step, progress } = useVerdictSequence(players !== null, comparison.status);
   const quality = useSceneQuality(scene === 'deliberating');
   const { timing } = DELIBERATION_SCENE;
-  const table = useRapidGames(scene === 'deliberating', quality === 'lite' ? timing.plyMsLite : timing.plyMs, quality === 'still');
-  const verdict = useMemo(() => (comparison.status === 'success' ? readVerdict(comparison.comparison) : null), [comparison]);
+  const table = useRapidGames(
+    scene === 'deliberating',
+    quality === 'lite' ? timing.plyMsLite : timing.plyMs,
+    quality === 'still',
+  );
+  const verdict = useMemo(
+    () => (comparison.status === 'success' ? readVerdict(comparison.comparison) : null),
+    [comparison],
+  );
 
   const toMenu = useCallback(() => navigate(ROUTES.search), [navigate]);
   const confirm = useCallback(
@@ -95,15 +113,31 @@ export function DeliberationView({ findPlayer, comparison, onCompare, onReset, l
     }, afterMotion(RAISE_MS));
   };
   // Both slots may look players up at once: queue them so the API's limit is never hit.
-  const lookUp = useMemo(() => oneAtATime(findPlayer, getApiMode() === 'live' ? SEARCH_GAP_MS : 0), [findPlayer]);
+  const lookUp = useMemo(
+    () => oneAtATime(findPlayer, getApiMode() === 'live' ? SEARCH_GAP_MS : 0),
+    [findPlayer],
+  );
 
   const playerA = players?.[0] ?? seated[0];
   const playerB = players?.[1] ?? seated[1];
-  const resolved = (scene === 'revealing' || scene === 'verdict') && verdict !== null && players !== null;
-  const phase: TabletopPhase | null = resolved ? 'resolve' : scene === 'deliberating' && quality !== 'still' ? 'rapid' : null;
-  const winner: PhotoWinner = verdict?.winner === 'player1' ? 'a' : verdict?.winner === 'player2' ? 'b' : null;
+  const resolved =
+    (scene === 'revealing' || scene === 'verdict') && verdict !== null && players !== null;
+  const phase: TabletopPhase | null = resolved
+    ? 'resolve'
+    : scene === 'deliberating' && quality !== 'still'
+      ? 'rapid'
+      : null;
+  const winner: PhotoWinner =
+    verdict?.winner === 'player1' ? 'a' : verdict?.winner === 'player2' ? 'b' : null;
   const pieces = useMemo<RapidPiece[]>(
-    () => table.pieces.map(({ id, kind, side, square, taken }) => ({ id, kind, tone: pieceTone(side), square, taken })),
+    () =>
+      table.pieces.map(({ id, kind, side, square, taken }) => ({
+        id,
+        kind,
+        tone: pieceTone(side),
+        square,
+        taken,
+      })),
     [table.pieces],
   );
   const move = scene === 'deliberating' ? table.move : null;
@@ -131,26 +165,40 @@ export function DeliberationView({ findPlayer, comparison, onCompare, onReset, l
         mode="deliberation"
         leaving={leaving}
         phase={phase}
-        near={(
+        near={
           <SeatActor reach={reachFor(move, table.moves, 'white')}>
-            <TopDownFigure tone={DELIBERATION_SCENE.players.a.tone} face={initial(playerA)} avatar={playerA?.avatar} />
+            <TopDownFigure
+              tone={DELIBERATION_SCENE.players.a.tone}
+              face={initial(playerA)}
+              avatar={playerA?.avatar}
+            />
           </SeatActor>
-        )}
-        far={(
+        }
+        far={
           <SeatActor reach={reachFor(move, table.moves, 'black')}>
-            <TopDownFigure tone={DELIBERATION_SCENE.players.b.tone} face={initial(playerB)} avatar={playerB?.avatar} />
+            <TopDownFigure
+              tone={DELIBERATION_SCENE.players.b.tone}
+              face={initial(playerB)}
+              avatar={playerB?.avatar}
+            />
           </SeatActor>
-        )}
+        }
       >
         {/* TODO(engine): while the players are compared they play famous short games; once the
             engine exists, a real game between `players` can be played here instead. */}
         <RapidBoard
           pieces={pieces}
           hop={move ? { id: move.id, count: table.moves } : null}
-          label={players ? `Board for ${players[0].username} (White) against ${players[1].username} (Black)` : 'Chess board, starting position'}
+          label={
+            players
+              ? `Board for ${players[0].username} (White) against ${players[1].username} (Black)`
+              : 'Chess board, starting position'
+          }
         />
       </Tabletop>
-      {resolved && <PhotoScene players={players} winner={winner} quality={quality} leaving={leaving} />}
+      {resolved && (
+        <PhotoScene players={players} winner={winner} quality={quality} leaving={leaving} />
+      )}
       {scene === 'choosing' && (
         <VsTv
           key={round}
@@ -167,10 +215,22 @@ export function DeliberationView({ findPlayer, comparison, onCompare, onReset, l
         />
       )}
       {scene === 'deliberating' && players && (
-        <DeliberatingPanel players={players} timeClass={timeClass} step={step} progress={progress} leaving={leaving} />
+        <DeliberatingPanel
+          players={players}
+          timeClass={timeClass}
+          step={step}
+          progress={progress}
+          leaving={leaving}
+        />
       )}
       {scene === 'verdict' && verdict && (
-        <VerdictTv timeClass={timeClass} verdict={verdict} leaving={leaving || closing} onNew={startOver} onMenu={toMenu} />
+        <VerdictTv
+          timeClass={timeClass}
+          verdict={verdict}
+          leaving={leaving || closing}
+          onNew={startOver}
+          onMenu={toMenu}
+        />
       )}
       {scene === 'failed' && comparison.status === 'error' && (
         <VerdictTv
@@ -182,7 +242,9 @@ export function DeliberationView({ findPlayer, comparison, onCompare, onReset, l
         />
       )}
       {/* The verdict, read out when it is in (the verdict set's title also takes focus). */}
-      <p className="sr-only" role="status" aria-live="polite">{announcement}</p>
+      <p className="sr-only" role="status" aria-live="polite">
+        {announcement}
+      </p>
     </div>
   );
 }

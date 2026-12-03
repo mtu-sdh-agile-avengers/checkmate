@@ -3,6 +3,7 @@
 from datetime import UTC, datetime
 
 import pytest
+from fakes import make_raw_game
 
 from src.chesscom.client.exceptions import ChessAPIError, ChessAPIParseError
 from src.chesscom.parser.models import ArchiveMonth, result_code_to_game_result
@@ -15,6 +16,7 @@ from src.chesscom.parser.parser import (
     parse_pgn_moves,
     parse_player_profile,
     parse_player_stats,
+    parse_titled_players,
 )
 from src.enums import GameResult, PlayerColor, TimeClass
 
@@ -157,6 +159,20 @@ def test_parse_games_archives_no_games():
     assert parse_games_archives({"archives": []}).months == []
 
 
+# Titled players ---------------------------------------------------------------------
+
+
+def test_parse_titled_players():
+    titled = parse_titled_players({"players": ["Hikaru", "MagnusCarlsen"]})
+
+    assert titled.usernames == ["Hikaru", "MagnusCarlsen"]
+
+
+def test_parse_titled_players_not_a_list_raises_parse_error():
+    with pytest.raises(ChessAPIParseError):
+        parse_titled_players({"players": "Hikaru"})
+
+
 # Monthly games ----------------------------------------------------------------------
 
 
@@ -226,6 +242,27 @@ def test_parse_monthly_games_invalid_response_raises_parse_error(data):
 
 def test_parse_monthly_games_empty_month():
     assert parse_monthly_games({"games": []}) == []
+
+
+def test_parse_monthly_games_keep_validates_only_accepted_games():
+    wanted = make_raw_game(
+        username="hikaru", end_time=datetime(2026, 10, 1, tzinfo=UTC), game_id=1
+    )
+    broken = {
+        "url": "https://www.chess.com/game/live/2"
+    }  # would fail validation (and log a warning)
+
+    games = parse_monthly_games(
+        {"games": [wanted, broken]}, keep=lambda game: game["url"].endswith("/1")
+    )
+
+    assert [game.game_id for game in games] == ["1"]
+
+
+def test_parse_monthly_games_keep_none_validates_all(chesscom_fixture):
+    data = chesscom_fixture("monthly_games.json")
+
+    assert parse_monthly_games(data, keep=None) == parse_monthly_games(data)
 
 
 @pytest.mark.parametrize(

@@ -18,7 +18,11 @@ import './search-page.css';
  * while it is still leaving. The table set is inert meanwhile; once the view has gone, the
  * menu item that opened it takes focus (on narrow screens the menu is only back by then).
  */
-export function SearchPage({ guest, guestAvatar, topDown = null }: {
+export function SearchPage({
+  guest,
+  guestAvatar,
+  topDown = null,
+}: {
   guest?: string;
   guestAvatar?: string | null;
   topDown?: 'computer' | 'deliberation' | null;
@@ -29,21 +33,36 @@ export function SearchPage({ guest, guestAvatar, topDown = null }: {
   const lastTopDown = useRef(topDown);
   useEffect(() => {
     // Coming back from a player: put the keyboard where the visitor left off.
-    if (wasAway.current && !away) table.current?.querySelector<HTMLInputElement>('#player-query')?.focus({ preventScroll: true });
+    if (wasAway.current && !away)
+      table.current
+        ?.querySelector<HTMLInputElement>('#player-query')
+        ?.focus({ preventScroll: true });
     wasAway.current = away;
   }, [away]);
   useEffect(() => {
     // Coming back from a top-down view: focus the menu item that opened it.
     if (lastTopDown.current && !topDown) {
-      table.current?.querySelector<HTMLElement>(`.main-menu__item[data-mode="${lastTopDown.current}"]`)?.focus({ preventScroll: true });
+      table.current
+        ?.querySelector<HTMLElement>(`.main-menu__item[data-mode="${lastTopDown.current}"]`)
+        ?.focus({ preventScroll: true });
     }
     lastTopDown.current = topDown;
   }, [topDown]);
 
   return (
-    <div className="search-page table-set" ref={table} inert={away || topDown !== null} data-away={away || undefined}>
+    <div
+      className="search-page table-set"
+      ref={table}
+      inert={away || topDown !== null}
+      data-away={away || undefined}
+    >
       <div className="search-copy">
-        <h1><span className="kinetic-line">Find your</span><span className="kinetic-line">player<span className="muted-period">.</span></span></h1>
+        <h1>
+          <span className="kinetic-line">Find your</span>
+          <span className="kinetic-line">
+            player<span className="muted-period">.</span>
+          </span>
+        </h1>
         <p>Discover the numbers behind every move.</p>
       </div>
       <div className="stage-table">
@@ -51,7 +70,9 @@ export function SearchPage({ guest, guestAvatar, topDown = null }: {
         <OpponentChair occupied={away} avatar={guestAvatar} />
         <span className="seat-tag" aria-hidden="true">
           <b>{guest ?? 'Open seat'}</b>
-          <svg viewBox="0 0 60 70" focusable="false"><path d="M42 4 C56 22 47 45 20 59 M20 59 L25 42 M20 59 L37 62" /></svg>
+          <svg viewBox="0 0 60 70" focusable="false">
+            <path d="M42 4 C56 22 47 45 20 59 M20 59 L25 42 M20 59 L37 62" />
+          </svg>
         </span>
         <TableBoard />
         <div className="stage-table__top" />

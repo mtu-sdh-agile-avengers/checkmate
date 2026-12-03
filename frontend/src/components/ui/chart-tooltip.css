@@ -1,0 +1,63 @@
+/* One hover read-out for every chart: an ink sticker with square corners and a hard
+   warm-grey offset shadow; a muted label on top (date, time, name), the value in bold
+   under it, and optional muted lines below. */
+.chart-tooltip {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    gap: 1px;
+    padding: 5px 9px 6px;
+    background: #1b1c1d;
+    color: #f7f6f3;
+    box-shadow: 3px 3px #80796d;
+    font-size: 11px;
+    line-height: 1.25;
+    white-space: nowrap;
+    pointer-events: none;
+}
+.chart-tooltip__label,
+.chart-tooltip__detail {
+    color: #c9c5bd;
+    letter-spacing: 0.3px;
+}
+.chart-tooltip__value {
+    color: #fffefa;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.chart-tooltip__value small {
+    margin-left: 5px;
+    color: #c9c5bd;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* Placement: beside a point on a line chart (flipped left near the right edge),
+   or above a bar or cell (near an edge of the chart: growing inwards from it). */
+.chart-tooltip[data-place='right'] { translate: 12px -50%; }
+.chart-tooltip[data-place='left']  { translate: calc(-100% - 12px) -50%; }
+.chart-tooltip[data-place='above'] { translate: -50% calc(-100% - 8px); }
+.chart-tooltip[data-place='above-start'] { translate: 0 calc(-100% - 8px); }
+.chart-tooltip[data-place='above-end'] { translate: -100% calc(-100% - 8px); }
+
+/* The guide line and the ring at the hovered point on line charts. */
+.rating-guide {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 0;
+    translate: -50% 0;
+    border-left: 1.5px dashed rgb(27 28 29 / 0.45);
+    pointer-events: none;
+}
+.rating-hover-dot {
+    position: absolute;
+    width: 11px;
+    height: 11px;
+    translate: -50% -50%;
+    border: 2.5px solid #202020;
+    border-radius: 50%;
+    background: #fffefa;
+    pointer-events: none;
+}

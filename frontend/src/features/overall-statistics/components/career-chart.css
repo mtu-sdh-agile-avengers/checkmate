@@ -1,0 +1,191 @@
+/* The career chart (Overall): a line chart of the rating at each month's end, on an even
+   calendar axis. Ink on paper like the rest of the television.
+
+   Layout: a grid of two columns, the scale (as wide as its longest label) and the plot; under
+   the plot, the month labels. Points and labels are placed in % of the plot; the hover read-out
+   is the Recent chart's (components/ui/chart-read-out.css). */
+.career-chart {
+    --career-plot: 240px; /* height of the plot */
+    display: grid;
+    gap: 10px;
+}
+.career-chart__frame {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: var(--career-plot) auto;
+    column-gap: 8px;
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--tv-soft, #55514a);
+}
+
+/* --- The scale, beside the plot ----------------------------------------------------------- */
+.career-chart__scale {
+    position: relative;
+    grid-row: 1;
+    grid-column: 1;
+}
+/* The column is as wide as a long rating label ("2,800"): the real labels sit over it. */
+.career-chart__scale::before {
+    content: '0,000';
+    visibility: hidden;
+}
+.career-chart__scale span {
+    position: absolute;
+    right: 0;
+    line-height: 1;
+    transform: translateY(-50%);
+}
+
+/* --- The plot ----------------------------------------------------------------------------- */
+.career-chart__plot {
+    position: relative;
+    grid-row: 1;
+    grid-column: 2;
+    border-bottom: 1px solid #b9b6af;
+    cursor: crosshair;
+}
+.career-chart__plot svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+.career-chart__grid {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: #e2dfd8;
+}
+.career-chart__line {
+    fill: none;
+    stroke: #1b1c1d;
+    stroke-width: 2.2px;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+/* Across months without games: the same rating, dashed and lighter. */
+.career-chart__line--gap {
+    stroke: #9a968e;
+    stroke-width: 1.6px;
+    stroke-dasharray: 4 4;
+}
+
+.career-chart__dot {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    margin: -4px 0 0 -4px;
+    border-radius: 50%;
+    background: #1b1c1d;
+}
+/* The all-time peak: a bigger ink dot with a paper rim, so it reads above the line too. */
+.career-chart__dot[data-kind='peak'] {
+    z-index: 1;
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    box-shadow: 0 0 0 2px #fffefa;
+}
+/* From the peak down to the line, when the peak was above the month's end. */
+.career-chart__peak-stem {
+    position: absolute;
+    width: 0;
+    border-left: 1.5px dashed #77736b;
+    translate: -50% 0;
+    pointer-events: none;
+}
+/* Labels on the line, above or under their point. Peak and low: boxed like the Recent chart's;
+   best and worst month: filled ink. --level stacks a label clear of another one close by. */
+.career-chart__mark {
+    --career-mark-shift: calc(var(--level, 0) * (100% + 4px));
+    position: absolute;
+    z-index: 1;
+    padding: 1px 5px;
+    border: 1.5px solid #1b1c1d;
+    background: #fffefa;
+    color: #1b1c1d;
+    font-weight: 800;
+    white-space: nowrap;
+    transform: translate(-50%, var(--career-mark-y));
+}
+.career-chart__mark[data-side='above'] {
+    --career-mark-y: calc(-100% - 8px - var(--career-mark-shift));
+}
+.career-chart__mark[data-side='below'] {
+    --career-mark-y: calc(8px + var(--career-mark-shift));
+}
+.career-chart__mark[data-edge='start'] {
+    transform: translate(0, var(--career-mark-y));
+}
+.career-chart__mark[data-edge='end'] {
+    transform: translate(-100%, var(--career-mark-y));
+}
+
+/* --- Month labels: a year at each January (a short history: every month) ------------------ */
+.career-chart__months {
+    position: relative;
+    grid-row: 2;
+    grid-column: 2;
+    height: 1.6em;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.career-chart__months li {
+    position: absolute;
+    top: 5px;
+    transform: translateX(-50%);
+    white-space: nowrap;
+}
+.career-chart__months li[data-edge='start'] {
+    transform: none;
+}
+.career-chart__months li[data-edge='end'] {
+    transform: translateX(-100%);
+}
+
+/* --- The key ------------------------------------------------------------------------------ */
+.career-chart__key {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 11.5px;
+    color: var(--tv-soft, #55514a);
+}
+.career-chart__key li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.career-chart__key i {
+    width: 16px;
+    height: 0;
+}
+.career-chart__key [data-key='line'] {
+    border-top: 2.2px solid #1b1c1d;
+}
+.career-chart__key [data-key='gap'] {
+    border-top: 1.6px dashed #9a968e;
+}
+.career-chart__key [data-key='best'] {
+    border-top: 4.5px solid #1b1c1d;
+}
+.career-chart__key [data-key='peak'] {
+     width: 9px;
+     height: 9px;
+     margin: 0 3.5px;
+     border-radius: 50%;
+     background: #1b1c1d;
+ }
+
+@media (min-width: 901px) {
+    .career-chart {
+        --career-plot: clamp(200px, 40cqh, 340px);
+    }
+}

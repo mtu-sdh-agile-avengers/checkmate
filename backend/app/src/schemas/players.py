@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from typing import Self
 
@@ -11,7 +12,7 @@ from pydantic import (
 from pydantic_core import PydanticCustomError
 
 from src.chesscom.parser.links import InvalidChessComInputError, parse_player_query
-from src.enums import SummaryPeriod, TimeClass
+from src.enums import GameResult, SummaryPeriod, TimeClass
 from src.schemas.common import BaseSchema, QuerySchema
 
 # Query Models ---------------------------------------------------------------
@@ -38,13 +39,68 @@ class PlayerSearchQuery(QuerySchema):
         return self.search
 
 
+# The start of a username: 2 characters at least (a username has 3), at most 25
+USERNAME_PREFIX_RE = re.compile(r"^[A-Za-z0-9_-]{2,25}$")
+
+
+class PlayerSuggestionsQuery(QuerySchema):
+    """What the user has typed so far: GET /players/suggestions?q=."""
+
+    q: str = Field(
+        examples=["hik"],
+        description="The start of a Chess.com username (2-25 characters)",
+    )
+
+    @field_validator("q")
+    @classmethod
+    def _to_prefix(cls, value: str) -> str:
+        value = value.strip()
+        if not USERNAME_PREFIX_RE.match(value):
+            raise PydanticCustomError(
+                "invalid_username_prefix",
+                "Type 2-25 characters of a username: letters, numbers, _ or -.",
+            )
+        return value.lower()
+
+
 class PlayerSummaryQuery(QuerySchema):
     period: SummaryPeriod = Field(
         default=SummaryPeriod.OVERALL,
         examples=[SummaryPeriod.DAYS_7],
-        description='Time frame: last 1 / 7 / 15 / 30 days, or "all" for all-time stats',
+        description='Time frame: last 1 / 7 / 15 / 30 / 90 / 180 / 365 days, or "all" for all-time stats',
     )
     time_class: TimeClass = Field(examples=[TimeClass.BLITZ])
+
+
+MONTH_PATTERN = re.compile(r"^\d{4}-(0[1-9]|1[0-2])$")
+MAX_HISTORY_MONTHS = 24
+
+
+class PlayerRatingHistoryQuery(QuerySchema):
+    """Month by month rating of one time class: GET /players/{username}/history."""
+
+    time_class: TimeClass = Field(examples=[TimeClass.BLITZ])
+    months: int = Field(
+        default=12,
+        ge=1,
+        le=MAX_HISTORY_MONTHS,
+        description="How many archive months to return (the latest ones before `before`)",
+    )
+    before: str | None = Field(
+        default=None,
+        examples=["2025-11"],
+        description=(
+            'Only months before this one ("YYYY-MM"): the `earlier` value of the '
+            "previous page. Omitted: up to the latest month."
+        ),
+    )
+
+    @field_validator("before")
+    @classmethod
+    def _month(cls, value: str | None) -> str | None:
+        if value is not None and not MONTH_PATTERN.match(value):
+            raise PydanticCustomError("invalid_month", 'Expected a month as "YYYY-MM".')
+        return value
 
 
 class PlayerComparisonQuery(QuerySchema):
@@ -90,6 +146,26 @@ class PlayerSearchProfileResponse(BaseSchema):
     url: str = Field(examples=["https://www.chess.com/member/Hikaru"])
     avatar: str | None = None
     title: str | None = None
+
+
+class PlayerSuggestionResponse(PlayerSearchProfileResponse):
+    """One account suggested while typing (titled players have no picture here)."""
+
+    exact: bool = Field(
+        default=False,
+        description="True for the account with exactly the username typed (it comes first)",
+    )
+
+
+class PlayerSuggestionsResponse(BaseSchema):
+    query: str = Field(examples=["hik"], description="What was typed, lowercase")
+    players: list[PlayerSuggestionResponse] = Field(
+        default_factory=list,
+        description=(
+            "At most 8: the account with exactly this username first, if it exists, "
+            "then titled players (GM, IM, FM...) whose username starts with it"
+        ),
+    )
 
 
 class PlayerProfileResponse(BaseSchema):
@@ -153,6 +229,80 @@ class RatingPointResponse(BaseSchema):
     date: datetime = Field(description="End time of the game (UTC)")
     rating: int = Field(examples=[2318], description="Player's rating after the game")
 
+    result: GameResult | None = Field(
+        default=None,
+        examples=[GameResult.WIN],
+        description="The player's result in that game (for streaks and activity)",
+    )
+
+
+class ResultCountsResponse(BaseSchema):
+    wins: int = Field(default=0, ge=0)
+    losses: int = Field(default=0, ge=0)
+    draws: int = Field(default=0, ge=0)
+
+    @computed_field(description="wins + losses + draws")
+    @property
+    def games(self) -> int:
+        return self.wins + self.losses + self.draws
+
+
+class ColorResultsResponse(BaseSchema):
+    """Results with each colour."""
+
+    white: ResultCountsResponse = Field(default_factory=ResultCountsResponse)
+    black: ResultCountsResponse = Field(default_factory=ResultCountsResponse)
+
+
+class GameEndingsResponse(BaseSchema):
+    """How the player's games ended, from the player's side.
+
+    Keys are Chess.com result codes: wins by how the opponent lost ("checkmated",
+    "resigned", "timeout", "abandoned"), losses by how the player lost, draws by kind
+    ("agreed", "repetition", "stalemate", "insufficient", "50move", "timevsinsufficient").
+    """
+
+    wins: dict[str, int] = Field(default_factory=dict, examples=[{"resigned": 40}])
+    losses: dict[str, int] = Field(default_factory=dict, examples=[{"timeout": 12}])
+    draws: dict[str, int] = Field(default_factory=dict, examples=[{"agreed": 3}])
+
+
+class OpponentBucketResponse(BaseSchema):
+    """Games against opponents rated from `low` up to `high` (exclusive) above the player."""
+
+    low: int | None = Field(
+        examples=[-200], description="Rating difference from (null: no lower bound)"
+    )
+    high: int | None = Field(
+        examples=[-100], description="Rating difference up to (null: no upper bound)"
+    )
+    games: int = Field(ge=0)
+    score: float = Field(
+        ge=0, examples=[7.5], description="Points scored: a win 1, a draw 0.5"
+    )
+    expected: float = Field(
+        ge=0, examples=[6.9], description="Points expected from the ratings (Elo)"
+    )
+
+
+class OpponentStrengthResponse(BaseSchema):
+    average_rating: int = Field(examples=[2290], description="Average opponent rating")
+    performance_rating: int = Field(
+        examples=[2344],
+        description=(
+            "What the results are worth: average opponent + 400 x (wins - losses) / games"
+        ),
+    )
+    buckets: list[OpponentBucketResponse] = Field(
+        description="Games by opponent rating minus the player's, weakest opponents first"
+    )
+
+
+class PeriodInsightsResponse(BaseSchema):
+    by_color: ColorResultsResponse
+    endings: GameEndingsResponse
+    opponents: OpponentStrengthResponse
+
 
 class PlayerStatisticSummaryResponse(BaseSchema):
     username: str = Field(examples=["hikaru"])
@@ -167,6 +317,13 @@ class PlayerStatisticSummaryResponse(BaseSchema):
         description=(
             "Player's rating after each game in the period, oldest first "
             '(for the rating trend chart); empty for "all"'
+        ),
+    )
+    insights: PeriodInsightsResponse | None = Field(
+        default=None,
+        description=(
+            "Results by colour, how games ended and results by opponent strength; "
+            'null for "all" or when there are no games in the period'
         ),
     )
 
@@ -185,6 +342,79 @@ class PlayerStatisticSummaryResponse(BaseSchema):
             if self.total_games_played > 0
             else 0.0
         )
+
+
+class TimeClassCareerResponse(BaseSchema):
+    """All-time record and ratings of one time class (from Chess.com stats)."""
+
+    time_class: TimeClass
+    current: int | None = Field(examples=[2318], description="Latest rating")
+    highest: int | None = Field(examples=[2401], description="Highest ever rating")
+    highest_date: datetime | None = Field(
+        default=None, description="When the highest rating was reached"
+    )
+    highest_game_url: str | None = Field(
+        default=None, description="The game that reached it, on Chess.com"
+    )
+    record: ResultCountsResponse
+    time_per_move: int | None = Field(
+        default=None, description="Daily only: average seconds per move"
+    )
+    timeout_percent: float | None = Field(
+        default=None, description="Daily only: share of games lost on time, 0..100"
+    )
+
+    @computed_field(description="wins / games, 0..1; 0.0 without games")
+    @property
+    def win_rate(self) -> float:
+        games = self.record.games
+        return round(self.record.wins / games, 4) if games else 0.0
+
+
+class PuzzleStatsResponse(BaseSchema):
+    tactics_highest: int | None = Field(
+        default=None, examples=[2730], description="Highest puzzle rating"
+    )
+    tactics_highest_date: datetime | None = None
+    puzzle_rush_best: int | None = Field(
+        default=None, examples=[123], description="Best Puzzle Rush score"
+    )
+
+
+class PlayerOverallResponse(BaseSchema):
+    """The player's whole career: every time class played, and puzzles (one request)."""
+
+    username: str = Field(examples=["hikaru"])
+    time_classes: list[TimeClassCareerResponse] = Field(
+        description="Time classes the player has played: bullet, blitz, rapid, daily"
+    )
+    fide_rating: int | None = Field(default=None, examples=[2814])
+    puzzles: PuzzleStatsResponse | None = Field(
+        default=None, description="null when the player never solved puzzles"
+    )
+
+
+class MonthlyRatingResponse(BaseSchema):
+    month: str = Field(examples=["2026-10"], description='"YYYY-MM"')
+    rating: int | None = Field(
+        examples=[2318],
+        description="Rating after the last game of the month; null: none of this time class",
+    )
+    results: ResultCountsResponse
+
+
+class PlayerRatingHistoryResponse(BaseSchema):
+    username: str = Field(examples=["hikaru"])
+    time_class: TimeClass
+    months: list[MonthlyRatingResponse] = Field(
+        description="Archive months, oldest first (months without any games are not listed)"
+    )
+    earlier: str | None = Field(
+        examples=["2025-10"],
+        description=(
+            "Pass as `before` for the page of months before these; null: no earlier months"
+        ),
+    )
 
 
 class WinLikelihoodResponse(BaseSchema):

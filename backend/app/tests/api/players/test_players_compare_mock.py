@@ -17,6 +17,7 @@ SUMMARY_FIELDS = {
     "draws",
     "rating",
     "ratingHistory",
+    "insights",
     "totalGamesPlayed",
     "winRate",
 }

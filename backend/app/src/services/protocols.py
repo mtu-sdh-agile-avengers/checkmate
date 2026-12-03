@@ -10,9 +10,13 @@ from src.schemas.games import (
 from src.schemas.players import (
     PlayerComparisonQuery,
     PlayerComparisonResponse,
+    PlayerOverallResponse,
     PlayerProfileResponse,
+    PlayerRatingHistoryQuery,
+    PlayerRatingHistoryResponse,
     PlayerSearchProfileResponse,
     PlayerStatisticSummaryResponse,
+    PlayerSuggestionsResponse,
     PlayerSummaryQuery,
 )
 
@@ -31,6 +35,7 @@ class GamesService(Protocol):
 
 class PlayersService(Protocol):
     async def search(self, username: str) -> PlayerSearchProfileResponse: ...
+    async def suggest(self, prefix: str) -> PlayerSuggestionsResponse: ...
     async def compare(
         self, query: PlayerComparisonQuery
     ) -> PlayerComparisonResponse: ...
@@ -38,3 +43,7 @@ class PlayersService(Protocol):
     async def get_summary(
         self, username: str, query: PlayerSummaryQuery
     ) -> PlayerStatisticSummaryResponse: ...
+    async def get_overall(self, username: str) -> PlayerOverallResponse: ...
+    async def get_rating_history(
+        self, username: str, query: PlayerRatingHistoryQuery
+    ) -> PlayerRatingHistoryResponse: ...

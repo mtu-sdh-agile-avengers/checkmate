@@ -8,7 +8,8 @@ function startingQuality(): SceneQuality {
   const { liteCores, liteMemoryGb } = DELIBERATION_SCENE.quality;
   const cores = navigator.hardwareConcurrency;
   const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-  if ((cores && cores <= liteCores) || (memory !== undefined && memory <= liteMemoryGb)) return 'lite';
+  if ((cores && cores <= liteCores) || (memory !== undefined && memory <= liteMemoryGb))
+    return 'lite';
   return 'full';
 }
 

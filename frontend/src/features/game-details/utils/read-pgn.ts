@@ -32,7 +32,7 @@ export function readPgn(pgn: string): PgnGame {
 
   let text = movetext.join(' ').replace(/\{[^}]*\}/g, ' ');
   // Variations can nest: take out the innermost ones until none are left.
-  for (let before = ''; before !== text; ) {
+  for (let before = ''; before !== text;) {
     before = text;
     text = text.replace(/\([^()]*\)/g, ' ');
   }
@@ -45,7 +45,8 @@ export function readPgn(pgn: string): PgnGame {
     if (!token) continue;
     const number = MOVE_NUMBER.exec(token);
     if (number) {
-      if (moves.length === 0) firstMove = { number: Number(number[1]), black: (number[2] ?? '').length > 1 };
+      if (moves.length === 0)
+        firstMove = { number: Number(number[1]), black: (number[2] ?? '').length > 1 };
       continue;
     }
     if (RESULT.test(token)) break;
