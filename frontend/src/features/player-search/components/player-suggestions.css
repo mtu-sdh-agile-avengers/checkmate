@@ -1,6 +1,6 @@
 /* The search's dropdown (player-suggestions.tsx): a paper card hung under the search box, ink
    edge and offset shadow like the box itself; the highlighted account inked in. It lies over
-   the help line and the menu below, and scrolls inside itself if it is taller than its room. */
+   the help line and the table below, and scrolls inside itself if it is taller than its room. */
 .search-box { position: relative; }
 .player-suggestions {
   position: absolute; z-index: 30; top: calc(100% + 8px); left: 0; right: 0;

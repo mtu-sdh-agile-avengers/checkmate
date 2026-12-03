@@ -63,6 +63,23 @@ describe('summary-statistics', () => {
   });
 
   it('keeps the numbers on screen, dimmed, while another period loads', async () => {
+    // The 7-day answer is held until the test has looked at the page while it loads: with a
+    // timer instead (the demo data's delay), a busy machine could deliver it first.
+    vi.stubEnv('VITE_API_MODE', 'live');
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string) => {
+        if (url.includes('period=7&')) await held;
+        return new Response(JSON.stringify(HIKARU_BLITZ_SUMMARY), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }),
+    );
     const user = userEvent.setup();
     renderWithProviders(<SummaryPage />, PAGE);
     await screen.findByText('Last 30 days · blitz');
@@ -70,11 +87,12 @@ describe('summary-statistics', () => {
     await user.selectOptions(screen.getByLabelText('Time frame'), '7');
     // No spinner in place of the panel: the old figures stay, marked busy, until the new ones.
     expect(screen.queryByText('Loading statistics…')).not.toBeInTheDocument();
-    expect(screen.getByText('Last 7 days · blitz · Updating…')).toBeInTheDocument();
+    expect(await screen.findByText('Last 7 days · blitz · Updating…')).toBeInTheDocument();
     expect(screen.getByText('Games played').closest('.analytics-column')).toHaveAttribute(
         'aria-busy',
         'true',
     );
+    release();
     expect(await screen.findByText('Last 7 days · blitz')).toBeInTheDocument();
   });
 

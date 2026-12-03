@@ -1,5 +1,5 @@
 /* Loading, errors and empty results (page-status.tsx), as game scenes. The block sizes itself
-   from its own width (a container): in the narrow profile column the portrait and the type get
+   from its own width (a container): in the narrow profile column the television and the type get
    smaller; inside a panel it is compact; on a channel it fills what the title leaves. */
 
 /* === Error and empty scene ================================================================ */
@@ -43,7 +43,8 @@
     100% { transform: translateX(140%) skewX(-24deg); }
 }
 
-/* The portrait beside the line, overlapping its left edge. */
+/* The television beside the line, overlapping its left edge (tv-icon.tsx): it cuts in, tilted,
+   and the badge for the kind of error pops onto its corner just after. */
 .page-error__talk {
     display: flex;
     align-items: flex-end;
@@ -51,13 +52,11 @@
     width: 100%;
     max-width: 480px;
 }
-.page-error__portrait {
-    position: relative;
+.page-error__tv {
     z-index: 2;
     flex: none;
-    width: clamp(84px, 24cqi, 124px);
-    aspect-ratio: 92 / 104;
-    margin-right: -16px;
+    width: clamp(92px, 26cqi, 132px);
+    margin-right: -14px;
     opacity: 0;
     animation: page-error-cut 0.45s cubic-bezier(0.2, 1.6, 0.4, 1) 0.25s forwards;
 }
@@ -65,24 +64,11 @@
     0% { opacity: 0; transform: translateX(-60px) rotate(-10deg); }
     100% { opacity: 1; transform: rotate(-4deg); }
 }
-.page-error__portrait::after {
-    content: '';
-    position: absolute;
-    inset: 6px -6px -6px 6px;
-    z-index: -1;
-    background: #1b1c1d;
-    clip-path: polygon(10% 0, 100% 4%, 92% 100%, 0 94%);
+.page-error__tv .tv-icon__badge {
+    animation: page-error-badge 0.32s cubic-bezier(0.2, 1.8, 0.4, 1) 0.6s backwards;
 }
-.page-error__frame {
-    position: absolute;
-    inset: 0;
-    padding: 3px;
-    background: #1b1c1d;
-    clip-path: polygon(10% 0, 100% 4%, 92% 100%, 0 94%);
-}
-.page-error__frame > svg {
-    background: #fffefa;
-    clip-path: polygon(10% 0, 100% 4%, 92% 100%, 0 94%);
+@keyframes page-error-badge {
+    from { transform: scale(0) rotate(-60deg); }
 }
 
 /* The line: a slanted ink box, the speaker's name on a paper tab. */
@@ -247,11 +233,11 @@
     outline-offset: 3px;
 }
 
-/* Empty result: the same scene, calm. No slash, the portrait rises in, all a little sooner. */
+/* Empty result: the same scene, calm. No slash, the television rises in, all a little sooner. */
 .page-error[data-calm] {
     --start: 0.5s;
 }
-.page-error[data-calm] .page-error__portrait {
+.page-error[data-calm] .page-error__tv {
     animation-name: page-empty-rise;
     animation-delay: 0.1s;
 }
@@ -263,9 +249,9 @@
     animation-delay: 0.25s;
 }
 
-/* Narrow (the profile column): a smaller portrait, a wider box, smaller type. */
+/* Narrow (the profile column): a smaller television, a wider box, smaller type. */
 @container (max-width: 380px) {
-    .page-error__portrait {
+    .page-error__tv {
         width: 70px;
         margin-right: -12px;
     }
@@ -287,8 +273,8 @@
     padding: 12px 8px;
     gap: 6px;
 }
-.panel > .page-error .page-error__portrait {
-    width: 80px;
+.panel > .page-error .page-error__tv {
+    width: 84px;
 }
 .panel > .page-error .page-error__say {
     min-height: 2.6em;
@@ -342,74 +328,9 @@
     margin: 0;
     padding: 10px;
 }
-.page-loading__stage {
-    position: relative;
-    display: flex;
-    align-items: flex-end;
+/* The television with its spinner on (the spinner's motion is in tv-icon.css). */
+.page-loading__tv {
     width: clamp(84px, 22cqi, 128px);
-    aspect-ratio: 92 / 120;
-}
-.page-loading__pawn {
-    position: relative;
-    width: 100%;
-    aspect-ratio: 92 / 102;
-}
-.page-loading[data-scene='hop'] .page-loading__pawn {
-    transform-origin: 50% 100%;
-    animation: page-loading-hop 0.9s cubic-bezier(0.3, 0, 0.4, 1) infinite;
-}
-@keyframes page-loading-hop {
-    0%, 100% { transform: translateY(0) scale(1.08, 0.9); }
-    12% { transform: none; }
-    45% { transform: translateY(-22%) scale(0.95, 1.06); }
-    70% { transform: none; }
-    82% { transform: scale(1.1, 0.88); }
-}
-.page-loading__shadow {
-    position: absolute;
-    left: 26%;
-    right: 26%;
-    bottom: -2%;
-    height: 5%;
-    border-radius: 50%;
-    background: #1b1c1d;
-    opacity: 0.3;
-    animation: page-loading-shadow 0.9s cubic-bezier(0.3, 0, 0.4, 1) infinite;
-}
-@keyframes page-loading-shadow {
-    0%, 82%, 100% { transform: scale(1.1); opacity: 0.35; }
-    45% { transform: scale(0.55); opacity: 0.15; }
-}
-.page-loading__dust {
-    position: absolute;
-    bottom: 0;
-    width: 8%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    background: #8f8b83;
-    opacity: 0;
-    animation: page-loading-dust 0.9s ease-out infinite;
-}
-.page-loading__dust[data-side='left'] { left: 20%; --dx: -130%; }
-.page-loading__dust[data-side='right'] { right: 20%; --dx: 130%; }
-@keyframes page-loading-dust {
-    0%, 78% { opacity: 0; transform: translateX(0) scale(0.4); }
-    86% { opacity: 0.8; }
-    100% { opacity: 0; transform: translateX(var(--dx)) scale(1.2); }
-}
-.page-loading__scroll {
-    position: absolute;
-    left: 23%;
-    top: 56%;
-    width: 54%;
-    height: 31%;
-    overflow: visible;
-}
-.page-loading__lines {
-    animation: page-loading-lines 2.4s linear infinite;
-}
-@keyframes page-loading-lines {
-    to { transform: translateY(-12px); }
 }
 .page-loading__label {
     display: inline-block;
@@ -443,7 +364,7 @@
     .page-error__slash {
         display: none;
     }
-    .page-error__portrait,
+    .page-error__tv,
     .page-error__line,
     .page-error__word,
     .page-error__hint,
@@ -454,16 +375,12 @@
         animation: none;
         opacity: 1;
     }
-    .page-error__portrait {
+    .page-error__tv {
         transform: rotate(-4deg);
     }
     .page-error__line {
         transform: rotate(-3deg);
     }
-    .page-loading__pawn,
-    .page-loading__shadow,
-    .page-loading__dust,
-    .page-loading__lines,
     .page-loading__dots i {
         animation: none;
     }

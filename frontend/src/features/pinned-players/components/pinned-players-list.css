@@ -1,26 +1,13 @@
-/* The pinboard: a paper card stuck to the top-left corner of the stage (app/stage-layout;
-   the top-right corner belongs to the app header), styled like the table front (ink edge,
-   stone offset shadow). It is an on-screen control, not part of the 3D set, so it sits above
-   the stage's front layers (z-index 7, like the "Back to search" button) and does not move
-   with the camera; it fades out on other views. */
+/* The pinned players (pinned-players-list.tsx): a button in the stage's top-left corner, the
+   top bar's own (.nav-link, app/styles.css; the top-right corner belongs to the top bar), that
+   drops the list down under it. It is an on-screen control, not part of the 3D set, so it sits
+   above the stage's front layers (z-index 7, like the "Back to search" button) and does not
+   move with the camera; it fades out on other views. */
 .pinned-players {
   position: absolute;
   z-index: 7;
-  top: 16px;
+  top: 14px;
   left: clamp(14px, 2.2vw, 30px);
-  display: flex;
-  flex-direction: column;
-  width: min(290px, 26cqw);
-  max-height: calc(100% - 32px);
-  /* One row's height: rows are held to it, five of them fit before the list scrolls, and the
-     empty note takes the same room as one row. */
-  --pin-row: 66px;
-  padding: 12px 14px;
-  background: var(--paper);
-  color: var(--ink);
-  border: 2px solid #0b0b0c;
-  box-shadow: 5px 5px 0 #80796d;
-  transform: rotate(-1deg);
   transition:
     opacity 0.3s,
     visibility 0s;
@@ -32,58 +19,63 @@
     opacity 0.2s,
     visibility 0s 0.2s;
 }
-/* Title bar: the title, the count while collapsed, and the collapse button at the right. */
-.pinned-players__head {
+
+/* The button: the count of players on a paper chip (an ink one while the button is paper), and
+   a chevron that turns over while the list is open. */
+.pinned-players__count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+.pinned-players__toggle[aria-expanded='true'] .pinned-players__count {
+  background: var(--ink);
+  color: var(--paper);
+}
+.pinned-players__chevron {
+  margin-left: -2px;
+  transition: rotate 0.16s ease-out;
+}
+.pinned-players__toggle[aria-expanded='true'] .pinned-players__chevron {
+  rotate: 180deg;
+}
+
+/* The list: a paper card hung under the button, ink edge and stone offset shadow like the
+   table front and the search's own dropdown; it lies over the stage, taking no room. */
+.pinned-players__panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 8px;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: min(320px, 100vw - 28px);
+  /* One row's height: rows are held to it, five of them fit before the list scrolls, and the
+     empty note takes the same room as one row. */
+  --pin-row: 66px;
+  padding: 12px 14px;
+  background: var(--paper);
+  color: var(--ink);
+  border: 2px solid #0b0b0c;
+  box-shadow: 5px 5px 0 #80796d;
+  animation: pin-card-in 0.2s ease-out;
+}
+.pinned-players__panel[hidden] {
+  display: none;
 }
 .pinned-players h2 {
-  flex: 1;
-  margin: 0;
+  margin: 0 0 8px;
   font-size: 11px;
   font-weight: 900;
   letter-spacing: 1.6px;
   text-transform: uppercase;
-}
-.pinned-players__count {
-  font-size: 11px;
-}
-.pinned-players__toggle {
-  display: grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: none;
-  background: transparent;
-  color: var(--ink);
-  cursor: pointer;
-}
-.pinned-players__toggle:hover {
-  background: var(--ink);
-  color: var(--paper);
-}
-.pinned-players__toggle:focus-visible {
-  outline: 2px solid var(--ink);
-  outline-offset: 2px;
-}
-/* The list below the title bar; it takes what height is left, so the list inside can scroll. */
-.pinned-players__body {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.pinned-players__body[hidden] {
-  display: none;
-}
-/* Collapsed: only the title bar, as narrow as it needs to be. */
-.pinned-players[data-collapsed] {
-  width: auto;
-}
-.pinned-players[data-collapsed] .pinned-players__head {
-  margin: 0;
 }
 .pinned-players__empty {
   display: flex;
@@ -295,33 +287,26 @@
   outline-offset: 1px;
 }
 
-/* Narrow screens: no free corner, so the card joins the page flow under the table. */
+/* Narrow screens: the icon, the count and the chevron, as tall as the top bar's icons (its
+   name stays as its label; app/styles.css hides the word). Two classes: app/styles.css comes
+   after this stylesheet, and its .nav-link padding would win over one. */
 @media (max-width: 900px) {
-  .pinned-players {
-    position: relative;
-    top: auto;
-    left: auto;
-    order: 1;
-    width: min(620px, 100% - 28px);
-    max-height: none;
-    margin-top: 28px;
-    transform: none;
-  }
-  .pinned-players[data-away] {
-    display: none;
+  .nav-link.pinned-players__toggle {
+    padding: 0 13px;
   }
 }
 
 /* --- Motion ------------------------------------------------------------------------------
-   Short and plain: the card fades in a few pixels from above whenever it comes back (the page
-   opens, the visitor returns from a player), its rows fade in close behind, a rating fades in
-   when it arrives, and an unpinned row fades out as the gap closes. Nothing moves sideways.
-   The entrance is keyed on the card not being away, so it plays on each return; `backwards`
-   holds the first frame only during the delay, so the away fade still works afterwards. */
+   Short and plain: the button fades in a few pixels from above whenever it comes back (the
+   page opens, the visitor returns from a player), and so does the list each time it opens, its
+   rows fading in close behind; a rating fades in when it arrives, and an unpinned row fades
+   out as the gap closes. Nothing moves sideways. The entrance is keyed on the button not
+   being away, so it plays on each return; `backwards` holds the first frame only during the
+   delay, so the away fade still works afterwards. */
 .pinned-players:not([data-away]) {
   animation: pin-card-in 0.2s ease-out backwards;
 }
-.pinned-players:not([data-away]) .pinned-players__row {
+.pinned-players__panel .pinned-players__row {
   animation: pin-fade-in 0.18s ease-out backwards;
   animation-delay: calc(0.06s + var(--i, 0) * 20ms);
 }
@@ -412,13 +397,12 @@
   .pinned-player__avatar::after {
     transition: none;
   }
-  .pinned-players:not([data-away]),
-  .pinned-players:not([data-away]) .pinned-players__row,
-  .pinned-player__rating b {
-    animation: none;
+  .pinned-players__chevron {
+    transition: none;
   }
   .pinned-players:not([data-away]),
-  .pinned-players:not([data-away]) .pinned-players__row,
+  .pinned-players__panel,
+  .pinned-players__panel .pinned-players__row,
   .pinned-player__rating b,
   .pinned-players__empty {
     animation: none;

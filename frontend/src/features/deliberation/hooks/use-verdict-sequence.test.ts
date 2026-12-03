@@ -20,7 +20,9 @@ function settle() {
 }
 
 describe('verdict sequence', () => {
-  beforeEach(() => vi.useFakeTimers());
+  beforeEach(() => {
+    vi.useFakeTimers(); // a block: a value returned from beforeEach would be taken as its teardown
+  });
   afterEach(() => vi.useRealTimers());
 
   it('deliberates, waits for the answer on the last step, then reveals the winner and the verdict', () => {

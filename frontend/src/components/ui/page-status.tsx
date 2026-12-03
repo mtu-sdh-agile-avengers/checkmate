@@ -1,42 +1,23 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { KnightCharacter, type KnightMood } from '@/components/ui/error-characters/knight-character';
-import { PawnCharacter, type PawnMood } from '@/components/ui/error-characters/pawn-character';
+import { errorKindOf, errorSymbolOf, type ErrorKind } from '@/components/ui/error-kinds';
+import { TvIcon } from '@/components/ui/tv-icon';
 import { ROUTES } from '@/config/routes';
 import { ApiError } from '@/lib/api-client';
 import './page-status.css';
 
 // --- Loading -------------------------------------------------------------------------------------
 
-type LoadingScene = 'hop' | 'scroll';
-const LOADING_SCENES: readonly LoadingScene[] = ['hop', 'scroll'];
-
 /**
- * Loading, with the pawn: she hops (squash and stretch, a shadow and dust), or reads a scroll of
- * game records. One of the two is picked when the loading starts and kept until it ends. The
- * label's trailing dots are drawn as three bouncing dots.
+ * Loading: a television with a spinner on its screen, the label under it with its trailing
+ * dots drawn as three bouncing dots.
  */
 export function PageLoading({ label = 'Loading statistics…' }: { label?: string }) {
-    const [scene] = useState<LoadingScene>(
-        () => LOADING_SCENES[Math.floor(Math.random() * LOADING_SCENES.length)]!,
-    );
     const text = label.replace(/(…|\.\.\.)$/, '');
     return (
-        <div className="page-loading" role="status" aria-live="polite" data-scene={scene}>
+        <div className="page-loading" role="status" aria-live="polite">
             <span className="sr-only">{label}</span>
-            <div className="page-loading__stage" aria-hidden="true">
-                {scene === 'hop' && (
-                    <>
-                        <i className="page-loading__shadow" />
-                        <i className="page-loading__dust" data-side="left" />
-                        <i className="page-loading__dust" data-side="right" />
-                    </>
-                )}
-                <div className="page-loading__pawn">
-                    <PawnCharacter mood={scene === 'hop' ? 'cheerful' : 'reading'} />
-                    {scene === 'scroll' && <LoadingScroll />}
-                </div>
-            </div>
+            <TvIcon className="page-loading__tv" screen="spinner" />
             <span className="page-loading__label" aria-hidden="true">
                 <span>
                     {text}
@@ -51,91 +32,50 @@ export function PageLoading({ label = 'Loading statistics…' }: { label?: strin
     );
 }
 
-/** The scroll the pawn reads: paper between two rollers, lines of games crawling up. */
-function LoadingScroll() {
-    const widths = [22, 16, 24, 12, 20, 18, 23, 14];
-    return (
-        <svg className="page-loading__scroll" viewBox="25 61 50 32" aria-hidden="true">
-            <defs>
-                <clipPath id="page-loading-paper">
-                    <rect x={30} y={66} width={40} height={22} />
-                </clipPath>
-            </defs>
-            <rect x={28} y={64} width={44} height={26} rx={2} fill="#fffefa" stroke="#1b1c1d" strokeWidth={2} />
-            <g clipPath="url(#page-loading-paper)">
-                <g className="page-loading__lines">
-                    {widths.map((w, i) => (
-                        <g key={i}>
-                            <rect x={34} y={70 + i * 6} width={w} height={2} rx={1} fill="#8f8b83" />
-                            <rect x={34 + w + 2} y={70 + i * 6} width={30 - w - 4} height={2} rx={1} fill="#1b1c1d" opacity={0.7} />
-                        </g>
-                    ))}
-                </g>
-            </g>
-            <rect x={25} y={61} width={50} height={5} rx={2.5} fill="#fffefa" stroke="#1b1c1d" strokeWidth={2} />
-            <rect x={25} y={88} width={50} height={5} rx={2.5} fill="#fffefa" stroke="#1b1c1d" strokeWidth={2} />
-        </svg>
-    );
-}
-
 // --- Errors --------------------------------------------------------------------------------------
 
 /** What could not be loaded: names the thing in the "not found" line. `data`: a channel of a
  *  player who exists (the profile loaded), so a 404 means no data, not no player. */
 export type ErrorSubject = { kind: 'player'; name: string } | { kind: 'game' } | { kind: 'data' };
 
-type Kind = 'not-found' | 'offline' | 'busy' | 'upstream' | 'invalid' | 'unknown';
-
 /** Seconds before a "too many requests" screen tries again by itself. */
 const BUSY_RETRY_SECONDS = 5;
 
-/** The kind of failure, from the HTTP status of an ApiError (0: the server was not reached). */
-function kindOf(error: unknown): Kind {
-    const status = error instanceof ApiError ? error.status : -1;
-    if (status === 404) return 'not-found';
-    if (status === 0) return 'offline';
-    if (status === 429) return 'busy';
-    if (status === 502 || status === 503 || status === 504) return 'upstream';
-    if (status === 422) return 'invalid';
-    return 'unknown';
-}
+/** Who it is about (Chess.com, or our own server), and what is said. */
+type Scene = { speaker: 'chess.com' | 'checkmate'; line: string; hint: string };
 
-/** Who says it and how: the pawn speaks for Chess.com, the knight for our own server. */
-type Scene = (
-    | { speaker: 'chess.com'; mood: PawnMood }
-    | { speaker: 'checkmate'; mood: KnightMood }
-    ) & { line: string; hint: string };
-
-function sceneOf(kind: Kind, subject: ErrorSubject | undefined, counting: boolean): Scene {
+function sceneOf(kind: ErrorKind, subject: ErrorSubject | undefined, counting: boolean): Scene {
     switch (kind) {
         case 'not-found':
             if (subject?.kind === 'data')
                 return {
                     speaker: 'chess.com',
-                    mood: 'sorry',
                     line: "They're here, but I've got nothing for that period. Sorry!",
                     hint: 'Try another time frame or time class.',
                 };
             if (subject?.kind === 'game')
                 return {
                     speaker: 'chess.com',
-                    mood: 'shrug',
                     line: "That game? It's not in the archive any more.",
                     hint: 'It may have been removed, or the link points to a different game.',
                 };
             return {
                 speaker: 'chess.com',
-                mood: 'confused',
                 line:
                     subject?.kind === 'player'
                         ? `Eh? There's no one here called ${subject.name}...`
                         : "Eh? I can't find that on Chess.com...",
                 hint: 'Check the spelling: Chess.com usernames have no spaces.',
             };
+        case 'forbidden':
+            return {
+                speaker: 'chess.com',
+                line: "Sorry, that one's private. I'm not allowed to show it.",
+                hint: 'Chess.com keeps some accounts and records closed to the public.',
+            };
         case 'busy':
             return {
                 speaker: 'chess.com',
-                mood: 'flustered',
                 line: counting
                     ? 'W-wait, one at a time! Next try in'
                     : 'W-wait, one at a time! Give it a moment.',
@@ -144,28 +84,24 @@ function sceneOf(kind: Kind, subject: ErrorSubject | undefined, counting: boolea
         case 'upstream':
             return {
                 speaker: 'chess.com',
-                mood: 'asleep',
                 line: 'Zzz... (no answer)',
                 hint: 'Its public API is slow right now. This usually passes within a few minutes.',
             };
         case 'offline':
             return {
                 speaker: 'checkmate',
-                mood: 'worried',
                 line: "Tch... it's not like I'm worried! The server just isn't answering.",
                 hint: 'Your connection may be down, or the server is restarting.',
             };
         case 'invalid':
             return {
                 speaker: 'checkmate',
-                mood: 'doubt',
                 line: "Hmm~? That's not a username I can search, you know.",
                 hint: 'Check the username and the filters, then search again.',
             };
         default:
             return {
                 speaker: 'checkmate',
-                mood: 'dizzy',
                 line: 'Ugh... something broke. Give it another go!',
                 hint: 'If it keeps happening, the details below help us find it.',
             };
@@ -175,10 +111,11 @@ function sceneOf(kind: Kind, subject: ErrorSubject | undefined, counting: boolea
 const SPEAKER = { 'chess.com': 'CHESS.COM', checkmate: 'CHECKMATE' } as const;
 
 /**
- * A failed load as a scene in a game: a black slash wipes across, a portrait cuts in, the
- * character's line slams in word by word in a slanted box, then the hint slides in, the buttons
- * rise and the server's own message appears at the foot. The pawn speaks for Chess.com, the
- * knight for our own server. Screen readers get the whole line at once.
+ * A failed load as a scene in a game: a black slash wipes across, a television with a question
+ * mark on its screen cuts in, a badge on its corner for the kind of error (error-kinds.ts), the
+ * line slams in word by word in a slanted box tagged with whose side failed (Chess.com or our
+ * own server), then the hint slides in, the buttons rise and the server's own message appears
+ * at the foot. Screen readers get the whole line at once.
  */
 export function PageError({
                               error,
@@ -192,7 +129,7 @@ export function PageError({
     /** Instead of "Back to search" (e.g. "Back to the games" on a game that is gone). */
     back?: { label: string; onClick: () => void };
 }) {
-    const kind = kindOf(error);
+    const kind = errorKindOf(error);
     const left = useCountdown(kind === 'busy' && onRetry ? BUSY_RETRY_SECONDS : null, onRetry);
     const counting = kind === 'busy' && left !== null && left > 0;
     const status = error instanceof ApiError ? error.status : null;
@@ -200,8 +137,13 @@ export function PageError({
     const scene = sceneOf(kind, subject, counting);
     const tag = status ? String(status) : kind === 'offline' ? 'NO CONNECTION' : 'ERROR';
 
+    // Retrying cannot help a request that is wrong or not allowed, or a player or game that
+    // does not exist; it can when the player exists but their data did not come.
     const retry =
-        Boolean(onRetry) && kind !== 'invalid' && (kind !== 'not-found' || subject?.kind === 'data');
+        Boolean(onRetry) &&
+        kind !== 'invalid' &&
+        kind !== 'forbidden' &&
+        (kind !== 'not-found' || subject?.kind === 'data');
     const secondary = retry ? 'page-error__secondary' : 'page-error__primary';
     const backAction = back ? (
         <button type="button" className={secondary} onClick={back.onClick}>
@@ -223,15 +165,7 @@ export function PageError({
         <div className="page-error" data-kind={kind} style={wordCount(scene.line, tail)}>
             <i className="page-error__slash" aria-hidden="true" />
             <div className="page-error__talk">
-                <div className="page-error__portrait" aria-hidden="true">
-                    <div className="page-error__frame">
-                        {scene.speaker === 'chess.com' ? (
-                            <PawnCharacter mood={scene.mood} />
-                        ) : (
-                            <KnightCharacter mood={scene.mood} />
-                        )}
-                    </div>
-                </div>
+                <TvIcon className="page-error__tv" screen="question" badge={errorSymbolOf(kind)} />
                 <div className="page-error__line" role="alert">
                     <span className="page-error__speaker">{SPEAKER[scene.speaker]}</span>
                     <p className="sr-only">
@@ -268,8 +202,9 @@ export function PageError({
 // --- Empty ---------------------------------------------------------------------------------------
 
 /**
- * An empty result (no games in a month, none in a period): the pawn, calm, says so, with up to
- * two buttons that lead somewhere with games. No slash: nothing went wrong.
+ * An empty result (no games in a month, none in a period): the television, calm, with nothing
+ * on (a flat line), says so, with up to two buttons that lead somewhere with games. No slash
+ * and no badge: nothing went wrong.
  */
 export function PageEmpty({
                               line,
@@ -283,11 +218,7 @@ export function PageEmpty({
     return (
         <div className="page-error" data-calm="" style={wordCount(line)}>
             <div className="page-error__talk">
-                <div className="page-error__portrait" aria-hidden="true">
-                    <div className="page-error__frame">
-                        <PawnCharacter mood="shrug" />
-                    </div>
-                </div>
+                <TvIcon className="page-error__tv" screen="blank" />
                 <div className="page-error__line" role="status">
                     <span className="page-error__speaker">CHESS.COM</span>
                     {/* The line in its own element: it can be found (and tested) as it is. */}

@@ -2,7 +2,6 @@ import { Suspense } from 'react';
 import { Navigate, Outlet, Route, Routes, useParams } from 'react-router-dom';
 import { ScrollMemory } from '@/app/scroll-memory';
 import { AppHeader } from '@/components/ui/app-header';
-import { getApiMode } from '@/config/api';
 import { ROUTES } from '@/config/routes';
 import { StageLayout } from '@/app/stage-layout';
 import { BootScreen } from '@/components/ui/boot-screen';
@@ -18,13 +17,9 @@ function AppLayout() {
       <main id="main-content" className="main-content">
         <Outlet />
       </main>
+      {/* No bar at the foot: the name alone, which fades in, holds, then settles (styles.css). */}
       <footer className="app-footer">
-        <span>CHECKMATE · SCHOLAR EDITION</span>
-        <span>
-          {getApiMode() === 'live'
-            ? 'Profile and statistics from the Chess.com Public API'
-            : 'Illustrative demo data — not live Chess.com records'}
-        </span>
+        <span className="app-signature">Checkmate</span>
       </footer>
     </div>
   );

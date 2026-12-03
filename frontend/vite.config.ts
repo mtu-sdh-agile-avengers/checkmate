@@ -38,17 +38,18 @@ export default defineConfig({
         // not used by the app yet (reference for a live board)
         'src/components/chess/chess-artwork.tsx',
         'src/components/chess/live-chessboard.tsx',
-
-        'src/components/ui/error-characters/**', // drawings: no logic to test
       ],
       reporter: ['text-summary', 'html', 'lcov', 'json-summary', 'cobertura'],
       reportsDirectory: './coverage',
-      // CI fails below these (measured: 99.3% lines, 92.0% branches, 95.8% functions).
+      // CI fails below these, set just under what the suite measures. Vitest 5 counts v8
+      // coverage from the syntax tree (since Vitest 4): it measured 96.3% statements, 97.7%
+      // lines, 89.2% branches, 96.4% functions, where Vitest 3's count of the same tests gave
+      // about 99.6% lines and 93% branches (the thresholds were 98/98/90/94 then).
       // They are for the whole suite: CI runs each project alone with PARTIAL_COVERAGE=1,
       // then checks them on the merged coverage (vitest run --merge-reports --coverage).
       thresholds: process.env.PARTIAL_COVERAGE
         ? undefined
-        : { lines: 98, statements: 98, branches: 90, functions: 94 },
+        : { lines: 97, statements: 96, branches: 88, functions: 94 },
     },
   },
 });

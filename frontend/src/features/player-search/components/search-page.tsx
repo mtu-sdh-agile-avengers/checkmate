@@ -1,13 +1,12 @@
 ﻿import { useEffect, useRef } from 'react';
 import { OpponentChair, SeatedPlayer, TableBoard } from '@/components/chess/stage-art';
-import { MainMenu } from '@/components/ui/main-menu';
 import { SearchForm } from '@/features/player-search/components/search-form';
 import './search-page.css';
 
 /**
- * The table set: the heading above the table; on its front, the search with the main menu
- * right under it (one place to look things up or pick a mode); the player on the left and
- * the opponent's chair on the right. It is the focal point of the stage (app/stage-layout).
+ * The table set: the heading above the table; on its front, the search (the modes are in the
+ * top bar, app-header.tsx); the player on the left and the opponent's chair on the right. It
+ * is the focal point of the stage (app/stage-layout).
  *
  * `guest` is the username of the player who has been found. While it is set the camera is
  * on the opponent's seat: a guest sits in the chair, the tag above it carries the name,
@@ -15,8 +14,9 @@ import './search-page.css';
  * player's profile picture, if they have one: it becomes the guest's head.
  *
  * `topDown` names the top-down view on screen (In-Game Chess or Deliberation), if any, also
- * while it is still leaving. The table set is inert meanwhile; once the view has gone, the
- * menu item that opened it takes focus (on narrow screens the menu is only back by then).
+ * while it is still leaving. The table set is inert meanwhile; once the view has gone, the top
+ * bar's button for that mode takes focus, if the way out took it with it (the view's own Back
+ * button, gone with the view); a visitor who left with the top bar keeps their place there.
  */
 export function SearchPage({
   guest,
@@ -40,10 +40,11 @@ export function SearchPage({
     wasAway.current = away;
   }, [away]);
   useEffect(() => {
-    // Coming back from a top-down view: focus the menu item that opened it.
-    if (lastTopDown.current && !topDown) {
-      table.current
-        ?.querySelector<HTMLElement>(`.main-menu__item[data-mode="${lastTopDown.current}"]`)
+    // Coming back from a top-down view with focus lost: put it on that mode's button.
+    const focused = document.activeElement;
+    if (lastTopDown.current && !topDown && (!focused || focused === document.body)) {
+      document
+        .querySelector<HTMLElement>(`.primary-nav [data-mode="${lastTopDown.current}"]`)
         ?.focus({ preventScroll: true });
     }
     lastTopDown.current = topDown;
@@ -78,7 +79,6 @@ export function SearchPage({
         <div className="stage-table__top" />
         <div className="stage-table__front">
           <SearchForm />
-          <MainMenu />
         </div>
       </div>
     </div>

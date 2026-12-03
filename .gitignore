@@ -74,6 +74,7 @@ backend/app/htmlcov/
 
 frontend/reports/
 frontend/.vitest-reports/
+frontend/.vitest/
 frontend/playwright-report/
 frontend/coverage/
 frontend/test-results/

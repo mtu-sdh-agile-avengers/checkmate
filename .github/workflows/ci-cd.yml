@@ -124,18 +124,20 @@ jobs:
       - name: Lint (ESLint)
         run: npm run lint
 
+      # Blob reports go to .vitest/blob (Vitest 5's artifact folder), named explicitly on both
+      # ends so the merge always finds them.
       - name: Unit tests
-        run: npx vitest run --project unit --coverage --reporter=default --reporter=blob --outputFile.blob=.vitest-reports/blob-unit.json
+        run: npx vitest run --project unit --coverage --reporter=default --reporter=blob --outputFile.blob=.vitest/blob/blob-unit.json
         env:
           PARTIAL_COVERAGE: "1" # thresholds are checked on the merged coverage below
 
       - name: Integration tests
-        run: npx vitest run --project integration --coverage --reporter=default --reporter=blob --outputFile.blob=.vitest-reports/blob-integration.json
+        run: npx vitest run --project integration --coverage --reporter=default --reporter=blob --outputFile.blob=.vitest/blob/blob-integration.json
         env:
           PARTIAL_COVERAGE: "1"
 
       - name: Coverage of both (fails below the thresholds in vite.config.ts)
-        run: npx vitest run --merge-reports --coverage --reporter=default --reporter=junit --outputFile.junit=reports/vitest-junit.xml
+        run: npx vitest run --merge-reports=.vitest/blob --coverage --reporter=default --reporter=junit --outputFile.junit=reports/vitest-junit.xml
 
       - name: Test summary
         if: always()

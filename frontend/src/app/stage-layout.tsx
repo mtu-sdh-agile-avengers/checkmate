@@ -1,4 +1,13 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
+import {
+  Suspense,
+  lazy,
+  useEffect,
+  useLayoutEffect,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+} from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { ROUTES } from '@/config/routes';
 import { usePlayer } from '@/features/player-profile/hooks/use-player';
@@ -48,12 +57,15 @@ function Arrival({
   children,
 }: {
   id: string;
-  onArrive: (id: string | null) => void;
+  onArrive: Dispatch<SetStateAction<string | null>>;
   children: ReactNode;
 }) {
   useLayoutEffect(() => {
     onArrive(id);
-    return () => onArrive(null);
+    // Gone: forget the arrival, unless another view has arrived since. From the top bar one
+    // view can open straight from another (a player, then In-Game Chess), and the old one
+    // only leaves once its exit has played, after the new one is in.
+    return () => onArrive((current) => (current === id ? null : current));
   }, [id, onArrive]);
   return children;
 }
@@ -73,7 +85,8 @@ function useLingering<T>(value: T | null, ms: number, fadeMs = 0): T | null {
 
 /**
  * The one screen of the app: the chess stage with the table set on it.
- * - `/` is the search view, with the main menu under the search.
+ * - `/` is the search view: the start, the "menu" the other views go back to. The top bar
+ *   (app-header.tsx) opens any view from any other.
  * - `/players/:username` is the same stage with the camera panned to the opponent's seat,
  *   where the television shows that player's profile and statistics.
  * - `/play` (In-Game Chess) and `/deliberation` crane the camera up and tip it down onto the
@@ -140,7 +153,7 @@ export function StageLayout() {
       data-return={back ? (scene ? 'leaving' : 'settling') : undefined}
     >
       {/* First in the markup, so reading and tab order start with the search. It stays inert
-          until the top-down view has gone, then the menu item that opened it takes focus. */}
+          until the top-down view has gone, then the top bar's button for that view takes focus. */}
       <SearchPage guest={username} guestAvatar={player?.avatar} topDown={scene} />
       {/* The pinboard in the stage's top-left corner: only on the search view. */}
       <PinnedPlayersList away={view !== 'search'} />
