@@ -1,29 +1,16 @@
-# Environments
+# ----------------------------------------------------------------------------------------------
+# Secrets and environment variables
+# ----------------------------------------------------------------------------------------------
 .env
-.envrc
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-
-.secret
-secret/
+.env.*
+!.env.example
 
 
-# Python
+# ----------------------------------------------------------------------------------------------
+# Editors and OS
+# ----------------------------------------------------------------------------------------------
 
-# Byte-compiled / optimized / DLL files
-__pycache__/
-*.py[codz]
-*$py.class
-
-# Unit test
-.pytest_cache/
-
-
-# Visual Studio Code
+# VS Code: personal settings are excluded, shared team configs (settings, extensions, etc.) are kept
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
@@ -35,27 +22,59 @@ __pycache__/
 # Built Visual Studio Code Extensions
 *.vsix
 
-# front
-node_modules/
-dist/
-coverage/
-.env.local
-*.tsbuildinfo
+# JetBrains IDEs (PyCharm, WebStorm, etc.)
+.idea/
+
+# OS-generated files
 .DS_Store
 
+
+# ----------------------------------------------------------------------------------------------
+# Python (backend)
+# ----------------------------------------------------------------------------------------------
+
+# Virtual environment
+.venv
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[codz]
+*$py.class
+
+# Tool caches (pytest, ruff)
+.pytest_cache/
+.ruff_cache/
+
+
+# ----------------------------------------------------------------------------------------------
+# Node.js (frontend)
+# ----------------------------------------------------------------------------------------------
+node_modules/
+dist/
+*.tsbuildinfo
+
+
+# ----------------------------------------------------------------------------------------------
 # Stockfish chess engine (40-80 MB): installed per machine, path in STOCKFISH_PATH
+# ----------------------------------------------------------------------------------------------
 stockfish
 stockfish*.exe
 stockfish-*/
 stockfish_*/
 *.nnue
 
-# test and coverage reports (CI uploads them as artifacts)
+
+# ----------------------------------------------------------------------------------------------
+# Tests and coverage reports (CI uploads them as artifacts)
+# ----------------------------------------------------------------------------------------------
+.coverage
+
 backend/app/reports/
 backend/app/htmlcov/
-.coverage
-frontend/playwright-report/
-frontend/test-results/
+
+frontend/reports/
 frontend/.vitest-reports/
 frontend/.vitest/
-frontend/reports/
+frontend/playwright-report/
+frontend/coverage/
+frontend/test-results/
