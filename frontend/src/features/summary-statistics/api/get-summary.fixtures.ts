@@ -36,7 +36,7 @@ export const NO_GAMES_SUMMARY: PlayerSummaryDto = {
 };
 
 // The same day with what the API adds for the Breakdown view: each game's result, and the
-// insights (results by colour, how games ended, results by opponent strength).
+// insights the page reads (results by colour, how games ended).
 const RESULTS = ['win', 'loss', 'win', 'win', 'loss', 'win', 'win'] as const;
 export const HIKARU_BLITZ_INSIGHTS: PlayerSummaryDto = {
   ...HIKARU_BLITZ_SUMMARY,
@@ -50,17 +50,5 @@ export const HIKARU_BLITZ_INSIGHTS: PlayerSummaryDto = {
       black: { wins: 2, losses: 1, draws: 0, games: 3 },
     },
     endings: { wins: { resigned: 3, timeout: 2 }, losses: { timeout: 2 }, draws: {} },
-    opponents: {
-      averageRating: 3150,
-      performanceRating: 3321,
-      buckets: [
-        { low: null, high: -200, games: 4, score: 4, expected: 3.6 },
-        { low: -200, high: -100, games: 3, score: 1, expected: 2.1 },
-        { low: -100, high: 0, games: 0, score: 0, expected: 0 },
-        { low: 0, high: 100, games: 0, score: 0, expected: 0 },
-        { low: 100, high: 200, games: 0, score: 0, expected: 0 },
-        { low: 200, high: null, games: 0, score: 0, expected: 0 },
-      ],
-    },
   },
 };

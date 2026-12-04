@@ -32,15 +32,6 @@ export type RatingPoint = { date: string; rating: number; result?: GameResult };
 /** Wins, draws and losses of a set of games. */
 export type ResultCounts = { wins: number; draws: number; losses: number };
 
-/** Games against opponents rated `low` .. `high` (exclusive) above the player; null: open-ended. */
-export type OpponentBucket = {
-  low: number | null;
-  high: number | null;
-  games: number;
-  score: number; // points scored: a win 1, a draw 0.5
-  expected: number; // points the ratings predicted (Elo)
-};
-
 /** Breakdowns of a period's games (the summary's insights). */
 export type SummaryInsights = {
   byColor: { white: ResultCounts; black: ResultCounts };
@@ -50,9 +41,6 @@ export type SummaryInsights = {
     losses: Record<string, number>;
     draws: Record<string, number>;
   };
-  averageOpponent: number;
-  performanceRating: number;
-  opponentBuckets: OpponentBucket[];
 };
 
 export type SummaryStats = {

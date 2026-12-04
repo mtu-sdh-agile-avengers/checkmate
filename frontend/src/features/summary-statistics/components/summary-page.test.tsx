@@ -118,18 +118,15 @@ describe('summary-statistics', () => {
     expect(
         within(endings).getByRole('img', { name: 'Resignation 60%, On time 40%' }),
     ).toBeInTheDocument();
-    const opponents = screen.getByRole('region', { name: 'Against weaker and stronger' });
-    expect(opponents).toHaveTextContent('Scored 0.7 points less than the ratings predicted.');
-    expect(opponents).toHaveTextContent('Played like3,321Average opponent3,150');
-    // Below -200: 4 of 4 points where 3.6 were expected.
-    expect(
-        within(opponents).getByRole('img', { name: 'scored 100%, expected 90%' }),
-    ).toBeInTheDocument();
     // Wins in a row: games 3-4 and 6-7; it ended on two wins.
     expect(screen.getByRole('region', { name: 'Streaks and tilt' })).toHaveTextContent(
         'Longest winning streak2 wins',
     );
-    expect(screen.getByRole('region', { name: 'When games are played' })).toBeInTheDocument();
+    // Results by opponent strength and by hour of the week are no longer part of it.
+    expect(
+        screen.queryByRole('region', { name: 'Against weaker and stronger' }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'When games are played' })).not.toBeInTheDocument();
     // One day of games: no day-by-day bars.
     expect(screen.queryByRole('region', { name: 'Rating change by day' })).not.toBeInTheDocument();
   });
@@ -139,28 +136,26 @@ describe('summary-statistics', () => {
     await screen.findByText('Win rate');
     await screen.findByRole('region', { name: 'White and black' });
 
-    for (const name of [
+    // The section's title, then its four panels in this order.
+    const breakdown = screen.getByRole('region', { name: 'Breakdown' });
+    expect(
+      within(breakdown)
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent),
+    ).toEqual([
+      'Breakdown',
       'White and black',
       'How games ended',
-      'Against weaker and stronger',
       'Streaks and tilt',
-      'When games are played',
       'Rating change by day',
-    ])
-      expect(screen.getByRole('region', { name })).toBeInTheDocument();
+    ]);
   });
 
-  it('names the games of an hour, and of a day, under the pointer', async () => {
+  it('names the games of a day under the pointer', async () => {
     const user = userEvent.setup();
     const { container } = renderWithProviders(<SummaryPage />, PAGE);
     await screen.findByText('Win rate');
-    await screen.findByRole('region', { name: 'When games are played' });
-
-    const busiest = container.querySelector<HTMLElement>('.heatmap tbody td[data-level="4"]')!;
-    await user.hover(busiest);
-    expect(container.querySelector('.chart-tooltip')).toHaveTextContent(
-        /^\w{3} \d\d:00–\d\d:00\d+ games?\d+% won · \d+ W/,
-    );
+    await screen.findByRole('region', { name: 'Rating change by day' });
 
     const day = container.querySelector<HTMLElement>('.daily-changes li[data-side="up"]')!;
     await user.hover(day);

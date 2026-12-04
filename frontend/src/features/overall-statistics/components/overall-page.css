@@ -29,7 +29,7 @@
     color: var(--tv-soft, #55514a);
 }
 
-/* --- Career in four figures: the same paper cards as the opponents panel ----------------- */
+/* --- Career in four figures: small paper cards ------------------------------------------ */
 .career-figures {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
@@ -156,7 +156,7 @@
     left: 0;
     right: 0;
     top: 50%;
-    border-top: 1px solid #d4d0c7; /* a border: always one whole pixel (see the opponents axis) */
+    border-top: 1px solid #d4d0c7; /* a border, not a 1px gradient: always one whole pixel */
 }
 .rating-ladder__now {
     position: absolute;
