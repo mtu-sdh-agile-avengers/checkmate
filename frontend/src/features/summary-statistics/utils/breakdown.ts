@@ -1,4 +1,4 @@
-import type { GameResult, OpponentBucket, RatingPoint, ResultCounts } from '@/types/chess.ts';
+import type { GameResult, RatingPoint, ResultCounts } from '@/types/chess.ts';
 
 /** Every game of a period with a result, oldest first (the rating history from the API). */
 type Game = RatingPoint & { result: GameResult };
@@ -46,63 +46,6 @@ function nextGames(games: Game[], after: GameResult): Streaks['afterLoss'] {
     if (next.length === 0) return null;
     const wins = next.filter((game) => game.result === 'win').length;
     return { games: next.length, winRate: Math.round((wins / next.length) * 100) };
-}
-
-// --- When the games were played ------------------------------------------------------------
-
-/** One column per hour of the day, 00 to 23. */
-export const HOURS = 24;
-/** Monday first, as a week reads in most of the world. */
-export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
-
-export type ActivityCell = ResultCounts & { games: number };
-
-const emptyCell = (): ActivityCell => ({ games: 0, wins: 0, draws: 0, losses: 0 });
-
-function add(cell: ActivityCell, result: GameResult): void {
-    cell.games += 1;
-    if (result === 'win') cell.wins += 1;
-    else if (result === 'draw') cell.draws += 1;
-    else cell.losses += 1;
-}
-
-/**
- * Games by weekday (rows, Monday first) and hour (columns, 00 to 23), in the viewer's time
- * zone: when the player plays. Games without a time of day are left out.
- */
-export function activity(points: RatingPoint[]): ActivityCell[][] {
-    const grid = WEEKDAYS.map(() => Array.from({ length: HOURS }, emptyCell));
-    for (const game of withResults(points)) {
-        if (!game.date.includes('T')) continue; // a calendar day only: no hour to place it at
-        const date = new Date(game.date);
-        const cell = grid[(date.getDay() + 6) % 7]?.[date.getHours()];
-        if (cell) add(cell, game.result);
-    }
-    return grid;
-}
-
-/** The hours added up over the week, in blocks of `size` hours: how each part of the day goes. */
-export function byTimeOfDay(grid: ActivityCell[][], size = 3): ActivityCell[] {
-    const blocks = Array.from({ length: HOURS / size }, emptyCell);
-    for (const row of grid)
-        row.forEach((cell, hour) => {
-            const block = blocks[Math.floor(hour / size)];
-            if (!block) return;
-            block.games += cell.games;
-            block.wins += cell.wins;
-            block.draws += cell.draws;
-            block.losses += cell.losses;
-        });
-    return blocks;
-}
-
-/**
- * The shade of a cell, 0 (no games) to 4 (the busiest), like a contribution calendar: four
- * steps of the busiest cell's count, so one busy hour does not wash out the rest.
- */
-export function heatLevel(games: number, busiest: number): 0 | 1 | 2 | 3 | 4 {
-    if (games === 0 || busiest === 0) return 0;
-    return Math.min(4, Math.ceil((games / busiest) * 4)) as 1 | 2 | 3 | 4;
 }
 
 // --- Rating change day by day --------------------------------------------------------------
@@ -186,6 +129,9 @@ export function calendarWindow(count: number, end: string): { from: string; to: 
     return { from: date.toISOString().slice(0, 10), to: end };
 }
 
+/** Monday first, as a week reads in most of the world. */
+export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'] as const;
+
 /** The day of the week of a calendar day, Monday 0 to Sunday 6 (for week ticks and weekends). */
 export function weekday(day: string): number {
     return (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7;
@@ -238,117 +184,6 @@ export function endingShares(endings: Record<string, number>): EndingShare[] {
             games,
             percent: Math.round((games / total) * 100),
         }));
-}
-
-// --- Opponent strength ---------------------------------------------------------------------
-
-/** A bucket's range in words, from the player's side: "0–100 weaker", "100–200 stronger",
- *  "200+ stronger". `low` / `high` are the opponent's rating minus the player's. */
-export function bucketLabel({ low, high }: Pick<OpponentBucket, 'low' | 'high'>): string {
-    if (low === null && high !== null) return `${-high}+ weaker`;
-    if (high === null && low !== null) return `${low}+ stronger`;
-    const from = low ?? 0;
-    const to = high ?? 0;
-    return to <= 0 ? `${-to}-${-from} weaker` : `${from}-${to} stronger`;
-}
-
-/** Points per game above (+) or below (−) what the ratings predicted, in whole percent. */
-export const overPerformance = ({ games, score, expected }: OpponentBucket): number =>
-    games === 0 ? 0 : Math.round(((score - expected) / games) * 100);
-
-// --- The verdict on opponent strength --------------------------------------------------------
-
-/** A side of the field with fewer games than this says nothing: no verdict on it. */
-const VERDICT_MIN_GAMES = 8;
-/** Within this many percentage points of the prediction, a side scored "as expected". */
-const VERDICT_EVEN = 5;
-/** A single band this far from the prediction (and with enough games) is named on its own. */
-const VERDICT_STANDOUT = 15;
-
-type Trend = 'over' | 'even' | 'under';
-const trendOf = (gap: number): Trend =>
-    gap > VERDICT_EVEN ? 'over' : gap < -VERDICT_EVEN ? 'under' : 'even';
-
-/** How far one side of the field scored from the prediction, in percentage points per game. */
-function sideGap(buckets: OpponentBucket[], stronger: boolean): number | null {
-    const side = buckets.filter((b) =>
-        stronger ? (b.low ?? -Infinity) >= 0 : (b.high ?? Infinity) <= 0,
-    );
-    const games = side.reduce((sum, b) => sum + b.games, 0);
-    if (games < VERDICT_MIN_GAMES) return null;
-    return (side.reduce((sum, b) => sum + b.score - b.expected, 0) / games) * 100;
-}
-
-/** Both sides known: [against weaker][against stronger]. */
-const BOTH_SIDES: Record<Trend, Record<Trend, string>> = {
-    over: {
-        over: 'Beats the prediction against weaker and stronger players alike.',
-        even: 'Makes the most of weaker opponents and scores as expected against stronger ones.',
-        under: 'Beats weaker players more often than expected, but drops points to stronger ones.',
-    },
-    even: {
-        over: 'Rises to stronger opponents and scores as expected against weaker ones.',
-        even: 'Scores almost exactly as the ratings predict, whatever the opponent.',
-        under: 'Scores as expected against weaker players, but struggles against stronger ones.',
-    },
-    under: {
-        over: 'Rises to stronger opponents, but drops points to weaker ones.',
-        even: 'Drops points to weaker players and scores as expected against stronger ones.',
-        under: 'Falls short of the prediction against weaker and stronger players alike.',
-    },
-};
-
-/** Only one side has enough games. */
-const ONE_SIDE: Record<'weaker' | 'stronger', Record<Trend, string>> = {
-    weaker: {
-        over: 'Beats weaker players more often than expected.',
-        even: 'Scores as expected against weaker players.',
-        under: 'Drops points to weaker players more often than expected.',
-    },
-    stronger: {
-        over: 'Takes more points off stronger players than expected.',
-        even: 'Scores as expected against stronger players.',
-        under: 'Scores less than expected against stronger players.',
-    },
-};
-
-
-/** The verdict in two parts: the pattern (highlighted on screen) and the band that stands out. */
-export type OpponentVerdict = { pattern: string; standout: string | null };
-
-/**
- * One or two sentences on how the player does against weaker and stronger opponents, next to
- * what the ratings predicted: which side of the field they beat the prediction on, and the
- * band that stands out most, when one does.
- */
-export function opponentVerdict(buckets: OpponentBucket[]): OpponentVerdict {
-
-    const weaker = sideGap(buckets, false);
-    const stronger = sideGap(buckets, true);
-
-    let text: string;
-    if (weaker !== null && stronger !== null) {
-        text = BOTH_SIDES[trendOf(weaker)][trendOf(stronger)];
-    } else if (weaker !== null) {
-        text = `${ONE_SIDE.weaker[trendOf(weaker)]} Hardly any games against stronger players.`;
-    } else if (stronger !== null) {
-        text = `${ONE_SIDE.stronger[trendOf(stronger)]} Hardly any games against weaker players.`;
-    } else {
-        return { pattern: 'Too few games against either side to see a pattern.', standout: null };
-    }
-
-    // The band furthest from the prediction, among those with enough games to trust.
-    const standout = buckets
-        .filter((b) => b.games >= VERDICT_MIN_GAMES)
-        .map((b) => ({ b, gap: ((b.score - b.expected) / b.games) * 100 }))
-        .sort((a, c) => Math.abs(c.gap) - Math.abs(a.gap))[0];
-    let standoutText: string | null = null;
-    if (standout && Math.abs(standout.gap) >= VERDICT_STANDOUT) {
-        const scored = Math.round((standout.b.score / standout.b.games) * 100);
-        const expected = Math.round((standout.b.expected / standout.b.games) * 100);
-        standoutText = `Stands out: ${bucketLabel(standout.b)}, ${scored}% scored where ${expected}% was expected.`;
-    }
-    return { pattern: text, standout: standoutText };
 }
 
 /** Win rate of a set of results, whole percent; 0 without games. */

@@ -37,15 +37,11 @@ export type PlayerSummaryDto = {
 
 type ResultCountsDto = ResultCounts & { games: number };
 
-/** Breakdowns of the period (backend: PeriodInsightsResponse). */
+/** Breakdowns of the period (backend: PeriodInsightsResponse). The API also sends results by
+ *  opponent strength (`opponents`); the page no longer shows them, so they are not read. */
 export type InsightsDto = {
   byColor: { white: ResultCountsDto; black: ResultCountsDto };
   endings: SummaryInsights['endings'];
-  opponents: {
-    averageRating: number;
-    performanceRating: number;
-    buckets: SummaryInsights['opponentBuckets'];
-  };
 };
 
 const counts = ({ wins, draws, losses }: ResultCountsDto): ResultCounts => ({
@@ -58,9 +54,6 @@ function toInsights(dto: InsightsDto): SummaryInsights {
   return {
     byColor: { white: counts(dto.byColor.white), black: counts(dto.byColor.black) },
     endings: dto.endings,
-    averageOpponent: dto.opponents.averageRating,
-    performanceRating: dto.opponents.performanceRating,
-    opponentBuckets: dto.opponents.buckets,
   };
 }
 

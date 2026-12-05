@@ -71,11 +71,12 @@
     from { transform: scale(0) rotate(-60deg); }
 }
 
-/* The line: a slanted ink box, the speaker's name on a paper tab. */
+/* The line: a slanted ink box, the type of error on a paper tab. */
 .page-error__line {
+    --pad-bottom: 16px; /* the status tag sits down in it (.page-error__tag) */
     position: relative;
     width: min(260px, 70%);
-    padding: 12px 18px 16px 28px;
+    padding: 12px 18px var(--pad-bottom) 28px;
     background: #1b1c1d;
     color: #f7f6f3;
     text-align: left;
@@ -87,7 +88,7 @@
     0% { opacity: 0; transform: rotate(-8deg) scale(0.6); }
     100% { opacity: 1; transform: rotate(-3deg) scale(1); }
 }
-.page-error__speaker {
+.page-error__type {
     display: inline-block;
     margin-bottom: 6px;
     padding: 1px 8px;
@@ -96,6 +97,7 @@
     font-size: 11px;
     font-weight: 800;
     letter-spacing: 0.06em;
+    text-transform: uppercase;
     transform: skewX(-14deg);
     box-shadow: 3px 3px 0 #8a867d;
 }
@@ -145,12 +147,15 @@
 @keyframes page-error-tick {
     from { transform: scale(1.8); }
 }
+/* The status in the box's corner ("404"): a row of its own under the words, so it never runs
+   over the last of them, pulled down into the box's padding to sit 5px off its bottom edge. */
 .page-error__tag {
-    position: absolute;
-    right: 14px;
-    bottom: 5px;
+    display: block;
+    margin: 3px 0 calc(5px - var(--pad-bottom));
     font-size: 10px;
+    line-height: normal;
     letter-spacing: 0.08em;
+    text-align: right;
     color: #9a978f;
 }
 
@@ -256,9 +261,10 @@
         margin-right: -12px;
     }
     .page-error__line {
+        --pad-bottom: 14px;
         width: auto;
         flex: 1;
-        padding: 10px 12px 14px 20px;
+        padding: 10px 12px var(--pad-bottom) 20px;
     }
     .page-error__say {
         font-size: 12.5px;

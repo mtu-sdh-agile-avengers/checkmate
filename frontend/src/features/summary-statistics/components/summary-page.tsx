@@ -38,7 +38,7 @@ export function SummaryPage({ username: player }: { username?: string }) {
   const { data, isPending, isFetching, error, refetch } = useSummary(username, frame, timeClass);
   const shares = data ? outcomeShares(data.draws, data.losses, data.winRate) : null;
   // The breakdown follows the overview: on a new period React draws the overview first and
-  // the breakdown (six charts, a heatmap of 168 cells) right after, never holding it up.
+  // the breakdown (four panels and their charts) right after, never holding it up.
   const breakdown = useDeferredValue(data);
 
   return (

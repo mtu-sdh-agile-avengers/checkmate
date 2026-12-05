@@ -1,17 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { GameResult, RatingPoint } from '@/types/chess.ts';
 import {
-    activity,
-    bucketLabel,
-    byTimeOfDay,
     dailyChanges,
     endingLabel,
     endingShares,
     everyDay,
-    heatLevel,
-    niceLimit, opponentVerdict,
-    overPerformance,
-    streaks, weekday,
+    niceLimit,
+    streaks,
+    weekday,
     winRate,
 } from './breakdown';
 
@@ -47,36 +43,6 @@ describe('streaks', () => {
             afterLoss: null,
             afterWin: null,
         });
-    });
-});
-
-describe('activity', () => {
-    it('counts games by local weekday (Monday first) and hour', () => {
-        // Monday 2 Nov 2026, 10:00, 11:00 and 12:00.
-        const grid = activity(games(['win', 'loss', 'draw']));
-        expect(grid).toHaveLength(7);
-        expect(grid[0]).toHaveLength(24);
-        expect(grid[0]?.[10]).toEqual({ games: 1, wins: 1, draws: 0, losses: 0 });
-        expect(grid[0]?.[11]).toEqual({ games: 1, wins: 0, draws: 0, losses: 1 });
-        expect(grid[0]?.[12]).toEqual({ games: 1, wins: 0, draws: 1, losses: 0 });
-        expect(grid.flat().reduce((sum, cell) => sum + cell.games, 0)).toBe(3);
-    });
-
-    it('adds the hours of the week up into blocks of three', () => {
-        const blocks = byTimeOfDay(activity(games(['win', 'loss', 'draw'])));
-        expect(blocks).toHaveLength(8);
-        expect(blocks[3]).toEqual({ games: 2, wins: 1, draws: 0, losses: 1 }); // 09–12
-        expect(blocks[4]).toEqual({ games: 1, wins: 0, draws: 1, losses: 0 }); // 12–15
-    });
-
-    it('shades a cell in four steps of the busiest one', () => {
-        expect([0, 1, 3, 5, 8].map((count) => heatLevel(count, 8))).toEqual([0, 1, 2, 3, 4]);
-        expect(heatLevel(0, 0)).toBe(0);
-    });
-
-    it('leaves out games with a calendar day only (no hour to place them at)', () => {
-        const grid = activity([{ date: '2026-11-02', rating: 1500, result: 'win' }]);
-        expect(grid.flat().every((cell) => cell.games === 0)).toBe(true);
     });
 });
 
@@ -150,47 +116,10 @@ describe('endings', () => {
     });
 });
 
-describe('opponent strength', () => {
-    it('names a bucket by its rating range', () => {
-        expect(bucketLabel({ low: null, high: -200 })).toBe('200+ weaker');
-        expect(bucketLabel({ low: -100, high: 0 })).toBe('0-100 weaker');
-        expect(bucketLabel({ low: 0, high: 100 })).toBe('0-100 stronger');
-        expect(bucketLabel({ low: 200, high: null })).toBe('200+ stronger');
-    });
-
-    it('gives the points per game above or below the prediction', () => {
-        expect(overPerformance({ low: 0, high: 100, games: 10, score: 6, expected: 4.5 })).toBe(15);
-        expect(overPerformance({ low: 0, high: 100, games: 0, score: 0, expected: 0 })).toBe(0);
-    });
-
+describe('winRate', () => {
     it('gives a win rate in whole percent', () => {
         expect(winRate({ wins: 2, draws: 1, losses: 0 })).toBe(67);
         expect(winRate({ wins: 0, draws: 0, losses: 0 })).toBe(0);
     });
 });
 
-describe('opponentVerdict', () => {
-    const band = (low: number | null, high: number | null, games: number, scored: number, expected: number) =>
-        ({ low, high, games, score: (games * scored) / 100, expected: (games * expected) / 100 });
-
-    it('names both sides when each has enough games', () => {
-        expect(opponentVerdict([band(-100, 0, 40, 80, 54), band(0, 100, 32, 25, 48)]).pattern).toMatch(
-            /^Beats weaker players more often than expected, but drops points to stronger ones\./,
-        );
-    });
-    it('says the ratings were right when every side is within five points', () => {
-        expect(opponentVerdict([band(-100, 0, 20, 56, 54), band(0, 100, 20, 46, 48)]).pattern).toBe(
-            'Scores almost exactly as the ratings predict, whatever the opponent.',
-        );
-    });
-    it('speaks of one side when the other has too few games', () => {
-        expect(opponentVerdict([band(-100, 0, 30, 70, 54), band(0, 100, 3, 0, 48)]).pattern).toMatch(
-            /Hardly any games against stronger players\./,
-        );
-    });
-    it('says nothing firm with too few games anywhere', () => {
-        expect(opponentVerdict([band(-100, 0, 4, 50, 54)]).pattern).toBe(
-            'Too few games against either side to see a pattern.',
-        );
-    });
-});

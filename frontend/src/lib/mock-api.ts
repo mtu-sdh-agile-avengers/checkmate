@@ -94,12 +94,7 @@ function split(total: number, weights: Record<string, number>): Record<string, n
 }
 
 /** Breakdowns of the demo results that add up to them (backend DEV mock: _mock_insights). */
-function mockInsights(
-  wins: number,
-  draws: number,
-  losses: number,
-  rating: number,
-): SummaryInsights {
+function mockInsights(wins: number, draws: number, losses: number): SummaryInsights {
   const white: ResultCounts = {
     wins: Math.round(wins * 0.6),
     draws: Math.round(draws * 0.55),
@@ -110,17 +105,6 @@ function mockInsights(
     draws: draws - white.draws,
     losses: losses - white.losses,
   };
-  const games = wins + draws + losses;
-  const edges: [number | null, number | null][] = [
-    [null, -200],
-    [-200, -100],
-    [-100, 0],
-    [0, 100],
-    [100, 200],
-    [200, null],
-  ];
-  const sizes = Object.values(split(games, { a: 1, b: 3, c: 6, d: 6, e: 3, f: 1 }));
-  const winShare = [0.8, 0.68, 0.58, 0.48, 0.38, 0.25];
   return {
     byColor: { white, black },
     endings: {
@@ -128,19 +112,6 @@ function mockInsights(
       losses: split(losses, { resigned: 5, timeout: 4, checkmated: 2 }),
       draws: split(draws, { agreed: 3, repetition: 2, insufficient: 1 }),
     },
-    averageOpponent: rating - 12,
-    performanceRating: rating - 12 + Math.round((400 * (wins - losses)) / games),
-    opponentBuckets: edges.map(([low, high], index) => {
-      const size = sizes[index] ?? 0;
-      const middle = ((low ?? -300) + (high ?? 300)) / 2;
-      return {
-        low,
-        high,
-        games: size,
-        score: Math.round(size * ((winShare[index] ?? 0.5) + 0.05) * 10) / 10,
-        expected: Math.round((size / (1 + 10 ** (middle / 400))) * 100) / 100,
-      };
-    }),
   };
 }
 
@@ -268,7 +239,7 @@ export async function mockGetSummary(
     lastChange:
       frame === 'all' ? null : history[history.length - 1]!.rating - history[0]!.rating + 4,
     ratingHistory: history,
-    insights: frame === 'all' ? null : mockInsights(wins, draws, losses, actualRating),
+    insights: frame === 'all' ? null : mockInsights(wins, draws, losses),
   };
 }
 

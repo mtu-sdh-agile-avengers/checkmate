@@ -2,24 +2,19 @@ import { KingIcon } from '@/components/ui/king-icon';
 import type {RatingPoint, ResultCounts, SummaryInsights, TimeFrame} from '@/types/chess';
 import { useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from 'react';
 import {
-    activity,
     bucketDays,
-    bucketLabel,
-    byTimeOfDay,
     calendarWindow,
     dailyChanges,
     endingShares,
     everyDay,
     granularityFor,
-    heatLevel,
     niceLimit,
     streaks,
     WEEKDAYS,
     weekday,
     winRate,
-    type ActivityCell,
     type ChangeBucket,
-    type DailyChange, opponentVerdict,
+    type DailyChange,
 } from '@/features/summary-statistics/utils/breakdown';
 import { formatNumber, signedNumber } from '@/utils/format';
 import './summary-breakdown.css';
@@ -28,9 +23,8 @@ import { tooltipAbove } from '@/components/ui/chart-tooltip-position';
 
 /**
  * The Breakdown view of the Recent channel: the period's games taken apart. From the API's
- * insights: results with each colour, how games ended, results against weaker and stronger
- * opponents. From the games themselves (the rating history, each with its result): when they
- * were played, streaks and tilt, and the rating change day by day.
+ * insights: results with each colour and how games ended. From the games themselves (the
+ * rating history, each with its result): streaks and tilt, and the rating change day by day.
  */
 export function SummaryBreakdown({insights, history, change, timeFrame}: {
     insights: SummaryInsights | null;
@@ -43,19 +37,15 @@ export function SummaryBreakdown({insights, history, change, timeFrame}: {
             {insights && <ColorPanel byColor={insights.byColor} />}
             {insights && <EndingsPanel endings={insights.endings} />}
             <StreaksPanel history={history} />
-            {insights && <OpponentsPanel insights={insights} />}
-            <ActivityPanel history={history} />
             <DailyChangePanel history={history} change={change} timeFrame={timeFrame} />
         </div>
     );
 }
 
 /** A panel of the breakdown: a small heading, a one-line finding, the picture. */
-function BreakdownPanel({title, finding, note, className = '', children}: {
+function BreakdownPanel({title, finding, className = '', children}: {
     title: string;
     finding?: ReactNode;
-    /** A second, smaller line under the finding. */
-    note?: ReactNode;
     className?: string;
     children: ReactNode;
 }) {
@@ -64,7 +54,6 @@ function BreakdownPanel({title, finding, note, className = '', children}: {
         <section className={`panel breakdown-panel ${className}`.trim()} aria-labelledby={id}>
             <h3 id={id}>{title}</h3>
             {finding && <p className="breakdown-finding">{finding}</p>}
-            {note && <p className="breakdown-note">{note}</p>}
             {children}
         </section>
     );
@@ -230,154 +219,6 @@ function EndingBar({ title, shares }: { title: string; shares: ReturnType<typeof
     );
 }
 
-// --- Against weaker and stronger opponents -------------------------------------------------
-
-/**
- * How the player scores against each band of opponent strength, next to what the ratings
- * predicted: a bar of the points scored (in percent of the games) with a mark where the
- * prediction was. A band with few games is drawn faint: too few to say much. Under the finding,
- * a line names the pattern when weaker and stronger opponents go different ways.
- */
-function OpponentsPanel({ insights }: { insights: SummaryInsights }) {
-    const buckets = insights.opponentBuckets.filter((bucket) => bucket.games > 0);
-    const score = buckets.reduce((sum, bucket) => sum + bucket.score, 0);
-    const expected = buckets.reduce((sum, bucket) => sum + bucket.expected, 0);
-    const over = Math.round((score - expected) * 10) / 10;
-
-    const verdict = opponentVerdict(buckets);
-
-    return (
-        <BreakdownPanel
-            title="Against weaker and stronger"
-            className="opponents-panel"
-            finding={
-                over >= 0
-                    ? `Scored ${over} points more than the ratings predicted.`
-                    : `Scored ${-over} points less than the ratings predicted.`
-            }
-        >
-            {/* The pattern beside the three figures, in one row over the table. */}
-            <div className="opponents__top">
-                {/* The verdict on an ink chip (like the period's change on the chart), and under it,
-                    in small soft type, the band that stands out. One cell of the row, so the three
-                    figures keep their place beside it. */}
-                <div className="opponents__verdict">
-                    <p className="opponents__pattern">
-                        <mark className="ink-chip">{verdict.pattern}</mark>
-                    </p>
-                    {verdict.standout && <p className="opponents__standout">{verdict.standout}</p>}
-                </div>
-                <dl className="opponents__kpis">
-                    <div>
-                        <dt>Played like</dt>
-                        <dd>{formatNumber(insights.performanceRating)}</dd>
-                    </div>
-                    <div>
-                        <dt>Average opponent</dt>
-                        <dd>{formatNumber(insights.averageOpponent)}</dd>
-                    </div>
-                    <div>
-                        <dt>Above expected</dt>
-                        <dd>
-                            {signedNumber(over)} <small>pts</small>
-                        </dd>
-                    </div>
-                </dl>
-            </div>
-            <table className="opponents">
-                <caption className="sr-only">
-                    Points scored against each band of opponent rating, beside what the ratings predicted
-                </caption>
-                <thead>
-                <tr>
-                    <th scope="col">Opponent</th>
-                    <th scope="col">Scored</th>
-                    <th scope="col" className="opponents__num">
-                        vs expected
-                    </th>
-                    <th scope="col" className="opponents__num">
-                        Games
-                    </th>
-                </tr>
-                </thead>
-                <tbody>
-                {buckets.map((bucket) => {
-                    const scored = Math.round((bucket.score / bucket.games) * 100);
-                    const predicted = Math.round((bucket.expected / bucket.games) * 100);
-                    return (
-                        <tr key={`${bucket.low}:${bucket.high}`} data-few={bucket.games < 5 || undefined}>
-                            <th scope="row">{bucketLabel(bucket)}</th>
-                            <td>
-                                <span className="opponents__score">
-                                    {/* A dumbbell: ○ where the ratings predicted, ● where the player
-                                        scored, and the gap between them (ink above the prediction,
-                                        grey below). */}
-                                    <span
-                                        className="opponents__bar"
-                                        role="img"
-                                        aria-label={`scored ${scored}%, expected ${predicted}%`}
-                                        data-side={scored >= predicted ? 'over' : 'under'}
-                                        style={
-                                            {
-                                                '--scored': `${scored}%`,
-                                                '--predicted': `${predicted}%`,
-                                                '--from': `${Math.min(scored, predicted)}%`,
-                                                '--gap': `${Math.abs(scored - predicted)}%`,
-                                            } as CSSProperties
-                                        }
-                                    >
-                                        <i className="opponents__gap" />
-                                        <i className="opponents__dot" data-kind="expected" />
-                                        <i className="opponents__dot" data-kind="scored" />
-                                    </span>
-                                    <b>{scored}%</b>
-                                    <small data-side={scored >= predicted ? 'over' : 'under'}>
-                                        {signedNumber(scored - predicted)}
-                                    </small>
-                                </span>
-                            </td>
-                            <td className="opponents__num">{predicted}%</td>
-                            <td className="opponents__num">
-                                {bucket.games}
-                                {bucket.games < 5 && <small> few</small>}
-                            </td>
-                        </tr>
-                    );
-                })}
-                </tbody>
-            </table>
-            <div className="opponents__key">
-                <p>
-                    <strong>How to read a row.</strong> <i className="opponents__dot" data-kind="scored" aria-hidden="true" /> is the share of points the player
-                    scored against that group (a win counts 1, a draw ½), <i className="opponents__dot" data-kind="expected" aria-hidden="true" /> is the share the
-                    ratings predicted. A dark line between them means better than predicted, a grey
-                    one worse; the small number after the score is the difference.
-                </p>
-                <p>
-                    <strong>Where the prediction comes from.</strong> The Elo formula, where{' '}
-                    <var>D</var> is the opponent's rating minus the player's: <span className="opponents__formula">
-                        <var>E</var> = 1 / (1 + 10<sup><var>D</var>/400</sup>)
-                    </span>. An equal opponent gives 50%, one 100 points stronger 36%, one 200 points
-                    stronger 24%.
-                </p>
-                <p>
-                    <strong>Played like.</strong> The rating these results are worth; draws count
-                    for neither side: <span className="opponents__formula">
-                        average opponent + 400&nbsp;&times;&nbsp;(wins &minus; losses)&nbsp;/&nbsp;games
-                    </span>.
-                </p>
-                <a
-                    href="https://en.wikipedia.org/wiki/Elo_rating_system#Mathematical_details"
-                    target="_blank"
-                    rel="noreferrer"
-                >
-                    Elo rating system
-                </a>
-            </div>
-        </BreakdownPanel>
-    );
-}
-
 // --- Streaks and tilt ----------------------------------------------------------------------
 
 function StreaksPanel({ history }: { history: RatingPoint[] }) {
@@ -427,190 +268,6 @@ function Streak({ label, value, unit }: { label: string; value: number; unit: st
 /** "3 W · 1 D · 2 L" */
 const record = ({ wins, draws, losses }: ResultCounts) => `${wins} W · ${draws} D · ${losses} L`;
 const gamesText = (games: number) => `${games} ${games === 1 ? 'game' : 'games'}`;
-
-
-// --- When games are played -----------------------------------------------------------------
-
-/** Hours in a block of the day: the columns grouped under one label, and added up below. */
-const BLOCK_HOURS = 3;
-const clock = (hour: number) => `${String(hour).padStart(2, '0')}:00`; // 24 -> "24:00"
-
-/**
- * A heatmap of the week: a row per weekday, a cell per hour, the darker the more games, with
- * the count in the cell. Each row ends with the day's total and win rate; under the grid, the
- * hours added up into blocks of three, with their games and win rate. Pointing at a cell
- * shows its results.
- */
-function ActivityPanel({ history }: { history: RatingPoint[] }) {
-    const [tip, setTip] = useState<TooltipData | null>(null);
-    const [active, setActive] = useState<{ day: number; hour: number } | null>(null);
-    const grid = activity(history);
-    const busiest = Math.max(...grid.flat().map((cell) => cell.games));
-    if (busiest === 0) return null;
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const blocks = byTimeOfDay(grid, BLOCK_HOURS);
-    const best = bestBlock(blocks);
-    const busy = busiestBlock(blocks);
-    const days = grid.map((row) => sumCells(row));
-
-    function point(event: MouseEvent<HTMLTableCellElement>, day: number, hour: number) {
-        const cell = grid[day]?.[hour];
-        if (!cell) return;
-        setActive({ day, hour });
-        setTip({
-            ...tooltipAbove(event.currentTarget, event.currentTarget.closest('.heatmap-frame')),
-            label: `${WEEKDAYS[day]} ${clock(hour)}–${clock(hour + 1)}`,
-            // The value is what the cell's shade shows: how many games.
-            value: cell.games === 0 ? 'No games' : gamesText(cell.games),
-            details: cell.games === 0 ? [] : [`${winRate(cell)}% won · ${record(cell)}`],
-        });
-    }
-
-    return (
-        <BreakdownPanel
-            title="When games are played"
-            className="activity-panel"
-            finding={best ?? undefined}
-            note={busy ?? undefined}
-        >
-            <div
-                className="heatmap-frame"
-                onMouseLeave={() => {
-                    setTip(null);
-                    setActive(null);
-                }}
-            >
-                <table className="heatmap">
-                    <caption className="sr-only">
-                        Games by weekday and hour ({zone}); the darker the cell, the more games.
-                    </caption>
-                    <thead>
-                    {/* The day in blocks of three hours: each label spans the three hour columns under
-                it, and the same blocks are added up in the last row. */}
-                    <tr>
-                        <td />
-                        {blocks.map((_, index) => (
-                            <th
-                                scope="colgroup"
-                                key={index}
-                                colSpan={BLOCK_HOURS}
-                                data-active={
-                                    (active && Math.floor(active.hour / BLOCK_HOURS) === index) || undefined
-                                }
-                            >
-                                {clock(index * BLOCK_HOURS)}–{clock((index + 1) * BLOCK_HOURS)}
-                            </th>
-                        ))}
-                        <th scope="col" className="heatmap__total">
-                            Whole day
-                        </th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    {grid.map((row, day) => (
-                        <tr key={WEEKDAYS[day]}>
-                            <th scope="row" data-active={active?.day === day || undefined}>
-                                {WEEKDAYS[day]}
-                            </th>
-                            {row.map((cell, hour) => (
-                                <td
-                                    key={hour}
-                                    data-level={heatLevel(cell.games, busiest)}
-                                    data-block-start={(hour > 0 && hour % BLOCK_HOURS === 0) || undefined}
-                                    onMouseEnter={(event) => point(event, day, hour)}
-                                >
-                                    {cell.games > 0 && <span aria-hidden="true">{cell.games}</span>}
-                                    <span className="sr-only">
-                      {`${WEEKDAYS[day]} ${clock(hour)}: ${
-                          cell.games === 0
-                              ? 'no games'
-                              : `${gamesText(cell.games)}, ${winRate(cell)}% won`
-                      }`}
-                    </span>
-                                </td>
-                            ))}
-                            <td className="heatmap__total">
-                                <Totals cell={days[day]!} />
-                            </td>
-                        </tr>
-                    ))}
-                    </tbody>
-                    <tfoot>
-                    {/* Every day of the week added up, block by block, under the hours of each block. */}
-                    <tr>
-                        <th scope="row">Week</th>
-                        {blocks.map((block, index) => (
-                            <td key={index} colSpan={BLOCK_HOURS}>
-                                <Totals cell={block} />
-                            </td>
-                        ))}
-                        <td className="heatmap__total">
-                            <Totals cell={sumCells(days)} />
-                        </td>
-                    </tr>
-                    </tfoot>
-                </table>
-                {tip && <ChartTooltip {...tip} />}
-            </div>
-            <div className="heatmap__key">
-                <span>Times in {zone}</span>
-                <span className="heatmap__scale" aria-hidden="true">
-          Fewer
-                    {[0, 1, 2, 3, 4].map((level) => (
-                        <i key={level} data-level={level} />
-                    ))}
-                    More games
-        </span>
-            </div>
-        </BreakdownPanel>
-    );
-}
-
-/** A total in words: its games in ink, the share won beside them ("25 games 44% won"). */
-function Totals({ cell }: { cell: ActivityCell }) {
-    if (cell.games === 0) return <span className="heatmap__none">no games</span>;
-    return (
-        <>
-            <b>{gamesText(cell.games)}</b> <small>{winRate(cell)}% won</small>
-        </>
-    );
-}
-
-/** Cells added up: a day's or a block's games and results. */
-function sumCells(cells: ActivityCell[]): ActivityCell {
-    return cells.reduce(
-        (sum, cell) => ({
-            games: sum.games + cell.games,
-            wins: sum.wins + cell.wins,
-            draws: sum.draws + cell.draws,
-            losses: sum.losses + cell.losses,
-        }),
-        { games: 0, wins: 0, draws: 0, losses: 0 },
-    );
-}
-
-/** The block of three hours with the best win rate, among those with five games or more. */
-function bestBlock(blocks: ActivityCell[]): string | null {
-    const [best] = blocks
-        .map((cell, block) => ({ cell, block, rate: winRate(cell) }))
-        .filter(({ cell }) => cell.games >= 5)
-        .sort((a, b) => b.rate - a.rate);
-    if (!best) return null;
-    return `Best between ${clock(best.block * 3)} and ${clock(best.block * 3 + 3)}: ${best.rate}% won in ${gamesText(best.cell.games)}.`;
-}
-
-/** The block of three hours with the most games (the earliest one on a tie), in words. */
-function busiestBlock(blocks: ActivityCell[]): string | null {
-    const total = blocks.reduce((sum, cell) => sum + cell.games, 0);
-    const busiest = blocks.reduce(
-        (top, cell, block) => (cell.games > (blocks[top]?.games ?? 0) ? block : top),
-        0,
-    );
-    const games = blocks[busiest]?.games ?? 0;
-    if (games === 0) return null;
-    const share = Math.round((games / total) * 100);
-    return `Most active between ${clock(busiest * BLOCK_HOURS)} and ${clock((busiest + 1) * BLOCK_HOURS)}: ${gamesText(games)}, ${share}% of all.`;
-}
 
 /** A first or last date is written only this many bars or more away from a Monday's. */
 const LABEL_GAP = 5;
