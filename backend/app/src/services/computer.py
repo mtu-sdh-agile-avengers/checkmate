@@ -12,6 +12,7 @@ The position is all the server knows about the game, so threefold repetition can
 detected; the 50-move rule and insufficient material can.
 """
 
+import random
 from typing import Protocol
 
 import chess
@@ -35,14 +36,27 @@ class ComputerPlayer(Protocol):
 
 
 class StockfishPlayer:
-    """Stockfish at the strength of the level; a new engine process per move."""
+    """Stockfish at the strength of the level; a new engine process per move.
 
-    def __init__(self, path: str | None, config: StockfishConfig) -> None:
+    The weakest levels are below what Stockfish can play (UCI_Elo minimum 1320), so part of
+    their moves (`random_move_percent`) are random legal moves, without starting the engine.
+    """
+
+    def __init__(
+        self,
+        path: str | None,
+        config: StockfishConfig,
+        rng: random.Random | None = None,
+    ) -> None:
         self._path = path
         self._config = config
+        self._rng = rng or random.Random()  # a seeded one in tests
 
     async def choose_move(self, board: chess.Board, level: ComputerLevel) -> chess.Move:
         strength = self._config.play[level]
+        legal_moves = sorted(board.legal_moves, key=lambda move: move.uci())
+        if legal_moves and self._rng.random() * 100 < strength.random_move_percent:
+            return self._rng.choice(legal_moves)
         return await run_with_engine(
             self._path, self._config.engine, lambda engine: engine.play(board, strength)
         )

@@ -25,16 +25,64 @@
   gap: 10px;
   margin: 0;
 }
+/* The board's size is set on its wrapper, so the evaluation bar beside it (eval-bar.css) is
+   sized from it too; the wrapper leaves the bar its room on the left. */
+.game-details__board .review-board {
+  --board: min(68vw, 300px);
+  margin-left: calc(clamp(16px, var(--board) / 8 * 0.55 - 6px, 30px) + 4px + var(--board) / 160);
+}
 /* The pieces are set out as the picture tunes in, not after a camera move. */
 .game-details__board .td-board {
-  --board: min(76vw, 300px);
   --pieces-at: calc(var(--tv-wake, 0s) + 0.15s);
+}
+/* Stepping through the moves: every piece on a new square would be set out again, one after
+   another (up to ~1 s from the final position to the start), so the board switches at once. */
+.game-details__board[data-stepping] .td-board__piece {
+  animation: none;
 }
 .game-details__board figcaption {
   color: var(--tv-soft, #55514a);
   font-size: 12.5px;
   font-weight: 650;
 }
+/* Under the caption: the engine's rating of the move shown, or why there is none yet. */
+.move-rating {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px 8px;
+  max-width: 34em;
+  margin: 0;
+  color: var(--tv-soft, #55514a);
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+}
+.move-rating b {
+  padding: 1px 8px;
+  border: 2px solid #0b0b0c;
+  border-radius: 999px;
+  background: #fffefa;
+  color: #1b1c1d;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+/* As in the In-Game Chess review: ink for a blunder, stone for a miss. */
+.move-rating[data-category='blunder'] b {
+  background: #1b1c1d;
+  color: #fffefa;
+}
+.move-rating[data-category='miss'] b {
+  background: #80796d;
+  color: #fffefa;
+}
+.move-rating--note {
+  font-weight: 600;
+}
+
 .game-details__info {
   display: grid;
   align-content: start;
@@ -142,6 +190,37 @@
   color: var(--tv-soft, #55514a);
   text-align: right;
 }
+/* With the analysis, every move is a button that shows the board after it; the one shown is
+   inked in, a blunder underlined (as in the In-Game Chess review). */
+/* A move never wraps ("O-O-O" in a narrow column would make its row taller than the rest);
+   the padding is pulled back so the text sits where plain text would. */
+.move-list__move {
+  justify-self: start;
+  margin: 0 -3px;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.move-list__move:hover {
+  background: #e4e0d8;
+}
+.move-list__move[aria-current='step'] {
+  background: #1b1c1d;
+  color: #f7f6f3;
+}
+.move-list__move:focus-visible {
+  outline: 3px solid #80796d;
+  outline-offset: 1px;
+}
+.move-list__move[data-category='blunder'] {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
 .move-panel__none {
   margin: 0;
   color: var(--tv-soft, #55514a);
@@ -172,8 +251,8 @@
     grid-template-columns: auto minmax(0, 1fr);
     gap: 2.4cqh 2.6cqw;
   }
-  .game-details__board .td-board {
-    --board: min(62cqh, 36cqw);
+  .game-details__board .review-board {
+    --board: min(58cqh, 34cqw);
   }
   .game-details__board figcaption {
     font-size: clamp(12px, 2cqh, 14px);

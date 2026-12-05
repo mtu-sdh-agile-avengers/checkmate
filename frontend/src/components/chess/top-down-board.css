@@ -89,10 +89,12 @@ button.td-board__square:focus-visible {
   outline-offset: -3px;
   z-index: 1;
 }
-.td-board__square[data-last] {
+/* The last move (data-last while playing, data-moved in the game page's review): the square
+   it left and the one it reached are shaded gold. */
+.td-board__square:is([data-last], [data-moved]) {
   background: #a99a66;
 }
-.td-board__square[data-light='true'][data-last] {
+.td-board__square[data-light='true']:is([data-last], [data-moved]) {
   background: #efe3b8;
 }
 .td-board__square[data-selected] {

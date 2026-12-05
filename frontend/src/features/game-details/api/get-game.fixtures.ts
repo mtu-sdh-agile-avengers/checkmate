@@ -1,4 +1,4 @@
-import type { GameDetailsDto } from '@/features/game-details/api/get-game';
+import type { GameAnalysis, GameDetailsDto } from '@/features/game-details/api/get-game';
 
 // Our API response for hikaru's game 186299800014 (values from the real Chess.com snapshot
 // used by the backend tests). The PGN is trimmed to the headers and the first moves.
@@ -31,4 +31,65 @@ export const HIKARU_GAME: GameDetailsDto = {
   ].join('\n'),
   initialSetup: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
   fen: '8/6p1/6Pb/kP5P/8/8/3p4/3K1B2 b - - 7 79',
+};
+
+// Our API's analysis of the four moves of HIKARU_GAME's PGN (GET .../games/analyze). The
+// positions are real; the evaluations and categories are test data, one of each kind the page
+// shows differently: best moves, a good move and an inaccuracy with a better move.
+export const HIKARU_GAME_ANALYSIS: GameAnalysis = {
+  gameId: '186299800014',
+  gameUrl: 'https://www.chess.com/game/live/186299800014',
+  engine: 'Stockfish 17',
+  depth: 15,
+  initialFen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
+  moves: [
+    {
+      ply: 1,
+      moveNumber: 1,
+      color: 'white',
+      san: 'e4',
+      uci: 'e2e4',
+      fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1',
+      evalCp: 30,
+      mateIn: null,
+      bestMoveSan: 'e4',
+      category: 'best',
+    },
+    {
+      ply: 2,
+      moveNumber: 1,
+      color: 'black',
+      san: 'c5',
+      uci: 'c7c5',
+      fen: 'rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2',
+      evalCp: 35,
+      mateIn: null,
+      bestMoveSan: 'e5',
+      category: 'good',
+    },
+    {
+      ply: 3,
+      moveNumber: 2,
+      color: 'white',
+      san: 'Nf3',
+      uci: 'g1f3',
+      fen: 'rnbqkbnr/pp1ppppp/8/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R b KQkq - 1 2',
+      evalCp: 30,
+      mateIn: null,
+      bestMoveSan: 'Nf3',
+      category: 'best',
+    },
+    {
+      ply: 4,
+      moveNumber: 2,
+      color: 'black',
+      san: 'd6',
+      uci: 'd7d6',
+      fen: 'rnbqkbnr/pp2pppp/3p4/2p5/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 0 3',
+      evalCp: 95,
+      mateIn: null,
+      bestMoveSan: 'Nc6',
+      category: 'inaccuracy',
+    },
+  ],
 };

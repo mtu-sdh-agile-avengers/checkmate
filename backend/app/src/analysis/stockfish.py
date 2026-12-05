@@ -66,9 +66,15 @@ class CategoryThresholds(_FrozenModel):
 class PlayLevelSettings(_FrozenModel):
     """How strongly the computer plays at one level of the In-Game Chess page."""
 
-    skill_level: int = Field(ge=0, le=20)  # Stockfish "Skill Level": 0 weakest, 20 full
-    depth: int = Field(ge=1)  # plies searched per move
+    # Stockfish's own Elo limit (UCI_LimitStrength); overrides skill_level when set
+    uci_elo: int | None = Field(default=None, ge=1320, le=3190)
+    # Stockfish "Skill Level": 0 weakest, 20 full
+    skill_level: int = Field(default=20, ge=0, le=20)
+    # plies searched per move (None: no limit, only the time)
+    depth: int | None = Field(default=None, ge=1)
     movetime_ms: int = Field(ge=1)  # time limit per move, whichever comes first
+    # share of moves played at random instead (below Stockfish's minimum Elo of 1320)
+    random_move_percent: int = Field(default=0, ge=0, le=100)
 
 
 class StockfishConfig(_FrozenModel):
@@ -155,10 +161,20 @@ class StockfishEngine:
         return PositionAnalysis(score=info["score"], best_move=pv[0] if pv else None)
 
     async def play(self, board: chess.Board, level: PlayLevelSettings) -> chess.Move:
-        """The computer's move in `board` at the given strength (In-Game Chess)."""
+        """The computer's move in `board` at the given strength (In-Game Chess).
+
+        `level.random_move_percent` is not used here: StockfishPlayer plays those moves
+        without starting the engine.
+        """
         engine = self._require_engine()
+        options: dict[str, int | bool] = {
+            "Skill Level": level.skill_level,
+            "UCI_LimitStrength": level.uci_elo is not None,
+        }
+        if level.uci_elo is not None:
+            options["UCI_Elo"] = level.uci_elo
         try:
-            await engine.configure({"Skill Level": level.skill_level})
+            await engine.configure(options)
             result = await engine.play(
                 board,
                 chess.engine.Limit(depth=level.depth, time=level.movetime_ms / 1000),

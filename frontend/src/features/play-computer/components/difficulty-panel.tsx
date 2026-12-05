@@ -121,6 +121,7 @@ export function DifficultyPanel({
               <span className="difficulty-option__body">
                 <span className="difficulty-option__name" id={`${ids}-${level.id}-name`}>
                   {level.name}
+                  <span className="difficulty-option__elo">({level.elo} Elo)</span>
                   {level.id === DEFAULT_DIFFICULTY && (
                     <span className="difficulty-option__tag">Default</span>
                   )}

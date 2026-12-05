@@ -1,6 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
-import { getGame, toGameDetails } from '@/features/game-details/api/get-game';
-import { HIKARU_GAME } from '@/features/game-details/api/get-game.fixtures';
+import {
+  ANALYSIS_NEEDS_BACKEND_MESSAGE,
+  getGame,
+  getGameAnalysis,
+  toGameDetails,
+} from '@/features/game-details/api/get-game';
+import { HIKARU_GAME, HIKARU_GAME_ANALYSIS } from '@/features/game-details/api/get-game.fixtures';
 import { mockFetchJson } from '@/testing/mock-fetch';
 import { formatTimeControl } from '@/utils/format';
 
@@ -77,6 +82,50 @@ describe('game-details api', () => {
     expect(game.player).toEqual({ username: 'hikaru', rating: 1512, color: 'white' });
     expect(fetchMock).not.toHaveBeenCalled();
     await expect(getGame('hikaru', '0')).rejects.toThrow(/not in the demo data/);
+  });
+});
+
+describe('game analysis api', () => {
+  it('calls the analysis endpoint with the game id and archive month in live mode', async () => {
+    vi.stubEnv('VITE_API_MODE', 'live');
+    const fetchMock = mockFetchJson(HIKARU_GAME_ANALYSIS);
+
+    const analysis = await getGameAnalysis('hikaru', '186299800014', { year: 2026, month: 10 });
+
+    expect(analysis).toEqual(HIKARU_GAME_ANALYSIS);
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/v1/players/hikaru/games/analyze?search=186299800014&year=2026&month=10',
+      expect.anything(),
+    );
+  });
+
+  it('leaves the archive month to the backend when it is unknown', async () => {
+    vi.stubEnv('VITE_API_MODE', 'live');
+    const fetchMock = mockFetchJson(HIKARU_GAME_ANALYSIS);
+
+    await getGameAnalysis('hikaru', '186299800014');
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/v1/players/hikaru/games/analyze?search=186299800014',
+      expect.anything(),
+    );
+  });
+
+  it('gives the API message when the engine is unavailable', async () => {
+    vi.stubEnv('VITE_API_MODE', 'live');
+    mockFetchJson({ detail: 'Error during loading a game. Please try again' }, 503);
+
+    await expect(getGameAnalysis('hikaru', '186299800014')).rejects.toMatchObject({
+      status: 503,
+      message: 'Error during loading a game. Please try again',
+    });
+  });
+
+  it('needs the backend: mock mode has no engine', async () => {
+    const fetchMock = mockFetchJson({});
+
+    await expect(getGameAnalysis('hikaru', '42')).rejects.toThrow(ANALYSIS_NEEDS_BACKEND_MESSAGE);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 
