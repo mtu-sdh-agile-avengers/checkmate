@@ -100,6 +100,12 @@
 .difficulty-option[aria-checked='true'] .difficulty-option__text {
   color: #d6d3cc;
 }
+.difficulty-option__elo {
+  margin-left: -3px;
+  font-size: 13px;
+  font-weight: 650;
+  opacity: 0.75;
+}
 .difficulty-option__tag {
   padding: 3px 6px 2px;
   border: 1.5px solid currentColor;

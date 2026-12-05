@@ -22,17 +22,22 @@ const PIECE_NAMES = { ivory: 'white', ebony: 'black' } as const;
  * piece, where it can go and the last move; the game logic stays with the caller.
  *
  * `orientation` is the side at the bottom: White by default, Black turns the board round.
+ *
+ * `lastMove` shades the squares a move went from and to on a board without `interaction` (the
+ * game page's move review); with `interaction`, `interaction.lastMove` shades them the same way.
  */
 export function TopDownBoard({
   placement = START_PLACEMENT,
   label,
   orientation = 'white',
   interaction,
+  lastMove,
 }: {
   placement?: string;
   label: string;
   orientation?: 'white' | 'black';
   interaction?: BoardInteraction;
+  lastMove?: { from: string; to: string } | null;
 }) {
   const flipped = orientation === 'black';
   const squares = flipped ? readPlacement(placement).reverse() : readPlacement(placement);
@@ -74,8 +79,14 @@ export function TopDownBoard({
           </>
         );
         if (!interaction) {
+          const moved = lastMove?.from === square || lastMove?.to === square;
           return (
-            <div key={square} className="td-board__square" data-light={light}>
+            <div
+              key={square}
+              className="td-board__square"
+              data-light={light}
+              data-moved={moved || undefined}
+            >
               {content}
             </div>
           );

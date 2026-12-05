@@ -37,17 +37,23 @@ describe('difficulty panel', () => {
     expect(screen.getAllByRole('radio')).toHaveLength(4);
     const intermediate = screen.getByRole('radio', { name: /intermediate/i });
     expect(intermediate).toHaveAttribute('aria-checked', 'true');
-    expect(intermediate).toHaveAccessibleName('Intermediate Default');
+    expect(intermediate).toHaveAccessibleName('Intermediate (1000 Elo) Default');
     expect(intermediate).toHaveAttribute('tabindex', '0');
-    expect(screen.getByRole('radio', { name: 'Beginner' })).toHaveAttribute('tabindex', '-1');
+    expect(screen.getByRole('radio', { name: 'Beginner (300 Elo)' })).toHaveAttribute(
+      'tabindex',
+      '-1',
+    );
     expect(screen.getByText(/^Selected:/)).toHaveTextContent('Selected: Intermediate');
   });
 
   it('moves the selection with the arrow keys, Home and End, and by clicking', async () => {
     const user = userEvent.setup();
     render(<Panel />);
-    await user.click(screen.getByRole('radio', { name: 'Beginner' }));
-    expect(screen.getByRole('radio', { name: 'Beginner' })).toHaveAttribute('aria-checked', 'true');
+    await user.click(screen.getByRole('radio', { name: 'Beginner (300 Elo)' }));
+    expect(screen.getByRole('radio', { name: 'Beginner (300 Elo)' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     expect(screen.getByText(/^Selected:/)).toHaveTextContent('Beginner');
 
     await user.keyboard('{ArrowDown}');
@@ -57,23 +63,35 @@ describe('difficulty panel', () => {
     );
     expect(screen.getByRole('radio', { name: /intermediate/i })).toHaveFocus();
     await user.keyboard('{End}');
-    expect(screen.getByRole('radio', { name: 'Expert' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Expert (2400 Elo)' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('radio', { name: 'Beginner' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Beginner (300 Elo)' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
     await user.keyboard('{ArrowUp}');
-    expect(screen.getByRole('radio', { name: 'Expert' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Expert (2400 Elo)' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   });
 
   it('skips and refuses a disabled level', async () => {
     const user = userEvent.setup();
     render(<Panel disabled={['advanced']} />);
-    const advanced = screen.getByRole('radio', { name: 'Advanced' });
+    const advanced = screen.getByRole('radio', { name: 'Advanced (1800 Elo)' });
     expect(advanced).toHaveAttribute('aria-disabled', 'true');
     await user.click(advanced);
     expect(advanced).toHaveAttribute('aria-checked', 'false');
     screen.getByRole('radio', { name: /intermediate/i }).focus();
     await user.keyboard('{ArrowDown}');
-    expect(screen.getByRole('radio', { name: 'Expert' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('radio', { name: 'Expert (2400 Elo)' })).toHaveAttribute(
+      'aria-checked',
+      'true',
+    );
   });
 
   it('starts the game or goes back', async () => {

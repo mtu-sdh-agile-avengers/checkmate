@@ -39,6 +39,7 @@ def test_player_profile(client):
     assert body["twitchUrl"] == "https://twitch.tv/hikaru"
     assert body["verified"] is True
     assert body["league"] == "Legend"
+    assert body["fideRating"] == 2700  # from Chess.com /stats in prod; mock value here
 
 
 def test_player_profile_unknown_user(client):
@@ -54,4 +55,6 @@ def test_player_profile_any_username(client):
     response = client.get(URL.format(username="someuser"))
 
     assert response.status_code == status.HTTP_200_OK
-    assert response.json()["username"] == "someuser"
+    body = response.json()
+    assert body["username"] == "someuser"
+    assert body["fideRating"] == 2700

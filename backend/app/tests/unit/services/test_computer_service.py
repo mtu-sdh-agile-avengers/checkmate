@@ -1,5 +1,6 @@
 """Tests for playing against the computer: rules, game end and the computer players."""
 
+import random
 import re
 import shutil
 
@@ -7,7 +8,7 @@ import chess
 import pytest
 from pydantic import ValidationError
 
-from src.analysis.stockfish import load_stockfish_config
+from src.analysis.stockfish import StockfishConfig, load_stockfish_config
 from src.config import get_config
 from src.enums import ComputerLevel, GameStatus, PlayerColor
 from src.schemas.computer import ComputerMoveRequest
@@ -209,9 +210,45 @@ async def test_basic_player_needs_a_legal_move():
 @pytest.mark.anyio
 async def test_stockfish_player_without_path_is_unavailable():
     with pytest.raises(ChessEngineUnavailableError, match="STOCKFISH_PATH"):
+        # not BEGINNER: most of its moves are random and need no engine
         await StockfishPlayer(None, load_stockfish_config()).choose_move(
-            chess.Board(), ComputerLevel.BEGINNER
+            chess.Board(), ComputerLevel.EXPERT
         )
+
+
+def config_with_random_moves(percent: int) -> StockfishConfig:
+    config = load_stockfish_config()
+    beginner = config.play[ComputerLevel.BEGINNER]
+    return config.model_copy(
+        update={
+            "play": {
+                **config.play,
+                ComputerLevel.BEGINNER: beginner.model_copy(
+                    update={"random_move_percent": percent}
+                ),
+            }
+        }
+    )
+
+
+@pytest.mark.anyio
+async def test_random_moves_are_legal_and_need_no_engine():
+    # no STOCKFISH_PATH: starting the engine would raise, so every move here is random
+    player = StockfishPlayer(None, config_with_random_moves(100), random.Random(1))
+    board = chess.Board()
+
+    moves = {await player.choose_move(board, ComputerLevel.BEGINNER) for _ in range(30)}
+
+    assert moves <= set(board.legal_moves)
+    assert len(moves) > 1  # actually random, not always the same move
+
+
+@pytest.mark.anyio
+async def test_without_random_moves_the_engine_always_plays():
+    player = StockfishPlayer(None, config_with_random_moves(0), random.Random(1))
+
+    with pytest.raises(ChessEngineUnavailableError, match="STOCKFISH_PATH"):
+        await player.choose_move(chess.Board(), ComputerLevel.BEGINNER)
 
 
 STOCKFISH_PATH = get_config().stockfish_path or shutil.which("stockfish")

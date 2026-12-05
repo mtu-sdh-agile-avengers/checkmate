@@ -19,25 +19,32 @@ miss_winning_advantage = 200   # also a miss: a winning advantage (>= +200) was 
                                # but the move played gave it away
 mate_score = 10000             # forced mate is scored as +/-10000 (minus moves to mate)
 
-# Strength of the computer on the In-Game Chess page (POST /api/v1/computer/move).
-# skill_level: Stockfish "Skill Level" 0 (weakest) - 20 (full strength); the engine stops at
-# depth or movetime_ms, whichever comes first.
-[play.beginner]
+# Strength of the computer on the In-Game Chess page (POST /api/v1/computer/move), aimed at a
+# human (Chess.com / FIDE-like) rating per level. These are estimates, not measured ratings.
+#
+# uci_elo:             Stockfish's own strength limit (UCI_Elo), calibrated by Stockfish from
+#                      1320 to 3190; used for the levels it can reach and taken as the human Elo
+# skill_level:         Stockfish "Skill Level" 0 (weakest) - 20 (full); ignored with uci_elo
+# depth, movetime_ms:  the engine stops at whichever comes first (no depth = time only)
+# random_move_percent: share of moves that are a random legal move instead of the engine's,
+#                      for ratings below what Stockfish can play (UCI_Elo minimum: 1320)
+
+[play.beginner]          # ~300: mostly random moves, sometimes takes a free piece
 skill_level = 0
 depth = 1
 movetime_ms = 50
+random_move_percent = 70
 
-[play.intermediate]
-skill_level = 5
-depth = 5
-movetime_ms = 150
+[play.intermediate]      # ~1000: weakest Stockfish, with an occasional random move
+skill_level = 0
+depth = 2
+movetime_ms = 100
+random_move_percent = 15
 
-[play.advanced]
-skill_level = 12
-depth = 10
-movetime_ms = 400
+[play.advanced]          # ~1800
+uci_elo = 1800
+movetime_ms = 1000
 
-[play.expert]
-skill_level = 20
-depth = 16
+[play.expert]            # ~2400
+uci_elo = 2400
 movetime_ms = 1000
