@@ -185,7 +185,7 @@ describe('app router', () => {
       await waitFor(() =>
         expect(screen.getByRole('radio', { name: /intermediate/i })).toHaveFocus(),
       );
-      await user.click(screen.getByRole('radio', { name: 'Advanced' }));
+      await user.click(screen.getByRole('radio', { name: 'Advanced (1800 Elo)' }));
       await user.click(screen.getByRole('button', { name: 'Start game' }));
 
       expect(screen.getByRole('heading', { name: 'Your game' })).toHaveFocus();

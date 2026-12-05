@@ -1,21 +1,42 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowLeft, ExternalLink } from 'lucide-react';
 import { TopDownBoard } from '@/components/chess/top-down-board';
 import { PageError, PageLoading } from '@/components/ui/page-status';
 import { Panel } from '@/components/ui/panel';
-import { useGame } from '@/features/game-details/hooks/use-game';
+import { getApiMode } from '@/config/api';
+import {
+  ANALYSIS_NEEDS_BACKEND_MESSAGE,
+  type GameMoveEvaluation,
+  type MoveCategory,
+} from '@/features/game-details/api/get-game';
+import { useGame, useGameAnalysis } from '@/features/game-details/hooks/use-game';
 import { readOpening, readPgn, toFullMoves } from '@/features/game-details/utils/read-pgn';
+import { EvalBar } from '@/features/play-computer/components/eval-bar';
 import type { GameArchive, GameDetails, GamePlayer, GameResult, PlayerColor } from '@/types/chess';
 import { formatNumber, formatTimeClass, formatUtc } from '@/utils/format';
 import './game-details-page.css';
 
 const RESULTS: Record<GameResult, string> = { win: 'Win', loss: 'Loss', draw: 'Draw' };
 
+const CATEGORIES: Record<MoveCategory, string> = {
+  best: 'Best move',
+  good: 'Good move',
+  inaccuracy: 'Inaccuracy',
+  miss: 'Miss',
+  blunder: 'Blunder',
+};
+
+type GameAnalysisState = ReturnType<typeof useGameAnalysis>;
+
 /**
  * One game on the Games channel of the single player view (CMG4-17): who played whom, how it
  * ended, the final position and the moves, from the game details endpoint. `archive` is the
  * month the game is in (every row of the game history list has it), so the backend looks in
  * the right monthly archive. `onBack` returns to the list.
+ *
+ * Move review (CMG4-18): the game analysis endpoint is loaded alongside the game. Once it has
+ * arrived, every move in the list is a button that sets the board to the position after it,
+ * with the evaluation bar beside the board and the engine's rating of the move under it.
  */
 export function GameDetailsPage({
   username,
@@ -29,6 +50,7 @@ export function GameDetailsPage({
   onBack: () => void;
 }) {
   const { data, isPending, error, refetch } = useGame(username, gameId, archive);
+  const analysis = useGameAnalysis(username, gameId, archive);
   // Keyboard and screen reader users land on the game when the picture changes to it.
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -65,20 +87,20 @@ export function GameDetailsPage({
       {isPending ? (
         <PageLoading label="Loading game…" />
       ) : error ? (
-          <PageError
-              error={error}
-              subject={{ kind: 'game' }}
-              back={{ label: 'Back to the games', onClick: onBack }}
-              onRetry={() => void refetch()}
-          />
+        <PageError
+          error={error}
+          subject={{ kind: 'game' }}
+          back={{ label: 'Back to the games', onClick: onBack }}
+          onRetry={() => void refetch()}
+        />
       ) : data ? (
-        <GameBody game={data} />
+        <GameBody game={data} analysis={analysis} />
       ) : null}
     </div>
   );
 }
 
-function GameBody({ game }: { game: GameDetails }) {
+function GameBody({ game, analysis }: { game: GameDetails; analysis: GameAnalysisState }) {
   const pgn = useMemo(() => readPgn(game.pgn), [game.pgn]);
   const moves = toFullMoves(pgn);
   const opening = readOpening(pgn.tags);
@@ -86,18 +108,45 @@ function GameBody({ game }: { game: GameDetails }) {
   const variant =
     game.rules === 'chess' ? null : game.rules === 'chess960' ? 'Chess960' : game.rules;
 
+  // The analysis has a position for every half-move of the PGN; the review needs both to agree.
+  const evaluated =
+    analysis.data && pgn.moves.length > 0 && analysis.data.moves.length === pgn.moves.length
+      ? analysis.data.moves
+      : null;
+  // The half-move picked in the move list (0 = the first); none picked: the final position.
+  const [picked, setPicked] = useState<number | null>(null);
+  const last = evaluated ? evaluated.length - 1 : null;
+  const shown = last === null ? null : Math.min(picked ?? last, last);
+  const current = evaluated && shown !== null ? (evaluated[shown] ?? null) : null;
+  // A move before the last one is shown (otherwise the board shows the final position).
+  const earlier = current !== null && shown !== null && shown !== last ? current : null;
+  // A half-move's place in pgn.moves from its row in the list (a game can start with Black).
+  const offset = pgn.firstMove.black ? 1 : 0;
+  const indexOf = (row: number, side: PlayerColor) => 2 * row - offset + (side === 'black' ? 1 : 0);
+  const position = earlier ? `Position after ${moveName(earlier)}` : 'Final position';
+  // The bar waits (dimmed) while the analysis loads; without a backend or engine it is left out.
+  const showEvalBar = getApiMode() !== 'mock' && !analysis.isError;
+
   return (
     <div className="game-details__body">
-      <figure className="game-details__board">
-        {/* Seen from the player's side of the board. */}
-        <TopDownBoard
-          placement={game.finalFen}
-          orientation={game.player.color}
-          label={`Final position, ${game.player.username} playing ${game.player.color}`}
-        />
+      {/* data-stepping: a move was picked, the board switches positions without the set-out */}
+      <figure className="game-details__board" data-stepping={picked !== null || undefined}>
+        <div className="review-board">
+          {showEvalBar && <EvalBar evaluation={current} ready={evaluated !== null} />}
+          {/* Seen from the player's side of the board. */}
+          <TopDownBoard
+            placement={current?.fen ?? game.finalFen}
+            lastMove={current && { from: current.uci.slice(0, 2), to: current.uci.slice(2, 4) }}
+            orientation={game.player.color}
+            label={`${position}, ${game.player.username} playing ${game.player.color}`}
+          />
+        </div>
         <figcaption>
-          Final position · {moves.length} {moves.length === 1 ? 'move' : 'moves'}
+          {earlier
+            ? `After ${moveName(earlier)}`
+            : `Final position · ${moves.length} ${moves.length === 1 ? 'move' : 'moves'}`}
         </figcaption>
+        <MoveRating analysis={analysis} move={current} />
       </figure>
       <div className="game-details__info">
         <Panel className="game-players">
@@ -136,11 +185,33 @@ function GameBody({ game }: { game: GameDetails }) {
             <p className="move-panel__none">No moves were played.</p>
           ) : (
             <ol className="move-list">
-              {moves.map(({ number, white: whiteMove, black: blackMove }) => (
+              {moves.map(({ number, white: whiteMove, black: blackMove }, row) => (
                 <li key={number}>
                   <span className="move-list__number">{number}.</span>
-                  <span>{whiteMove ?? '…'}</span>
-                  <span>{blackMove ?? ''}</span>
+                  {(
+                    [
+                      ['white', whiteMove],
+                      ['black', blackMove],
+                    ] as const
+                  ).map(([side, san]) => {
+                    const index = indexOf(row, side);
+                    if (!san || !evaluated) {
+                      return <span key={side}>{san ?? (side === 'white' ? '…' : '')}</span>;
+                    }
+                    return (
+                      <button
+                        key={side}
+                        type="button"
+                        className="move-list__move"
+                        aria-current={index === shown ? 'step' : undefined}
+                        aria-label={`${number}${side === 'white' ? '.' : '...'} ${san}`}
+                        data-category={evaluated[index]?.category}
+                        onClick={() => setPicked(index)}
+                      >
+                        {san}
+                      </button>
+                    );
+                  })}
                 </li>
               ))}
             </ol>
@@ -149,6 +220,55 @@ function GameBody({ game }: { game: GameDetails }) {
       </div>
     </div>
   );
+}
+
+/**
+ * Under the board: the engine's rating of the move shown ("Best move", "Inaccuracy · best was
+ * Nc6"), or why there is none yet (analysing, no backend, the engine failed: with Try again).
+ */
+function MoveRating({
+  analysis,
+  move,
+}: {
+  analysis: GameAnalysisState;
+  move: GameMoveEvaluation | null;
+}) {
+  if (getApiMode() === 'mock') {
+    return <p className="move-rating move-rating--note">{ANALYSIS_NEEDS_BACKEND_MESSAGE}</p>;
+  }
+  if (analysis.isError) {
+    return (
+      <div className="move-rating move-rating--note" role="alert">
+        <span>{analysis.error.message}</span>
+        <button type="button" className="tv-button" onClick={() => void analysis.refetch()}>
+          Try again
+        </button>
+      </div>
+    );
+  }
+  if (analysis.isPending) {
+    return (
+      <p className="move-rating move-rating--note" role="status">
+        Analysing the moves…
+      </p>
+    );
+  }
+  if (!move) {
+    return <p className="move-rating move-rating--note">No moves to review.</p>;
+  }
+  const better = move.category !== 'best' && move.bestMoveSan && move.bestMoveSan !== move.san;
+  return (
+    <p className="move-rating" data-category={move.category} role="status">
+      <span>{moveName(move)}</span>
+      <b>{CATEGORIES[move.category]}</b>
+      {better && <span>best was {move.bestMoveSan}</span>}
+    </p>
+  );
+}
+
+/** "12. Nf3" for White's move, "12... Nc6" for Black's. */
+function moveName(move: GameMoveEvaluation): string {
+  return `${move.moveNumber}${move.color === 'white' ? '.' : '...'} ${move.san}`;
 }
 
 const SCORES: Record<GameResult, { score: string; words: string }> = {
